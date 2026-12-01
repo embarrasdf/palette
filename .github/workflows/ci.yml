@@ -29,3 +29,21 @@ jobs:
       lfs: true
     secrets:
       embarrassdf-bot-private-key: ${{ secrets.EMBARRASSDF_BOT_PRIVATE_KEY }}
+
+  dependency-review:
+    name: Dependency Review
+    needs: ci
+    if: >
+      !cancelled() && github.event_name == 'pull_request' &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      vars.ANTHROPIC_FEDERATION_RULE_ID != '' &&
+      needs.ci.outputs.dependency-locks-committed != 'true' &&
+      needs.ci.outputs.dependency-changes != '' && needs.ci.outputs.dependency-changes != '0'
+    uses: embarrasdf/devops/.github/workflows/dependency-review.yml@main
+    permissions:
+      contents: read
+      pull-requests: write
+      actions: read
+      id-token: write
+    secrets:
+      embarrassdf-bot-private-key: ${{ secrets.EMBARRASSDF_BOT_PRIVATE_KEY }}
