@@ -1,5 +1,6 @@
 package com.embarrasdf.palette.app.theme.semantic.typography
 
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -7,15 +8,21 @@ import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Stable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.embarrasdf.palette.app.demo.DemoTopBar
 import com.embarrasdf.palette.components.core.Text
 import com.embarrasdf.palette.components.core.TextStyle
 import com.embarrasdf.palette.components.demo.control.Control
 import com.embarrasdf.palette.components.demo.control.enumControl
+import com.embarrasdf.palette.components.demo.core.fontFamilyControl
 import com.embarrasdf.palette.components.util.mapSaverSafe
 import com.embarrasdf.palette.components.util.requireRestore
 import com.embarrasdf.palette.components.util.save
@@ -26,7 +33,6 @@ import com.embarrasdf.palette.theme.components.layout.BoxWithLabel
 import com.embarrasdf.palette.theme.components.layout.Scaffold
 import com.embarrasdf.palette.theme.control.ThemeController
 import com.embarrasdf.palette.theme.control.ThemeState
-import com.embarrasdf.palette.theme.primitive.FontFamily
 import com.embarrasdf.palette.theme.primitive.FontStyle
 import com.embarrasdf.palette.theme.primitive.FontWeight
 import com.embarrasdf.palette.theme.semantic.typography.TypographyToken
@@ -42,7 +48,15 @@ fun TypographyScreen(
     modifier: Modifier = Modifier,
 ) {
     val state = rememberTypographyScreenState(themeState = themeController)
-    val control = rememberTypographyScreenControl(state = state, themeController = themeController)
+    val launchFontImport = rememberFontImportLauncher(
+        themeController = themeController,
+        onResult = { state.importStatus = it.toStatusMessage() },
+    )
+    val control = rememberTypographyScreenControl(
+        state = state,
+        themeController = themeController,
+        onImportFontsClick = launchFontImport,
+    )
 
     Scaffold(
         topBar = {
@@ -55,28 +69,54 @@ fun TypographyScreen(
         },
         modifier = modifier,
     ) { paddingValues ->
-        DemoList(
-            items = TypographyToken.entries.toList(),
-            controls = control.controls,
+        Column(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(paddingValues),
-        ) { token ->
-            BoxWithLabel(
-                label = token.name,
-                modifier = Modifier
-                    .fillMaxWidth(),
-            ) {
+        ) {
+            state.importStatus?.let { status ->
                 Text(
-                    text = state.text,
-                    style = TextStyle(
-                        composeTextStyle = token.toComposeTextStyle().copy(
-                            color = PaletteTheme.semantic.color.onSurface,
-                        ),
-                        format = TextFormat(),
-                    ),
+                    text = status,
+                    style = PaletteTheme.component.core.text.labelSmall,
+                    modifier = Modifier.padding(16.dp),
                 )
             }
+            TypographyList(
+                state = state,
+                control = control,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .weight(1f),
+            )
+        }
+    }
+}
+
+@Composable
+private fun TypographyList(
+    state: TypographyScreenState,
+    control: TypographyScreenControl,
+    modifier: Modifier = Modifier,
+) {
+    DemoList(
+        items = TypographyToken.entries.toList(),
+        controls = control.controls,
+        modifier = modifier,
+    ) { token ->
+        BoxWithLabel(
+            label = token.name,
+            modifier = Modifier
+                .fillMaxWidth(),
+        ) {
+            Text(
+                text = state.text,
+                style = TextStyle(
+                    composeTextStyle = token.toComposeTextStyle().copy(
+                        color = PaletteTheme.semantic.color.onSurface,
+                    ),
+                    format = TextFormat(),
+                ),
+            )
         }
     }
 }
@@ -106,6 +146,9 @@ class TypographyScreenState(
     val text: String
         get() = textFieldState.text.toString()
 
+    /** Feedback from the last font import, if any. */
+    var importStatus: String? by mutableStateOf(null)
+
     fun tokenSet(token: TypographyToken): TypographyTokenSet = themeState.semantic.typography.tokens.getValue(token)
 }
 
@@ -133,11 +176,14 @@ fun typographyScreenStateSaver(themeState: ThemeState) = mapSaverSafe(
 fun rememberTypographyScreenControl(
     state: TypographyScreenState,
     themeController: ThemeController,
+    onImportFontsClick: () -> Unit,
 ): TypographyScreenControl {
+    val currentOnImportFontsClick by rememberUpdatedState(onImportFontsClick)
     return remember(state, themeController) {
         TypographyScreenControl(
             state = state,
             themeController = themeController,
+            onImportFontsClick = { currentOnImportFontsClick() },
         )
     }
 }
@@ -146,7 +192,13 @@ fun rememberTypographyScreenControl(
 class TypographyScreenControl(
     val state: TypographyScreenState,
     val themeController: ThemeController,
+    onImportFontsClick: () -> Unit,
 ) {
+    private val importFontsControl = Control.Button(
+        name = "Import fonts (.ttf, .otf)",
+        onClick = onImportFontsClick,
+    )
+
     private val textFieldControl = Control.TextField(
         name = "Sample text",
         includeLabel = false,
@@ -158,13 +210,13 @@ class TypographyScreenControl(
 
     val controls: PersistentList<Control> = buildList<Control> {
         add(textFieldControl)
+        add(importFontsControl)
         addAll(tokenControls)
     }.toPersistentList()
 
     private fun makeControlForToken(token: TypographyToken): Control.ControlColumn {
-        val fontFamilyControl = enumControl(
-            name = "Font family",
-            values = { FontFamily.entries },
+        val fontFamilyControl = fontFamilyControl(
+            values = { themeController.availableFontFamilies },
             selectedValue = { state.tokenSet(token).fontFamily },
             onValueChange = { fontFamily ->
                 updateTokenSet(token) { it.copy(fontFamily = fontFamily) }
