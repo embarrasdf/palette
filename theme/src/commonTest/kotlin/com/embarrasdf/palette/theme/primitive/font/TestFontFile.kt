@@ -29,7 +29,7 @@ internal fun testFontBytes(
         out.u32(data.size)
         offset += data.size
     }
-    tables.values.forEach { out.bytes(it) }
+    tables.values.forEach { out.append(it) }
     return out.toByteArray()
 }
 
@@ -59,14 +59,14 @@ private fun nameTable(
         records.u16(nameId)
         records.u16(encoded.size)
         records.u16(storage.size)
-        storage.bytes(encoded)
+        storage.append(encoded)
     }
     return Bytes().apply {
         u16(0)
         u16(names.size)
         u16(6 + names.size * 12)
-        bytes(records.toByteArray())
-        bytes(storage.toByteArray())
+        append(records.toByteArray())
+        append(storage.toByteArray())
     }.toByteArray()
 }
 
@@ -115,7 +115,7 @@ private class Bytes {
 
     fun tag(value: String) = value.forEach { list += it.code.toByte() }
 
-    fun bytes(value: ByteArray) = value.forEach { list += it }
+    fun append(value: ByteArray) = value.forEach { list += it }
 
     fun toByteArray(): ByteArray = list.toByteArray()
 }
