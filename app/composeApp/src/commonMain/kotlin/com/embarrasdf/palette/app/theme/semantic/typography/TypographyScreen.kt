@@ -77,7 +77,7 @@ fun TypographyScreen(
             state.importStatus?.let { status ->
                 Text(
                     text = status,
-                    style = PaletteTheme.component.core.text.labelSmall,
+                    style = PaletteTheme.component.core.text.bodySmall,
                     modifier = Modifier.padding(16.dp),
                 )
             }
