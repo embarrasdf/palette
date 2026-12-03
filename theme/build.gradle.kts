@@ -18,5 +18,19 @@ kotlin {
                 implementation(projects.modifiers)
             }
         }
+
+        val skikoMain by creating {
+            dependsOn(commonMain.get())
+        }
+
+        iosMain {
+            dependsOn(skikoMain)
+        }
+        jvmMain {
+            dependsOn(skikoMain)
+        }
+        wasmJsMain {
+            dependsOn(skikoMain)
+        }
     }
 }

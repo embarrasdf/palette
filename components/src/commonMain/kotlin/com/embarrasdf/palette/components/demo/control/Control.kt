@@ -124,3 +124,28 @@ inline fun <T : Enum<T>> enumControl(
         includeLabel = includeLabel,
     )
 }
+
+/** A dropdown over an arbitrary list of [values], e.g. when the options aren't a fixed enum. */
+inline fun <T> listControl(
+    name: String,
+    crossinline values: () -> List<T>,
+    crossinline selectedValue: () -> T,
+    crossinline onValueChange: (T) -> Unit,
+    crossinline itemName: (T) -> String = { it.toString() },
+    includeLabel: Boolean = true,
+): Control.Dropdown<T> {
+    return Control.Dropdown(
+        name = name,
+        values = {
+            values().map {
+                Control.Dropdown.DropdownItem(
+                    name = itemName(it),
+                    value = it,
+                )
+            }.toPersistentList()
+        },
+        selectedIndex = { values().indexOf(selectedValue()) },
+        onValueChange = { index -> onValueChange(values()[index]) },
+        includeLabel = includeLabel,
+    )
+}
