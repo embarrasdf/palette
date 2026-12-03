@@ -10,11 +10,12 @@ internal fun testFontBytes(
     weightAxis: IntRange? = null,
     sfntVersion: Int = 0x00010000,
 ): ByteArray {
-    val tables = buildMap {
-        put("name", nameTable(family, subfamily, typographicFamily))
-        put("OS/2", os2Table(weight, italic))
-        if (weightAxis != null) put("fvar", fvarTable(weightAxis))
-    }.toSortedMap()
+    // The spec requires table records sorted by tag.
+    val tables = buildList {
+        add("name" to nameTable(family, subfamily, typographicFamily))
+        add("OS/2" to os2Table(weight, italic))
+        if (weightAxis != null) add("fvar" to fvarTable(weightAxis))
+    }.sortedBy { it.first }
     val out = Bytes()
     out.u32(sfntVersion)
     out.u16(tables.size)
@@ -29,7 +30,7 @@ internal fun testFontBytes(
         out.u32(data.size)
         offset += data.size
     }
-    tables.values.forEach { out.append(it) }
+    tables.forEach { (_, data) -> out.append(data) }
     return out.toByteArray()
 }
 
