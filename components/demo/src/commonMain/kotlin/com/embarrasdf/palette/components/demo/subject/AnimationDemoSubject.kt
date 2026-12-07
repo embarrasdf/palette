@@ -22,6 +22,7 @@ import com.embarrasdf.palette.components.demo.control.Control
 import com.embarrasdf.palette.components.demo.control.enumControl
 import com.embarrasdf.palette.components.util.mapSaverSafe
 import com.embarrasdf.palette.theme.PaletteTheme
+import com.embarrasdf.palette.theme.primitive.LocalPrimitiveTokens
 import com.embarrasdf.palette.theme.semantic.animation.AnimationSpec
 import com.embarrasdf.palette.theme.semantic.animation.toComposeSpec
 import kotlinx.collections.immutable.PersistentList
@@ -63,20 +64,20 @@ class AnimationDemoSubjectState(
     }
 }
 
-private const val subjectKey = "subject"
-private const val holdMillisKey = "holdMillis"
+private const val SubjectKey = "subject"
+private const val HoldMillisKey = "holdMillis"
 
 val AnimationDemoSubjectStateSaver = mapSaverSafe(
     save = { value ->
         mapOf(
-            subjectKey to value.subject,
-            holdMillisKey to value.holdMillis,
+            SubjectKey to value.subject,
+            HoldMillisKey to value.holdMillis,
         )
     },
     restore = { value ->
         AnimationDemoSubjectState(
-            subjectInitial = value[subjectKey] as AnimationDemoSubject,
-            holdMillisInitial = value[holdMillisKey] as Long,
+            subjectInitial = value[SubjectKey] as AnimationDemoSubject,
+            holdMillisInitial = value[HoldMillisKey] as Long,
         )
     },
 )
@@ -113,18 +114,18 @@ fun AnimationDemoSubject(
     modifier: Modifier = Modifier,
     holdMillis: Long = AnimationDemoSubjectState.DefaultHoldMillis,
 ) {
-    val easings = PaletteTheme.primitive.easing
+    val primitives = LocalPrimitiveTokens.current
     val progress = remember { Animatable(0f) }
 
-    // Keyed on the spec value (data-class equality) and hold, so edits restart the loop but
-    // recompositions that leave them unchanged do not.
-    LaunchedEffect(subject, spec, easings, holdMillis) {
-        val composeSpec = spec.toComposeSpec<Float>(easings)
+    // Keyed on the spec value (data-class equality), the primitives it selects and the hold, so
+    // edits restart the loop but recompositions that leave them unchanged do not.
+    LaunchedEffect(subject, spec, primitives, holdMillis) {
+        val composeSpec = spec.toComposeSpec<Float>(primitives = primitives)
         progress.snapTo(0f)
         while (isActive) {
-            progress.animateTo(1f, composeSpec)
+            progress.animateTo(targetValue = 1f, animationSpec = composeSpec)
             delay(holdMillis)
-            progress.animateTo(0f, composeSpec)
+            progress.animateTo(targetValue = 0f, animationSpec = composeSpec)
             delay(holdMillis)
         }
     }
@@ -133,9 +134,9 @@ fun AnimationDemoSubject(
     Canvas(
         modifier = modifier
             .fillMaxSize()
-            .background(PaletteTheme.semantic.color.surface)
+            .background(PaletteTheme.semantic.color.surface),
     ) {
-        drawAnimationSubject(subject, progress.value, color)
+        drawAnimationSubject(subject = subject, progress = progress.value, color = color)
     }
 }
 
@@ -152,7 +153,6 @@ internal fun DrawScope.drawAnimationSubject(
             val cx = lerp(radius, size.width - radius, progress)
             drawCircle(color = color, radius = radius, center = Offset(cx, size.height / 2f))
         }
-
         AnimationDemoSubject.Scale -> {
             val minSide = size.minDimension * 0.12f
             val maxSide = size.minDimension * 0.6f
@@ -163,7 +163,6 @@ internal fun DrawScope.drawAnimationSubject(
                 size = Size(side, side),
             )
         }
-
         AnimationDemoSubject.Fade -> {
             val side = size.minDimension * 0.4f
             drawRect(

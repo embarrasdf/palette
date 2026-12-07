@@ -1,6 +1,7 @@
 package com.embarrasdf.palette.theme.semantic.motion.infinite
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.Modifier
 import com.embarrasdf.palette.theme.PaletteTheme
 
@@ -15,6 +16,7 @@ fun InfiniteMotionToken.toEffect(infiniteMotionScheme: InfiniteMotionScheme): In
 }
 
 @Composable
+@ReadOnlyComposable
 fun InfiniteMotionToken.toEffect(): InfiniteEffect {
     return toEffect(PaletteTheme.semantic.motion.infinite)
 }

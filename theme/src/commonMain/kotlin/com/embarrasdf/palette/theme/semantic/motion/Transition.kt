@@ -13,10 +13,11 @@ import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.togetherWith
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.unit.IntOffset
 import com.embarrasdf.palette.theme.PaletteTheme
-import com.embarrasdf.palette.theme.primitive.EasingCurve
-import com.embarrasdf.palette.theme.primitive.EasingPrimitiveToken
+import com.embarrasdf.palette.theme.primitive.LocalPrimitiveTokens
+import com.embarrasdf.palette.theme.primitive.PrimitiveTokens
 import com.embarrasdf.palette.theme.semantic.animation.AnimationScheme
 import com.embarrasdf.palette.theme.semantic.animation.finite.FiniteAnimationToken
 import com.embarrasdf.palette.theme.semantic.animation.finite.toSpec
@@ -69,49 +70,58 @@ typealias Transition = List<TransitionEffect>
 
 fun Transition.toEnter(
     animationScheme: AnimationScheme,
-    easings: Map<EasingPrimitiveToken, EasingCurve>,
+    primitives: PrimitiveTokens,
     forward: Boolean,
 ): EnterTransition = fold(EnterTransition.None) { acc, effect ->
-    acc + effect.toEnter(animationScheme, easings, forward)
+    acc + effect.toEnter(animationScheme = animationScheme, primitives = primitives, forward = forward)
 }
 
 fun Transition.toExit(
     animationScheme: AnimationScheme,
-    easings: Map<EasingPrimitiveToken, EasingCurve>,
+    primitives: PrimitiveTokens,
     forward: Boolean,
 ): ExitTransition = fold(ExitTransition.None) { acc, effect ->
-    acc + effect.toExit(animationScheme, easings, forward)
+    acc + effect.toExit(animationScheme = animationScheme, primitives = primitives, forward = forward)
 }
 
 fun Transition.toContentTransform(
     animationScheme: AnimationScheme,
-    easings: Map<EasingPrimitiveToken, EasingCurve>,
+    primitives: PrimitiveTokens,
     forward: Boolean,
-): ContentTransform = toEnter(animationScheme, easings, forward) togetherWith toExit(animationScheme, easings, forward)
+): ContentTransform {
+    val enter = toEnter(animationScheme = animationScheme, primitives = primitives, forward = forward)
+    val exit = toExit(animationScheme = animationScheme, primitives = primitives, forward = forward)
+    return enter togetherWith exit
+}
 
 @Composable
+@ReadOnlyComposable
 fun Transition.toContentTransform(forward: Boolean): ContentTransform = toContentTransform(
     animationScheme = PaletteTheme.semantic.animation,
-    easings = PaletteTheme.primitive.easing,
+    primitives = LocalPrimitiveTokens.current,
     forward = forward,
 )
 
 private fun TransitionEffect.toEnter(
     animationScheme: AnimationScheme,
-    easings: Map<EasingPrimitiveToken, EasingCurve>,
+    primitives: PrimitiveTokens,
     forward: Boolean,
 ): EnterTransition {
     val spec = animation.toSpec(animationScheme)
-    val floatSpec = spec.toComposeSpec<Float>(easings)
+    val floatSpec = spec.toComposeSpec<Float>(primitives = primitives)
     return when (this) {
-        is TransitionEffect.Fade -> fadeIn(floatSpec)
-        is TransitionEffect.Scale -> scaleIn(floatSpec, initialScale = from)
+        is TransitionEffect.Fade -> fadeIn(animationSpec = floatSpec)
+        is TransitionEffect.Scale -> scaleIn(animationSpec = floatSpec, initialScale = from)
         is TransitionEffect.Translate -> {
-            val offsetSpec = spec.toComposeSpec<IntOffset>(easings)
+            val offsetSpec = spec.toComposeSpec<IntOffset>(primitives = primitives)
             val direction = if (forward) 1 else -1
             when (axis) {
-                Axis.X -> slideInHorizontally(offsetSpec) { size -> (direction * size * fraction).toInt() }
-                Axis.Y -> slideInVertically(offsetSpec) { size -> (direction * size * fraction).toInt() }
+                Axis.X -> slideInHorizontally(animationSpec = offsetSpec) { size ->
+                    (direction * size * fraction).toInt()
+                }
+                Axis.Y -> slideInVertically(animationSpec = offsetSpec) { size ->
+                    (direction * size * fraction).toInt()
+                }
             }
         }
     }
@@ -119,20 +129,24 @@ private fun TransitionEffect.toEnter(
 
 private fun TransitionEffect.toExit(
     animationScheme: AnimationScheme,
-    easings: Map<EasingPrimitiveToken, EasingCurve>,
+    primitives: PrimitiveTokens,
     forward: Boolean,
 ): ExitTransition {
     val spec = animation.toSpec(animationScheme)
-    val floatSpec = spec.toComposeSpec<Float>(easings)
+    val floatSpec = spec.toComposeSpec<Float>(primitives = primitives)
     return when (this) {
-        is TransitionEffect.Fade -> fadeOut(floatSpec)
-        is TransitionEffect.Scale -> scaleOut(floatSpec, targetScale = to)
+        is TransitionEffect.Fade -> fadeOut(animationSpec = floatSpec)
+        is TransitionEffect.Scale -> scaleOut(animationSpec = floatSpec, targetScale = to)
         is TransitionEffect.Translate -> {
-            val offsetSpec = spec.toComposeSpec<IntOffset>(easings)
+            val offsetSpec = spec.toComposeSpec<IntOffset>(primitives = primitives)
             val direction = if (forward) 1 else -1
             when (axis) {
-                Axis.X -> slideOutHorizontally(offsetSpec) { size -> (-direction * size * fraction).toInt() }
-                Axis.Y -> slideOutVertically(offsetSpec) { size -> (-direction * size * fraction).toInt() }
+                Axis.X -> slideOutHorizontally(animationSpec = offsetSpec) { size ->
+                    (-direction * size * fraction).toInt()
+                }
+                Axis.Y -> slideOutVertically(animationSpec = offsetSpec) { size ->
+                    (-direction * size * fraction).toInt()
+                }
             }
         }
     }

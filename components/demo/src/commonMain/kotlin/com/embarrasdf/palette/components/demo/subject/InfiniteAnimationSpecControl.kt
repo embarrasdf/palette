@@ -7,7 +7,7 @@ import androidx.compose.runtime.setValue
 import com.embarrasdf.palette.components.demo.control.Control
 import com.embarrasdf.palette.components.demo.control.enumControl
 import com.embarrasdf.palette.components.util.mapSaverSafe
-import com.embarrasdf.palette.components.util.restore
+import com.embarrasdf.palette.components.util.requireRestore
 import com.embarrasdf.palette.components.util.save
 import com.embarrasdf.palette.theme.semantic.animation.AnimationSpec
 import com.embarrasdf.palette.theme.semantic.animation.RepeatMode
@@ -44,20 +44,20 @@ class InfiniteAnimationSpecState(
     }
 }
 
-private const val repeatModeKey = "repeatMode"
-private const val driverKey = "driver"
+private const val RepeatModeKey = "repeatMode"
+private const val DriverKey = "driver"
 
 val InfiniteAnimationSpecStateSaver = mapSaverSafe(
     save = { value ->
         mapOf(
-            repeatModeKey to value.repeatMode,
-            driverKey to save(value.driverState, DurationBasedSpecStateSaver, this),
+            RepeatModeKey to value.repeatMode,
+            DriverKey to save(value = value.driverState, saver = DurationBasedSpecStateSaver, scope = this),
         )
     },
     restore = { value ->
         InfiniteAnimationSpecState(
-            repeatModeInitial = value[repeatModeKey] as RepeatMode,
-            driverState = restore(value[driverKey], DurationBasedSpecStateSaver)!!,
+            repeatModeInitial = value[RepeatModeKey] as RepeatMode,
+            driverState = value.requireRestore(key = DriverKey, saver = DurationBasedSpecStateSaver),
         )
     },
 )
@@ -71,7 +71,7 @@ class InfiniteAnimationSpecControl(
     val state: InfiniteAnimationSpecState,
     val onChanged: (() -> Unit)? = null,
 ) {
-    private val driverControl = DurationBasedSpecControl(state.driverState, onChanged)
+    private val driverControl = DurationBasedSpecControl(state = state.driverState, onChanged = onChanged)
 
     val repeatModeControl = enumControl(
         name = "Repeat mode",
@@ -84,5 +84,5 @@ class InfiniteAnimationSpecControl(
     )
 
     val controls: PersistentList<Control>
-        get() = driverControl.controls.add(repeatModeControl)
+        get() = driverControl.controls.adding(repeatModeControl)
 }

@@ -18,6 +18,7 @@ import com.embarrasdf.palette.theme.components.demo.Demo
 import com.embarrasdf.palette.theme.components.layout.Scaffold
 import com.embarrasdf.palette.theme.control.ThemeController
 import com.embarrasdf.palette.theme.control.ThemeState
+import com.embarrasdf.palette.theme.primitive.DurationPrimitiveToken
 import com.embarrasdf.palette.theme.primitive.EasingCurve
 import com.embarrasdf.palette.theme.primitive.EasingPrimitiveToken
 import com.embarrasdf.palette.theme.primitive.EasingValue
@@ -32,8 +33,10 @@ fun EasingScreen(
     onNavigateUp: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val state = remember(themeController) { EasingScreenState(themeController) }
-    val control = remember(state, themeController) { EasingScreenControl(state, themeController) }
+    val state = remember(themeController) { EasingScreenState(themeState = themeController) }
+    val control = remember(state, themeController) {
+        EasingScreenControl(state = state, themeController = themeController)
+    }
 
     Scaffold(
         modifier = modifier,
@@ -55,7 +58,7 @@ fun EasingScreen(
             AnimationDemoSubject(
                 subject = AnimationDemoSubject.Ball,
                 spec = AnimationSpec.Tween(
-                    durationMillis = 800,
+                    duration = DurationPrimitiveToken.ExtraLong,
                     easing = EasingValue.Preset(state.token),
                 ),
                 modifier = Modifier.fillMaxSize(),

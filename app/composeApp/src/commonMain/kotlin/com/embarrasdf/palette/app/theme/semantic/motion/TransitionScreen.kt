@@ -27,13 +27,14 @@ import com.embarrasdf.palette.theme.PaletteTheme
 import com.embarrasdf.palette.theme.components.demo.Demo
 import com.embarrasdf.palette.theme.components.layout.Scaffold
 import com.embarrasdf.palette.theme.control.ThemeController
-import com.embarrasdf.palette.theme.semantic.shape.ShapeToken
-import com.embarrasdf.palette.theme.semantic.shape.toComposeShape
+import com.embarrasdf.palette.theme.primitive.LocalPrimitiveTokens
 import com.embarrasdf.palette.theme.semantic.motion.toEnter
 import com.embarrasdf.palette.theme.semantic.motion.toExit
 import com.embarrasdf.palette.theme.semantic.motion.transition.TransitionToken
 import com.embarrasdf.palette.theme.semantic.motion.transition.copy
 import com.embarrasdf.palette.theme.semantic.motion.transition.toTransition
+import com.embarrasdf.palette.theme.semantic.shape.ShapeToken
+import com.embarrasdf.palette.theme.semantic.shape.toComposeShape
 import kotlinx.collections.immutable.PersistentList
 import kotlinx.collections.immutable.persistentListOf
 
@@ -61,10 +62,10 @@ fun TransitionScreen(
             controls = control.controls,
             modifier = Modifier
                 .fillMaxSize()
-                .padding(paddingValues)
+                .padding(paddingValues),
         ) {
             val animation = PaletteTheme.semantic.animation
-            val easings = PaletteTheme.primitive.easing
+            val primitives = LocalPrimitiveTokens.current
             val transition = state.token.toTransition(PaletteTheme.semantic.motion.transition)
             Box(
                 contentAlignment = Alignment.Center,
@@ -74,8 +75,8 @@ fun TransitionScreen(
             ) {
                 AnimatedVisibility(
                     visible = state.visible,
-                    enter = transition.toEnter(animation, easings, forward = true),
-                    exit = transition.toExit(animation, easings, forward = false),
+                    enter = transition.toEnter(animationScheme = animation, primitives = primitives, forward = true),
+                    exit = transition.toExit(animationScheme = animation, primitives = primitives, forward = false),
                 ) {
                     Box(
                         modifier = Modifier
@@ -110,22 +111,22 @@ class TransitionScreenState(
         internal set
 }
 
-private const val tokenKey = "token"
-private const val visibleKey = "visible"
+private const val TokenKey = "token"
+private const val VisibleKey = "visible"
 
 val TransitionScreenStateSaver = mapSaverSafe(
     save = { state ->
         mapOf(
-            tokenKey to state.token,
-            visibleKey to state.visible,
+            TokenKey to state.token,
+            VisibleKey to state.visible,
         )
     },
     restore = { map ->
         TransitionScreenState(
-            tokenInitial = map[tokenKey] as TransitionToken,
-            visibleInitial = map[visibleKey] as Boolean,
+            tokenInitial = map[TokenKey] as TransitionToken,
+            visibleInitial = map[VisibleKey] as Boolean,
         )
-    }
+    },
 )
 
 @Composable

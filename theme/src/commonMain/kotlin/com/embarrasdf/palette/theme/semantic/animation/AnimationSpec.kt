@@ -9,13 +9,16 @@ import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.runtime.Composable
-import com.embarrasdf.palette.theme.PaletteTheme
-import com.embarrasdf.palette.theme.primitive.EasingCurve
+import androidx.compose.runtime.ReadOnlyComposable
+import com.embarrasdf.palette.theme.primitive.DampingRatioPrimitiveToken
+import com.embarrasdf.palette.theme.primitive.DurationPrimitiveToken
 import com.embarrasdf.palette.theme.primitive.EasingPrimitiveToken
 import com.embarrasdf.palette.theme.primitive.EasingValue
+import com.embarrasdf.palette.theme.primitive.LocalPrimitiveTokens
+import com.embarrasdf.palette.theme.primitive.PrimitiveTokens
+import com.embarrasdf.palette.theme.primitive.StiffnessPrimitiveToken
 import com.embarrasdf.palette.theme.primitive.toEasing
 import androidx.compose.animation.core.RepeatMode as ComposeRepeatMode
-import androidx.compose.animation.core.Spring as ComposeSpring
 
 /**
  * A time-driven, target-based animation: a value evolving over time toward a target. This is
@@ -27,12 +30,13 @@ import androidx.compose.animation.core.Spring as ComposeSpring
  *   wrapped by a [Repeat], since repeating wraps time around a known cycle length.
  * - [PhysicsBased] — a simulation that settles on thresholds ([Spring]), with no fixed duration.
  *
- * [Finite] crosscuts them as the "settles" marker that one-shot consumers (transitions) require;
- * both mechanism families are [Finite]. [Repeat] is a combinator that loops a [DurationBased] spec:
- * [Repeat.Finite] repeats a fixed number of times and then settles (so it too is [Finite]), while
- * [Repeat.Infinite] loops forever and so is the one spec that never settles. Velocity-based,
- * target-less specs (fling / friction) are intentionally *not* part of this hierarchy — they would
- * be a separate decay spec, which is not modeled yet.
+ * A mechanism holds no raw values: each parameter selects a primitive token (a duration, an easing
+ * curve, a damping ratio, a stiffness), so editing a primitive retimes every spec that selects it.
+ *
+ * [Finite] crosscuts the mechanisms as the "settles" marker that one-shot consumers (transitions)
+ * require; both mechanism families are [Finite]. [Repeat] is a combinator that loops a
+ * [DurationBased] spec: [Repeat.Finite] repeats a fixed number of times and then settles (so it too
+ * is [Finite]), while [Repeat.Infinite] loops forever and so is the one spec that never settles.
  */
 sealed interface AnimationSpec {
 
@@ -46,18 +50,18 @@ sealed interface AnimationSpec {
     sealed interface PhysicsBased : Finite
 
     data class Tween(
-        val durationMillis: Int = DefaultDurationMillis,
-        val delayMillis: Int = 0,
+        val duration: DurationPrimitiveToken = DurationPrimitiveToken.Medium,
+        val delay: DurationPrimitiveToken = DurationPrimitiveToken.None,
         val easing: EasingValue = EasingValue.Preset(EasingPrimitiveToken.Standard),
     ) : DurationBased
 
     data class Snap(
-        val delayMillis: Int = 0,
+        val delay: DurationPrimitiveToken = DurationPrimitiveToken.None,
     ) : DurationBased
 
     data class Spring(
-        val dampingRatio: Float = ComposeSpring.DampingRatioNoBouncy,
-        val stiffness: Float = ComposeSpring.StiffnessMedium,
+        val dampingRatio: DampingRatioPrimitiveToken = DampingRatioPrimitiveToken.NoBouncy,
+        val stiffness: StiffnessPrimitiveToken = StiffnessPrimitiveToken.Medium,
     ) : PhysicsBased
 
     /**
@@ -88,7 +92,6 @@ sealed interface AnimationSpec {
     }
 
     companion object {
-        const val DefaultDurationMillis: Int = 300
         const val DefaultIterations: Int = 2
     }
 }
@@ -107,22 +110,6 @@ private fun RepeatMode.toCompose(): ComposeRepeatMode = when (this) {
     RepeatMode.Reverse -> ComposeRepeatMode.Reverse
 }
 
-/** Time one pass of this duration-based spec occupies, in milliseconds. */
-private val AnimationSpec.DurationBased.totalDurationMillis: Int
-    get() = when (this) {
-        is AnimationSpec.Tween -> durationMillis + delayMillis
-        is AnimationSpec.Snap -> delayMillis
-    }
-
-/**
- * The driver to repeat, guaranteed to occupy a positive cycle. Compose's repeatable specs divide by
- * the driver's duration, so a zero-duration driver — a default [AnimationSpec.Snap] (no delay) or a
- * [AnimationSpec.Tween] with `durationMillis` 0 — would divide by zero. A driver that already spans a
- * positive time (including a [AnimationSpec.Snap] with a delay, a real periodic strobe) is kept as-is.
- */
-private fun AnimationSpec.DurationBased.repeatDriver(): AnimationSpec.DurationBased =
-    if (totalDurationMillis > 0) this else AnimationSpec.Tween(durationMillis = 1)
-
 /** The leaf mechanisms a finite spec presents as in a demo type selector. */
 enum class FiniteAnimationSpecType {
     Spring,
@@ -132,7 +119,7 @@ enum class FiniteAnimationSpecType {
 
 /**
  * The leaf mechanism this finite spec presents as. A [AnimationSpec.Repeat.Finite] classifies as the
- * [DurationBased] mechanism it repeats.
+ * [AnimationSpec.DurationBased] mechanism it repeats.
  */
 fun AnimationSpec.Finite.type(): FiniteAnimationSpecType = when (this) {
     is AnimationSpec.Spring -> FiniteAnimationSpecType.Spring
@@ -142,51 +129,68 @@ fun AnimationSpec.Finite.type(): FiniteAnimationSpecType = when (this) {
 }
 
 /**
- * Resolves this finite spec to a Compose [FiniteAnimationSpec], resolving a [AnimationSpec.Tween]'s
- * easing through the given primitive map (mirroring `IndicationToken.toIndication(scheme, primitives)`).
+ * Resolves this finite spec to a Compose [FiniteAnimationSpec], looking each selected primitive up
+ * through [primitives].
  */
-fun <T> AnimationSpec.Finite.toComposeSpec(easings: Map<EasingPrimitiveToken, EasingCurve>): FiniteAnimationSpec<T> =
-    when (this) {
-        is AnimationSpec.Spring -> spring(dampingRatio = dampingRatio, stiffness = stiffness)
-        is AnimationSpec.Tween -> tween(
-            durationMillis = durationMillis,
-            delayMillis = delayMillis,
-            easing = easing.toEasing(easings),
-        )
-        is AnimationSpec.Snap -> snap(delayMillis = delayMillis)
-        is AnimationSpec.Repeat.Finite -> repeatable(
-            iterations = iterations,
-            animation = animation.repeatDriver().toComposeSpec(easings),
-            repeatMode = repeatMode.toCompose(),
-        )
-    }
+fun <T> AnimationSpec.Finite.toComposeSpec(primitives: PrimitiveTokens): FiniteAnimationSpec<T> = when (this) {
+    is AnimationSpec.Spring -> spring(
+        dampingRatio = primitives.dampingRatio.getValue(dampingRatio),
+        stiffness = primitives.stiffness.getValue(stiffness),
+    )
+    is AnimationSpec.DurationBased -> toComposeSpec(primitives = primitives)
+    is AnimationSpec.Repeat.Finite -> repeatable(
+        iterations = iterations,
+        animation = animation.toRepeatDriver(primitives = primitives),
+        repeatMode = repeatMode.toCompose(),
+    )
+}
 
 @Composable
+@ReadOnlyComposable
 fun <T> AnimationSpec.Finite.toComposeSpec(): FiniteAnimationSpec<T> {
-    return toComposeSpec(PaletteTheme.primitive.easing)
+    return toComposeSpec(primitives = LocalPrimitiveTokens.current)
 }
 
 /** Resolves this duration-based spec to a Compose [DurationBasedAnimationSpec]. */
-fun <T> AnimationSpec.DurationBased.toComposeSpec(
-    easings: Map<EasingPrimitiveToken, EasingCurve>,
-): DurationBasedAnimationSpec<T> = when (this) {
-    is AnimationSpec.Tween -> tween(
-        durationMillis = durationMillis,
-        delayMillis = delayMillis,
-        easing = easing.toEasing(easings),
-    )
-    is AnimationSpec.Snap -> snap(delayMillis = delayMillis)
-}
+fun <T> AnimationSpec.DurationBased.toComposeSpec(primitives: PrimitiveTokens): DurationBasedAnimationSpec<T> =
+    when (this) {
+        is AnimationSpec.Tween -> tween(
+            durationMillis = primitives.duration.getValue(duration),
+            delayMillis = primitives.duration.getValue(delay),
+            easing = easing.toEasing(curves = primitives.easing),
+        )
+        is AnimationSpec.Snap -> snap(delayMillis = primitives.duration.getValue(delay))
+    }
 
 /** Resolves this forever-repeating spec to a Compose [InfiniteRepeatableSpec]. */
-fun <T> AnimationSpec.Repeat.Infinite.toComposeSpec(
-    easings: Map<EasingPrimitiveToken, EasingCurve>,
-): InfiniteRepeatableSpec<T> = infiniteRepeatable(
-    animation = animation.repeatDriver().toComposeSpec(easings),
-    repeatMode = repeatMode.toCompose(),
-)
+fun <T> AnimationSpec.Repeat.Infinite.toComposeSpec(primitives: PrimitiveTokens): InfiniteRepeatableSpec<T> =
+    infiniteRepeatable(
+        animation = animation.toRepeatDriver(primitives = primitives),
+        repeatMode = repeatMode.toCompose(),
+    )
 
 @Composable
+@ReadOnlyComposable
 fun <T> AnimationSpec.Repeat.Infinite.toComposeSpec(): InfiniteRepeatableSpec<T> {
-    return toComposeSpec(PaletteTheme.primitive.easing)
+    return toComposeSpec(primitives = LocalPrimitiveTokens.current)
+}
+
+private const val MinRepeatCycleMillis = 1
+
+/**
+ * Resolves the driver of a repeat, guaranteeing a positive cycle. Compose's repeatable specs divide
+ * by the driver's duration, so a driver whose resolved duration and delay are both zero — a default
+ * [AnimationSpec.Snap], or anything selecting [DurationPrimitiveToken.None] — would divide by zero.
+ * A driver that already spans positive time, including a delayed snap (a periodic strobe), is kept.
+ */
+private fun <T> AnimationSpec.DurationBased.toRepeatDriver(primitives: PrimitiveTokens): DurationBasedAnimationSpec<T> {
+    val cycleMillis = when (this) {
+        is AnimationSpec.Tween -> primitives.duration.getValue(duration) + primitives.duration.getValue(delay)
+        is AnimationSpec.Snap -> primitives.duration.getValue(delay)
+    }
+    return if (cycleMillis > 0) {
+        toComposeSpec(primitives = primitives)
+    } else {
+        tween(durationMillis = MinRepeatCycleMillis)
+    }
 }

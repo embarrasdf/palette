@@ -3,6 +3,7 @@ package com.embarrasdf.palette.theme.primitive
 import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.Easing
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.ReadOnlyComposable
 import com.embarrasdf.palette.theme.PaletteTheme
 
 /**
@@ -23,22 +24,22 @@ sealed interface EasingCurve {
     ) : EasingCurve
 }
 
-private const val ONE_THIRD = 1f / 3f
-private const val TWO_THIRDS = 2f / 3f
+private const val OneThird = 1f / 3f
+private const val TwoThirds = 2f / 3f
 
 /**
  * The cubic Bézier equal to this quadratic one: its control points sit two-thirds of the way from
  * each fixed endpoint toward the quadratic's single control point.
  */
 fun EasingCurve.Quadratic.toCubic(): EasingCurve.Cubic = EasingCurve.Cubic(
-    x1 = TWO_THIRDS * x1,
-    y1 = TWO_THIRDS * y1,
-    x2 = ONE_THIRD + TWO_THIRDS * x1,
-    y2 = ONE_THIRD + TWO_THIRDS * y1,
+    x1 = TwoThirds * x1,
+    y1 = TwoThirds * y1,
+    x2 = OneThird + TwoThirds * x1,
+    y2 = OneThird + TwoThirds * y1,
 )
 
 fun EasingCurve.toEasing(): Easing = when (this) {
-    is EasingCurve.Cubic -> CubicBezierEasing(x1, y1, x2, y2)
+    is EasingCurve.Cubic -> CubicBezierEasing(a = x1, b = y1, c = x2, d = y2)
     is EasingCurve.Quadratic -> toCubic().toEasing()
 }
 
@@ -46,12 +47,12 @@ fun EasingCurve.toEasing(): Easing = when (this) {
  * The named easing curves. Each is an [EasingCurve] so its control points are readable and
  * editable; the Material reference curves are exactly these cubic béziers.
  */
-enum class EasingPrimitiveToken(val defaultCurve: EasingCurve) {
-    Linear(EasingCurve.Cubic(0f, 0f, 1f, 1f)),
-    Standard(EasingCurve.Cubic(0.4f, 0f, 0.2f, 1f)),
-    Decelerate(EasingCurve.Cubic(0f, 0f, 0.2f, 1f)),
-    Accelerate(EasingCurve.Cubic(0.4f, 0f, 1f, 1f)),
-    Emphasized(EasingCurve.Cubic(0.2f, 0f, 0f, 1f)),
+enum class EasingPrimitiveToken(val default: EasingCurve) {
+    Linear(EasingCurve.Cubic(x1 = 0f, y1 = 0f, x2 = 1f, y2 = 1f)),
+    Standard(EasingCurve.Cubic(x1 = 0.4f, y1 = 0f, x2 = 0.2f, y2 = 1f)),
+    Decelerate(EasingCurve.Cubic(x1 = 0f, y1 = 0f, x2 = 0.2f, y2 = 1f)),
+    Accelerate(EasingCurve.Cubic(x1 = 0.4f, y1 = 0f, x2 = 1f, y2 = 1f)),
+    Emphasized(EasingCurve.Cubic(x1 = 0.2f, y1 = 0f, x2 = 0f, y2 = 1f)),
 }
 
 /**
@@ -71,4 +72,5 @@ fun EasingValue.toEasing(curves: Map<EasingPrimitiveToken, EasingCurve>): Easing
 }
 
 @Composable
-fun EasingValue.toEasing(): Easing = toEasing(PaletteTheme.primitive.easing)
+@ReadOnlyComposable
+fun EasingValue.toEasing(): Easing = toEasing(curves = PaletteTheme.primitive.easing)

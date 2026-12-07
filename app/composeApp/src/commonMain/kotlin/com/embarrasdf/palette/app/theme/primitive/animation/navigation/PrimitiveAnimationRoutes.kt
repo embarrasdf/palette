@@ -21,7 +21,19 @@ data object PrimitiveAnimationCatalogRoute : PrimitiveAnimationRoute {
 }
 
 @Serializable
+@SerialName("theme-primitive-duration")
+data object PrimitiveDurationRoute : PrimitiveAnimationRoute {
+    override val pathSegment = "duration".toPathSegment()
+}
+
+@Serializable
 @SerialName("theme-primitive-easing")
 data object PrimitiveEasingRoute : PrimitiveAnimationRoute {
     override val pathSegment = "easing".toPathSegment()
+}
+
+@Serializable
+@SerialName("theme-primitive-spring")
+data object PrimitiveSpringRoute : PrimitiveAnimationRoute {
+    override val pathSegment = "spring".toPathSegment()
 }

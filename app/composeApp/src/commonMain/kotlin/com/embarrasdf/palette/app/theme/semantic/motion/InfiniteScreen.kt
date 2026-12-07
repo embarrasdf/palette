@@ -58,7 +58,7 @@ fun InfiniteScreen(
             controls = control.controls,
             modifier = Modifier
                 .fillMaxSize()
-                .padding(paddingValues)
+                .padding(paddingValues),
         ) {
             val effectModifier = state.token.toModifier()
             Box(
@@ -93,11 +93,11 @@ class InfiniteScreenState(
         internal set
 }
 
-private const val tokenKey = "token"
+private const val TokenKey = "token"
 
 val InfiniteScreenStateSaver = mapSaverSafe(
-    save = { state -> mapOf(tokenKey to state.token) },
-    restore = { map -> InfiniteScreenState(tokenInitial = map[tokenKey] as InfiniteMotionToken) },
+    save = { state -> mapOf(TokenKey to state.token) },
+    restore = { map -> InfiniteScreenState(tokenInitial = map[TokenKey] as InfiniteMotionToken) },
 )
 
 @Composable
@@ -115,8 +115,7 @@ class InfiniteScreenControl(
     val state: InfiniteScreenState,
     val themeController: ThemeController,
 ) {
-    private fun effect(): InfiniteEffect =
-        state.token.toEffect(themeController.semantic.motion.infinite)
+    private fun effect(): InfiniteEffect = state.token.toEffect(themeController.semantic.motion.infinite)
 
     private fun push(effect: InfiniteEffect) {
         themeController.updateSemantic {

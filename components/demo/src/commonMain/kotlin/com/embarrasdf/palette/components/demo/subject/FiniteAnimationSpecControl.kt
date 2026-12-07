@@ -7,8 +7,11 @@ import androidx.compose.runtime.setValue
 import com.embarrasdf.palette.components.demo.control.Control
 import com.embarrasdf.palette.components.demo.control.enumControl
 import com.embarrasdf.palette.components.util.mapSaverSafe
+import com.embarrasdf.palette.theme.primitive.DampingRatioPrimitiveToken
+import com.embarrasdf.palette.theme.primitive.DurationPrimitiveToken
 import com.embarrasdf.palette.theme.primitive.EasingPrimitiveToken
 import com.embarrasdf.palette.theme.primitive.EasingValue
+import com.embarrasdf.palette.theme.primitive.StiffnessPrimitiveToken
 import com.embarrasdf.palette.theme.semantic.animation.AnimationSpec
 import com.embarrasdf.palette.theme.semantic.animation.FiniteAnimationSpecType
 import com.embarrasdf.palette.theme.semantic.animation.RepeatMode
@@ -19,17 +22,17 @@ import kotlinx.collections.immutable.toPersistentList
 
 /**
  * Editable state for an [AnimationSpec.Finite]. A mechanism ([type]) is chosen among spring / tween /
- * snap, and — for the duration-based mechanisms — [repeat] wraps it in an [AnimationSpec.Repeat.Finite]
- * with [iterations] and [repeatMode]. Every parameter is retained across type switches (as in
- * `GridScaleState`) so toggling doesn't lose values.
+ * snap, each parameter selecting a primitive token, and — for the duration-based mechanisms —
+ * [repeat] wraps it in an [AnimationSpec.Repeat.Finite] with [iterations] and [repeatMode]. Every
+ * selection is retained across type switches (as in `GridScaleState`) so toggling doesn't lose values.
  */
 @Stable
 class FiniteAnimationSpecState(
     typeInitial: FiniteAnimationSpecType = FiniteAnimationSpecType.Tween,
-    dampingRatioInitial: Float = AnimationSpec.Spring().dampingRatio,
-    stiffnessInitial: Float = AnimationSpec.Spring().stiffness,
-    durationMillisInitial: Int = AnimationSpec.DefaultDurationMillis,
-    delayMillisInitial: Int = 0,
+    dampingRatioInitial: DampingRatioPrimitiveToken = AnimationSpec.Spring().dampingRatio,
+    stiffnessInitial: StiffnessPrimitiveToken = AnimationSpec.Spring().stiffness,
+    durationInitial: DurationPrimitiveToken = AnimationSpec.Tween().duration,
+    delayInitial: DurationPrimitiveToken = DurationPrimitiveToken.None,
     easingInitial: EasingPrimitiveToken = EasingPrimitiveToken.Standard,
     repeatInitial: Boolean = false,
     iterationsInitial: Int = AnimationSpec.DefaultIterations,
@@ -41,9 +44,9 @@ class FiniteAnimationSpecState(
         internal set
     var stiffness by mutableStateOf(stiffnessInitial)
         internal set
-    var durationMillis by mutableStateOf(durationMillisInitial)
+    var duration by mutableStateOf(durationInitial)
         internal set
-    var delayMillis by mutableStateOf(delayMillisInitial)
+    var delay by mutableStateOf(delayInitial)
         internal set
     var easing by mutableStateOf(easingInitial)
         internal set
@@ -61,15 +64,13 @@ class FiniteAnimationSpecState(
                 dampingRatio = dampingRatio,
                 stiffness = stiffness,
             )
-
             FiniteAnimationSpecType.Tween -> AnimationSpec.Tween(
-                durationMillis = durationMillis,
-                delayMillis = delayMillis,
+                duration = duration,
+                delay = delay,
                 easing = EasingValue.Preset(easing),
             )
-
             FiniteAnimationSpecType.Snap -> AnimationSpec.Snap(
-                delayMillis = delayMillis,
+                delay = delay,
             )
         }
 
@@ -92,24 +93,21 @@ class FiniteAnimationSpecState(
          *  its mechanism and keeping sensible defaults for the parameters that variant does not carry. */
         fun from(spec: AnimationSpec.Finite): FiniteAnimationSpecState {
             val springDefaults = AnimationSpec.Spring()
-            val tweenDefaults = AnimationSpec.Tween()
             val repeat = spec as? AnimationSpec.Repeat.Finite
             val mechanism: AnimationSpec.Finite = repeat?.animation ?: spec
+            val spring = mechanism as? AnimationSpec.Spring
+            val tween = mechanism as? AnimationSpec.Tween
             return FiniteAnimationSpecState(
                 typeInitial = mechanism.type(),
-                dampingRatioInitial = (mechanism as? AnimationSpec.Spring)?.dampingRatio
-                    ?: springDefaults.dampingRatio,
-                stiffnessInitial = (mechanism as? AnimationSpec.Spring)?.stiffness
-                    ?: springDefaults.stiffness,
-                durationMillisInitial = (mechanism as? AnimationSpec.Tween)?.durationMillis
-                    ?: tweenDefaults.durationMillis,
-                delayMillisInitial = when (mechanism) {
-                    is AnimationSpec.Tween -> mechanism.delayMillis
-                    is AnimationSpec.Snap -> mechanism.delayMillis
-                    else -> 0
+                dampingRatioInitial = spring?.dampingRatio ?: springDefaults.dampingRatio,
+                stiffnessInitial = spring?.stiffness ?: springDefaults.stiffness,
+                durationInitial = tween?.duration ?: AnimationSpec.Tween().duration,
+                delayInitial = when (mechanism) {
+                    is AnimationSpec.Tween -> mechanism.delay
+                    is AnimationSpec.Snap -> mechanism.delay
+                    else -> DurationPrimitiveToken.None
                 },
-                easingInitial = ((mechanism as? AnimationSpec.Tween)?.easing as? EasingValue.Preset)?.token
-                    ?: EasingPrimitiveToken.Standard,
+                easingInitial = (tween?.easing as? EasingValue.Preset)?.token ?: EasingPrimitiveToken.Standard,
                 repeatInitial = repeat != null,
                 iterationsInitial = repeat?.iterations ?: AnimationSpec.DefaultIterations,
                 repeatModeInitial = repeat?.repeatMode ?: RepeatMode.Restart,
@@ -118,50 +116,51 @@ class FiniteAnimationSpecState(
     }
 }
 
-private const val typeKey = "type"
-private const val dampingRatioKey = "dampingRatio"
-private const val stiffnessKey = "stiffness"
-private const val durationMillisKey = "durationMillis"
-private const val delayMillisKey = "delayMillis"
-private const val easingKey = "easing"
-private const val repeatKey = "repeat"
-private const val iterationsKey = "iterations"
-private const val repeatModeKey = "repeatMode"
+private const val TypeKey = "type"
+private const val DampingRatioKey = "dampingRatio"
+private const val StiffnessKey = "stiffness"
+private const val DurationKey = "duration"
+private const val DelayKey = "delay"
+private const val EasingKey = "easing"
+private const val RepeatKey = "repeat"
+private const val IterationsKey = "iterations"
+private const val RepeatModeKey = "repeatMode"
 
 val FiniteAnimationSpecStateSaver = mapSaverSafe(
     save = { value ->
         mapOf(
-            typeKey to value.type,
-            dampingRatioKey to value.dampingRatio,
-            stiffnessKey to value.stiffness,
-            durationMillisKey to value.durationMillis,
-            delayMillisKey to value.delayMillis,
-            easingKey to value.easing,
-            repeatKey to value.repeat,
-            iterationsKey to value.iterations,
-            repeatModeKey to value.repeatMode,
+            TypeKey to value.type,
+            DampingRatioKey to value.dampingRatio,
+            StiffnessKey to value.stiffness,
+            DurationKey to value.duration,
+            DelayKey to value.delay,
+            EasingKey to value.easing,
+            RepeatKey to value.repeat,
+            IterationsKey to value.iterations,
+            RepeatModeKey to value.repeatMode,
         )
     },
     restore = { value ->
         FiniteAnimationSpecState(
-            typeInitial = value[typeKey] as FiniteAnimationSpecType,
-            dampingRatioInitial = value[dampingRatioKey] as Float,
-            stiffnessInitial = value[stiffnessKey] as Float,
-            durationMillisInitial = value[durationMillisKey] as Int,
-            delayMillisInitial = value[delayMillisKey] as Int,
-            easingInitial = value[easingKey] as EasingPrimitiveToken,
-            repeatInitial = value[repeatKey] as Boolean,
-            iterationsInitial = value[iterationsKey] as Int,
-            repeatModeInitial = value[repeatModeKey] as RepeatMode,
+            typeInitial = value[TypeKey] as FiniteAnimationSpecType,
+            dampingRatioInitial = value[DampingRatioKey] as DampingRatioPrimitiveToken,
+            stiffnessInitial = value[StiffnessKey] as StiffnessPrimitiveToken,
+            durationInitial = value[DurationKey] as DurationPrimitiveToken,
+            delayInitial = value[DelayKey] as DurationPrimitiveToken,
+            easingInitial = value[EasingKey] as EasingPrimitiveToken,
+            repeatInitial = value[RepeatKey] as Boolean,
+            iterationsInitial = value[IterationsKey] as Int,
+            repeatModeInitial = value[RepeatModeKey] as RepeatMode,
         )
     },
 )
 
 /**
  * Exposes controls for an [FiniteAnimationSpecState]. The type selector is always shown, followed by
- * the controls relevant to the selected mechanism (the `GridScaleControl` pattern). For the
- * duration-based mechanisms a "Repeat" toggle is shown last; enabling it reveals an indented column
- * with the [AnimationSpec.Repeat.Finite] controls (spring can't be repeated, so no toggle there).
+ * the controls relevant to the selected mechanism (the `GridScaleControl` pattern); each selects a
+ * primitive token, whose value is edited on the Primitive → Animation screens. For the duration-based
+ * mechanisms a "Repeat" toggle is shown last; enabling it reveals an indented column with the
+ * [AnimationSpec.Repeat.Finite] controls (a spring can't be repeated, so there is no toggle there).
  */
 @Stable
 class FiniteAnimationSpecControl(
@@ -178,46 +177,44 @@ class FiniteAnimationSpecControl(
         },
     )
 
-    val dampingRatioControl = Control.Slider(
+    val dampingRatioControl = enumControl(
         name = "Damping ratio",
-        value = { state.dampingRatio },
+        values = { DampingRatioPrimitiveToken.entries },
+        selectedValue = { state.dampingRatio },
         onValueChange = {
             state.dampingRatio = it
             onChanged?.invoke()
         },
-        valueRange = { 0.1f..1f },
     )
 
-    val stiffnessControl = Control.Slider(
+    val stiffnessControl = enumControl(
         name = "Stiffness",
-        value = { state.stiffness },
+        values = { StiffnessPrimitiveToken.entries },
+        selectedValue = { state.stiffness },
         onValueChange = {
             state.stiffness = it
             onChanged?.invoke()
         },
-        valueRange = { 50f..10000f },
     )
 
-    val durationControl = Control.Slider(
-        name = "Duration (ms)",
-        value = { state.durationMillis.toFloat() },
+    val durationControl = enumControl(
+        name = "Duration",
+        values = { DurationPrimitiveToken.entries },
+        selectedValue = { state.duration },
         onValueChange = {
-            state.durationMillis = it.toInt()
+            state.duration = it
             onChanged?.invoke()
         },
-        valueRange = { 0f..1000f },
-        stepIncrement = 10f,
     )
 
-    val delayControl = Control.Slider(
-        name = "Delay (ms)",
-        value = { state.delayMillis.toFloat() },
+    val delayControl = enumControl(
+        name = "Delay",
+        values = { DurationPrimitiveToken.entries },
+        selectedValue = { state.delay },
         onValueChange = {
-            state.delayMillis = it.toInt()
+            state.delay = it
             onChanged?.invoke()
         },
-        valueRange = { 0f..1000f },
-        stepIncrement = 10f,
     )
 
     val easingControl = enumControl(
@@ -274,13 +271,11 @@ class FiniteAnimationSpecControl(
                     add(dampingRatioControl)
                     add(stiffnessControl)
                 }
-
                 FiniteAnimationSpecType.Tween -> {
                     add(durationControl)
                     add(delayControl)
                     add(easingControl)
                 }
-
                 FiniteAnimationSpecType.Snap -> {
                     add(delayControl)
                 }

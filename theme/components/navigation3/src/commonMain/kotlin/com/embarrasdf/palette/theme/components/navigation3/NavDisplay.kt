@@ -4,11 +4,13 @@ import androidx.compose.animation.AnimatedContentTransitionScope
 import androidx.compose.animation.ContentTransform
 import androidx.compose.animation.SizeTransform
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.navigation3.runtime.NavEntry
 import androidx.navigation3.scene.Scene
 import com.embarrasdf.palette.theme.PaletteTheme
+import com.embarrasdf.palette.theme.primitive.LocalPrimitiveTokens
 import com.embarrasdf.palette.theme.semantic.motion.toContentTransform
 import androidx.navigation3.ui.NavDisplay as Navigation3NavDisplay
 
@@ -26,11 +28,11 @@ fun <T : Any> NavDisplay(
     onBack: () -> Unit = {},
     sizeTransform: SizeTransform? = null,
     transitionSpec: AnimatedContentTransitionScope<Scene<T>>.() -> ContentTransform =
-        rememberEnterTransitionSpec(),
+        themeEnterTransitionSpec(),
     popTransitionSpec: AnimatedContentTransitionScope<Scene<T>>.() -> ContentTransform =
-        rememberExitTransitionSpec(),
+        themeExitTransitionSpec(),
     predictivePopTransitionSpec: AnimatedContentTransitionScope<Scene<T>>.(Int) -> ContentTransform =
-        rememberPredictiveExitTransitionSpec(),
+        themePredictiveExitTransitionSpec(),
 ) {
     Navigation3NavDisplay(
         backStack = backStack,
@@ -46,27 +48,48 @@ fun <T : Any> NavDisplay(
 }
 
 @Composable
-private fun <T : Any> rememberEnterTransitionSpec(): AnimatedContentTransitionScope<Scene<T>>.() -> ContentTransform {
+@ReadOnlyComposable
+private fun <T : Any> themeEnterTransitionSpec(): AnimatedContentTransitionScope<Scene<T>>.() -> ContentTransform {
     val motion = PaletteTheme.semantic.motion
     val animation = PaletteTheme.semantic.animation
-    val easings = PaletteTheme.primitive.easing
-    return { motion.transition.enter.toContentTransform(animation, easings, forward = true) }
+    val primitives = LocalPrimitiveTokens.current
+    return {
+        motion.transition.enter.toContentTransform(
+            animationScheme = animation,
+            primitives = primitives,
+            forward = true,
+        )
+    }
 }
 
 @Composable
-private fun <T : Any> rememberExitTransitionSpec(): AnimatedContentTransitionScope<Scene<T>>.() -> ContentTransform {
+@ReadOnlyComposable
+private fun <T : Any> themeExitTransitionSpec(): AnimatedContentTransitionScope<Scene<T>>.() -> ContentTransform {
     val motion = PaletteTheme.semantic.motion
     val animation = PaletteTheme.semantic.animation
-    val easings = PaletteTheme.primitive.easing
-    return { motion.transition.exit.toContentTransform(animation, easings, forward = false) }
+    val primitives = LocalPrimitiveTokens.current
+    return {
+        motion.transition.exit.toContentTransform(
+            animationScheme = animation,
+            primitives = primitives,
+            forward = false,
+        )
+    }
 }
 
 @Composable
-private fun <T : Any> rememberPredictiveExitTransitionSpec(): AnimatedContentTransitionScope<Scene<T>>.(
+@ReadOnlyComposable
+private fun <T : Any> themePredictiveExitTransitionSpec(): AnimatedContentTransitionScope<Scene<T>>.(
     Int,
 ) -> ContentTransform {
     val motion = PaletteTheme.semantic.motion
     val animation = PaletteTheme.semantic.animation
-    val easings = PaletteTheme.primitive.easing
-    return { motion.transition.predictiveExit.toContentTransform(animation, easings, forward = false) }
+    val primitives = LocalPrimitiveTokens.current
+    return {
+        motion.transition.predictiveExit.toContentTransform(
+            animationScheme = animation,
+            primitives = primitives,
+            forward = false,
+        )
+    }
 }

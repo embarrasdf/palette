@@ -1,6 +1,7 @@
 package com.embarrasdf.palette.theme.semantic.animation.finite
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.ReadOnlyComposable
 import com.embarrasdf.palette.theme.PaletteTheme
 import com.embarrasdf.palette.theme.semantic.animation.AnimationScheme
 import com.embarrasdf.palette.theme.semantic.animation.AnimationSpec
@@ -20,6 +21,7 @@ fun FiniteAnimationToken.toSpec(animationScheme: AnimationScheme): AnimationSpec
 }
 
 @Composable
+@ReadOnlyComposable
 fun FiniteAnimationToken.toSpec(): AnimationSpec.Finite {
     return toSpec(PaletteTheme.semantic.animation)
 }

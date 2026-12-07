@@ -9,6 +9,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.key
 import androidx.compose.ui.Modifier
 import com.embarrasdf.palette.theme.PaletteTheme
+import com.embarrasdf.palette.theme.primitive.LocalPrimitiveTokens
 import com.embarrasdf.palette.theme.semantic.animation.AnimationSpec
 import com.embarrasdf.palette.theme.semantic.animation.toComposeSpec
 
@@ -22,15 +23,15 @@ fun InfiniteAnimationDemoSubject(
     spec: AnimationSpec.Repeat.Infinite,
     modifier: Modifier = Modifier,
 ) {
-    val easings = PaletteTheme.primitive.easing
-    // Key on the spec value so edits restart the transition; InfiniteTransition.animateFloat
-    // otherwise ignores later animationSpec changes.
-    val progress = key(spec) {
+    val primitives = LocalPrimitiveTokens.current
+    // Key on the spec and the primitives it selects so edits restart the transition;
+    // InfiniteTransition.animateFloat otherwise ignores later animationSpec changes.
+    val progress = key(spec, primitives) {
         val transition = rememberInfiniteTransition(label = "InfiniteAnimationDemo")
         transition.animateFloat(
             initialValue = 0f,
             targetValue = 1f,
-            animationSpec = spec.toComposeSpec<Float>(easings),
+            animationSpec = spec.toComposeSpec<Float>(primitives = primitives),
             label = "progress",
         )
     }
@@ -41,6 +42,6 @@ fun InfiniteAnimationDemoSubject(
             .fillMaxSize()
             .background(PaletteTheme.semantic.color.surface),
     ) {
-        drawAnimationSubject(subject, progress.value, color)
+        drawAnimationSubject(subject = subject, progress = progress.value, color = color)
     }
 }

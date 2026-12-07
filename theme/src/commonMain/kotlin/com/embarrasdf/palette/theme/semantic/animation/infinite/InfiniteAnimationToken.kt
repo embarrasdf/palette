@@ -1,6 +1,7 @@
 package com.embarrasdf.palette.theme.semantic.animation.infinite
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.ReadOnlyComposable
 import com.embarrasdf.palette.theme.PaletteTheme
 import com.embarrasdf.palette.theme.semantic.animation.AnimationScheme
 import com.embarrasdf.palette.theme.semantic.animation.AnimationSpec
@@ -20,6 +21,7 @@ fun InfiniteAnimationToken.toSpec(animationScheme: AnimationScheme): AnimationSp
 }
 
 @Composable
+@ReadOnlyComposable
 fun InfiniteAnimationToken.toSpec(): AnimationSpec.Repeat.Infinite {
     return toSpec(PaletteTheme.semantic.animation)
 }

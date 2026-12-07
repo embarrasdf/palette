@@ -7,8 +7,8 @@ import androidx.compose.runtime.key
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
 import com.embarrasdf.palette.theme.PaletteTheme
-import com.embarrasdf.palette.theme.primitive.EasingCurve
-import com.embarrasdf.palette.theme.primitive.EasingPrimitiveToken
+import com.embarrasdf.palette.theme.primitive.LocalPrimitiveTokens
+import com.embarrasdf.palette.theme.primitive.PrimitiveTokens
 import com.embarrasdf.palette.theme.semantic.animation.AnimationScheme
 import com.embarrasdf.palette.theme.semantic.animation.infinite.InfiniteAnimationToken
 import com.embarrasdf.palette.theme.semantic.animation.infinite.toSpec
@@ -39,19 +39,20 @@ fun InfiniteEffect.type(): InfiniteEffectType = when (this) {
 @Composable
 fun InfiniteEffect.toModifier(
     animationScheme: AnimationScheme,
-    easings: Map<EasingPrimitiveToken, EasingCurve>,
+    primitives: PrimitiveTokens,
 ): Modifier {
     val infiniteSpec = animation.toSpec(animationScheme)
     return when (this) {
         is InfiniteEffect.Spin -> {
-            // Key on the spec value so a tempo/spec change restarts the transition;
-            // InfiniteTransition.animateFloat otherwise ignores later animationSpec changes.
-            val angle = key(infiniteSpec) {
+            // Key on the spec and the primitives it selects, so a tempo, spec or primitive edit
+            // restarts the transition; InfiniteTransition.animateFloat otherwise ignores later
+            // animationSpec changes.
+            val angle = key(infiniteSpec, primitives) {
                 val transition = rememberInfiniteTransition(label = "Spin")
                 transition.animateFloat(
                     initialValue = 0f,
                     targetValue = 360f,
-                    animationSpec = infiniteSpec.toComposeSpec<Float>(easings),
+                    animationSpec = infiniteSpec.toComposeSpec<Float>(primitives = primitives),
                     label = "Spin.angle",
                 )
             }
@@ -63,5 +64,5 @@ fun InfiniteEffect.toModifier(
 @Composable
 fun InfiniteEffect.toModifier(): Modifier = toModifier(
     animationScheme = PaletteTheme.semantic.animation,
-    easings = PaletteTheme.primitive.easing,
+    primitives = LocalPrimitiveTokens.current,
 )

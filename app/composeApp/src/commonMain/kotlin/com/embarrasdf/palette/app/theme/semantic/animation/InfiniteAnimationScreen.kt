@@ -19,7 +19,7 @@ import com.embarrasdf.palette.components.demo.subject.InfiniteAnimationSpecContr
 import com.embarrasdf.palette.components.demo.subject.InfiniteAnimationSpecState
 import com.embarrasdf.palette.components.demo.subject.InfiniteAnimationSpecStateSaver
 import com.embarrasdf.palette.components.util.mapSaverSafe
-import com.embarrasdf.palette.components.util.restore
+import com.embarrasdf.palette.components.util.requireRestore
 import com.embarrasdf.palette.components.util.save
 import com.embarrasdf.palette.theme.components.demo.Demo
 import com.embarrasdf.palette.theme.components.layout.Scaffold
@@ -29,6 +29,7 @@ import com.embarrasdf.palette.theme.semantic.animation.infinite.InfiniteAnimatio
 import com.embarrasdf.palette.theme.semantic.animation.infinite.copy
 import kotlinx.collections.immutable.PersistentList
 import kotlinx.collections.immutable.persistentListOf
+import kotlinx.collections.immutable.toPersistentList
 
 @Composable
 fun InfiniteAnimationScreen(
@@ -54,7 +55,7 @@ fun InfiniteAnimationScreen(
             controls = control.controls,
             modifier = Modifier
                 .fillMaxSize()
-                .padding(paddingValues)
+                .padding(paddingValues),
         ) {
             InfiniteAnimationDemoSubject(
                 subject = state.subject,
@@ -66,12 +67,10 @@ fun InfiniteAnimationScreen(
 }
 
 @Composable
-fun rememberInfiniteAnimationScreenState(
-    themeState: ThemeState,
-): InfiniteAnimationScreenState {
+fun rememberInfiniteAnimationScreenState(themeState: ThemeState): InfiniteAnimationScreenState {
     return rememberSaveable(
         themeState,
-        saver = InfiniteAnimationScreenStateSaver(themeState),
+        saver = infiniteAnimationScreenStateSaver(themeState),
     ) {
         val infinite = themeState.semantic.animation.infinite
         InfiniteAnimationScreenState(
@@ -109,32 +108,32 @@ class InfiniteAnimationScreenState(
         get() = specState(token)
 }
 
-private const val defaultKey = "default"
-private const val fastKey = "fast"
-private const val slowKey = "slow"
-private const val tokenKey = "token"
-private const val subjectKey = "subject"
+private const val DefaultKey = "default"
+private const val FastKey = "fast"
+private const val SlowKey = "slow"
+private const val TokenKey = "token"
+private const val SubjectKey = "subject"
 
-fun InfiniteAnimationScreenStateSaver(themeState: ThemeState) = mapSaverSafe(
+fun infiniteAnimationScreenStateSaver(themeState: ThemeState) = mapSaverSafe(
     save = { state ->
         mapOf(
-            defaultKey to save(state.defaultState, InfiniteAnimationSpecStateSaver, this),
-            fastKey to save(state.fastState, InfiniteAnimationSpecStateSaver, this),
-            slowKey to save(state.slowState, InfiniteAnimationSpecStateSaver, this),
-            tokenKey to state.token,
-            subjectKey to state.subject,
+            DefaultKey to save(value = state.defaultState, saver = InfiniteAnimationSpecStateSaver, scope = this),
+            FastKey to save(value = state.fastState, saver = InfiniteAnimationSpecStateSaver, scope = this),
+            SlowKey to save(value = state.slowState, saver = InfiniteAnimationSpecStateSaver, scope = this),
+            TokenKey to state.token,
+            SubjectKey to state.subject,
         )
     },
     restore = { map ->
         InfiniteAnimationScreenState(
             themeState = themeState,
-            defaultState = restore(map[defaultKey], InfiniteAnimationSpecStateSaver)!!,
-            fastState = restore(map[fastKey], InfiniteAnimationSpecStateSaver)!!,
-            slowState = restore(map[slowKey], InfiniteAnimationSpecStateSaver)!!,
-            tokenInitial = map[tokenKey] as InfiniteAnimationToken,
-            subjectInitial = map[subjectKey] as AnimationDemoSubject,
+            defaultState = map.requireRestore(key = DefaultKey, saver = InfiniteAnimationSpecStateSaver),
+            fastState = map.requireRestore(key = FastKey, saver = InfiniteAnimationSpecStateSaver),
+            slowState = map.requireRestore(key = SlowKey, saver = InfiniteAnimationSpecStateSaver),
+            tokenInitial = map[TokenKey] as InfiniteAnimationToken,
+            subjectInitial = map[SubjectKey] as AnimationDemoSubject,
         )
-    }
+    },
 )
 
 @Composable
@@ -192,9 +191,9 @@ class InfiniteAnimationScreenControl(
     )
 
     val controls: PersistentList<Control>
-        get() = persistentListOf(
-            tokenControl,
-            *specControls.getValue(state.token).controls.toTypedArray(),
-            demoControl,
-        )
+        get() = buildList {
+            add(tokenControl)
+            addAll(specControls.getValue(state.token).controls)
+            add(demoControl)
+        }.toPersistentList()
 }
