@@ -11,6 +11,7 @@ import com.embarrasdf.palette.components.core.ChevronButtonStyle
 import com.embarrasdf.palette.components.core.DividerStyle
 import com.embarrasdf.palette.components.core.IconStyle
 import com.embarrasdf.palette.components.core.ProgressIndicatorStyle
+import com.embarrasdf.palette.components.core.SecureTextFieldStyle
 import com.embarrasdf.palette.components.core.Sizing
 import com.embarrasdf.palette.components.core.SliderColors
 import com.embarrasdf.palette.components.core.SliderStyle
@@ -88,5 +89,14 @@ object CoreStyles {
             cursorBrush = SolidColor(PaletteTheme.semantic.color.primary),
             borderStroke = BorderStroke(width = 1.dp, color = PaletteTheme.semantic.color.outline),
             contentPadding = PaddingValues(PaletteTheme.semantic.dimension.spacing.small),
+            disabledContentAlpha = PaletteTheme.semantic.color.disabledContentAlpha,
+        )
+
+    val secureTextField: SecureTextFieldStyle
+        @Composable get() = SecureTextFieldStyle(
+            textFieldStyle = textField,
+            revealToggleIconStyle = icon,
+            revealToggleIndication = PaletteTheme.semantic.indication,
+            revealToggleSpacing = PaletteTheme.semantic.dimension.spacing.small,
         )
 }

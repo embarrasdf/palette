@@ -20,9 +20,11 @@ import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.text.input.then
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.autofill.ContentType
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Density
@@ -35,8 +37,17 @@ data class TextFieldStyle(
     val cursorBrush: Brush = SolidColor(Color.Unspecified),
     val borderStroke: BorderStroke = BorderStroke(width = 1.dp, color = Color.Unspecified),
     val contentPadding: PaddingValues = PaddingValues(8.dp),
+    val disabledContentAlpha: Float = 1f,
 )
 
+/**
+ * A single or multi-line text field with palette styling, built on [BasicTextField].
+ *
+ * @param contentType The autofill semantics of this field, e.g. [ContentType.Username] or
+ *   [ContentType.EmailAddress]. On Android this is read by the Autofill framework; on iOS it is mapped to
+ *   `UITextContentType` (Username, NewUsername, Password, NewPassword, EmailAddress, SmsOtpCode) unless
+ *   [keyboardOptions] already sets `platformImeOptions`. Desktop and web don't currently use it.
+ */
 @Composable
 fun TextField(
     state: TextFieldState,
@@ -53,6 +64,7 @@ fun TextField(
     outputTransformation: OutputTransformation? = null,
     decorator: TextFieldDecorator? = null,
     scrollState: ScrollState = rememberScrollState(),
+    contentType: ContentType? = null,
 ) {
     val textStyle = style.textStyle
     val resolvedDecorator = decorator
@@ -67,12 +79,14 @@ fun TextField(
 
     BasicTextField(
         state = state,
-        modifier = modifier,
+        modifier = modifier
+            .graphicsLayer { alpha = if (enabled) 1f else style.disabledContentAlpha }
+            .autofillContentType(contentType),
         enabled = enabled,
         readOnly = readOnly,
         inputTransformation = combinedInputTransformation,
         textStyle = textStyle.composeTextStyle.copy(color = color),
-        keyboardOptions = keyboardOptions,
+        keyboardOptions = keyboardOptions.withAutofillContentType(contentType),
         onKeyboardAction = onKeyboardAction,
         lineLimits = lineLimits,
         onTextLayout = onTextLayout,

@@ -7,6 +7,7 @@ import com.embarrasdf.palette.app.demo.DemoTopBar
 import com.embarrasdf.palette.app.demo.components.core.navigation.CoreComponent
 import com.embarrasdf.palette.components.demo.core.ButtonDemo
 import com.embarrasdf.palette.components.demo.core.IconDemo
+import com.embarrasdf.palette.components.demo.core.SecureTextFieldDemo
 import com.embarrasdf.palette.components.demo.core.SliderDemo
 import com.embarrasdf.palette.components.demo.core.TextDemo
 import com.embarrasdf.palette.components.demo.core.TextFieldDemo
@@ -34,6 +35,9 @@ fun CoreComponentScreen(
                 modifier = Modifier.padding(innerPadding),
             )
             CoreComponent.Icon -> IconDemo(
+                modifier = Modifier.padding(innerPadding),
+            )
+            CoreComponent.SecureTextField -> SecureTextFieldDemo(
                 modifier = Modifier.padding(innerPadding),
             )
             CoreComponent.Slider -> SliderDemo(
