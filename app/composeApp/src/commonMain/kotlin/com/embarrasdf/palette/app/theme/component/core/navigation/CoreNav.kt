@@ -9,6 +9,7 @@ import com.embarrasdf.palette.app.theme.component.core.SecureTextFieldStyleScree
 import com.embarrasdf.palette.app.theme.component.core.SurfaceStyleScreen
 import com.embarrasdf.palette.app.theme.component.core.TextFieldStyleScreen
 import com.embarrasdf.palette.app.theme.component.core.TextStyleScreen
+import com.embarrasdf.palette.app.theme.component.core.ToggleButtonStyleScreen
 import com.embarrasdf.palette.app.theme.component.core.ToggleStyleScreen
 import com.embarrasdf.palette.navigation.NavController
 import com.embarrasdf.palette.navigation.NavGraphBuilder
@@ -27,6 +28,7 @@ fun NavGraphBuilder.coreNavGraph() = navGraph(
     route(TextStylesRoute)
     route(TextFieldStylesRoute)
     route(ToggleStylesRoute)
+    route(ToggleButtonStylesRoute)
 }
 
 fun EntryProviderScope<NavKey>.coreEntryProvider(
@@ -43,12 +45,20 @@ fun EntryProviderScope<NavKey>.coreEntryProvider(
                 CoreStyleItem.Text -> navController.navigate(TextStylesRoute)
                 CoreStyleItem.TextField -> navController.navigate(TextFieldStylesRoute)
                 CoreStyleItem.Toggle -> navController.navigate(ToggleStylesRoute)
+                CoreStyleItem.ToggleButton -> navController.navigate(ToggleButtonStylesRoute)
             }
         },
         title = "Core",
         onNavigateUp = navController::goBack,
     )
 
+    coreStyleEntries(navController, themeController)
+}
+
+private fun EntryProviderScope<NavKey>.coreStyleEntries(
+    navController: NavController,
+    themeController: ThemeController,
+) {
     entry<BorderStylesRoute> {
         BorderStyleScreen(
             themeController = themeController,
@@ -93,6 +103,13 @@ fun EntryProviderScope<NavKey>.coreEntryProvider(
 
     entry<ToggleStylesRoute> {
         ToggleStyleScreen(
+            themeController = themeController,
+            onNavigateUp = navController::goBack,
+        )
+    }
+
+    entry<ToggleButtonStylesRoute> {
+        ToggleButtonStyleScreen(
             themeController = themeController,
             onNavigateUp = navController::goBack,
         )

@@ -40,6 +40,27 @@ class ToggleTest {
     }
 
     @Test
+    fun toggleButtonReportsItsStateAndRole() {
+        rule.setContent {
+            var value by remember { mutableStateOf(false) }
+            PaletteTheme {
+                ToggleButton(
+                    value = value,
+                    onValueChange = { value = it },
+                    style = PaletteTheme.component.core.toggleButton,
+                ) { isOn ->
+                    Text(if (isOn) "On" else "Off")
+                }
+            }
+        }
+
+        val toggleButton = rule.onNode(isToggleable())
+        toggleButton.assertIsOff().assert(hasRole(Role.Switch))
+        toggleButton.performClick()
+        toggleButton.assertIsOn()
+    }
+
+    @Test
     fun checkboxReportsItsCheckedStateAndRole() {
         rule.setContent {
             var isChecked by remember { mutableStateOf(false) }

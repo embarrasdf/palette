@@ -10,6 +10,7 @@ enum class CoreStyleItem : CatalogItem {
     Text,
     TextField,
     Toggle,
+    ToggleButton,
     ;
 
     override val title = name

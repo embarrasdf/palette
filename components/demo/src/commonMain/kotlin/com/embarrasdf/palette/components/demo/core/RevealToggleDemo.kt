@@ -41,11 +41,10 @@ fun DemoScope.RevealToggleDemo(
     modifier: Modifier = Modifier,
     state: RevealToggleDemoState = rememberRevealToggleDemoState(),
 ) {
-    val style = PaletteTheme.component.core.revealToggle
     RevealToggle(
         revealed = state.revealed,
         onRevealedChange = { state.revealed = it },
-        style = style.copy(toggleStyle = state.toggleDemoState.toggleStyle(base = style.toggleStyle)),
+        style = PaletteTheme.component.core.revealToggle,
         enabled = state.toggleDemoState.enabled,
         modifier = modifier,
     )

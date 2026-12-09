@@ -16,7 +16,6 @@ import com.embarrasdf.palette.components.core.Toggle
 import com.embarrasdf.palette.components.demo.control.Control
 import com.embarrasdf.palette.components.demo.control.enumControl
 import com.embarrasdf.palette.theme.PaletteTheme
-import com.embarrasdf.palette.theme.component.core.ButtonStyleToken
 import com.embarrasdf.palette.theme.component.core.ToggleStyleToken
 import com.embarrasdf.palette.theme.component.core.ToggleStyleTokenSet
 import com.embarrasdf.palette.theme.component.core.resolve
@@ -25,7 +24,9 @@ import com.embarrasdf.palette.theme.components.layout.Scaffold
 import com.embarrasdf.palette.theme.control.ThemeController
 import com.embarrasdf.palette.theme.control.ThemeState
 import com.embarrasdf.palette.theme.control.rememberThemeController
+import com.embarrasdf.palette.theme.semantic.interaction.IndicationToken
 import kotlinx.collections.immutable.PersistentList
+import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toPersistentList
 
 @Composable
@@ -98,29 +99,18 @@ class ToggleStyleScreenControl(
         fun setTokenSet(value: ToggleStyleTokenSet) {
             themeController.updateComponent { it.copy(toggle = it.toggle + (token to value)) }
         }
-        val containerToggleControl = Control.Toggle(
-            name = "Container",
-            value = { state.tokenSet(token).container != null },
-            onValueChange = { hasContainer ->
-                setTokenSet(
-                    state.tokenSet(token).copy(container = if (hasContainer) ButtonStyleToken.Secondary else null),
-                )
-            },
-        )
-        val containerControl = enumControl(
-            name = "Container style",
-            values = { ButtonStyleToken.entries },
-            selectedValue = { state.tokenSet(token).container ?: ButtonStyleToken.Secondary },
-            onValueChange = { setTokenSet(state.tokenSet(token).copy(container = it)) },
-        )
         Control.ControlColumn(
             name = token.name,
             expandedInitial = true,
             controls = {
-                buildList {
-                    add(containerToggleControl)
-                    if (state.tokenSet(token).container != null) add(containerControl)
-                }.toPersistentList()
+                persistentListOf(
+                    enumControl(
+                        name = "Indication",
+                        values = { IndicationToken.entries },
+                        selectedValue = { state.tokenSet(token).indication },
+                        onValueChange = { setTokenSet(state.tokenSet(token).copy(indication = it)) },
+                    ),
+                )
             },
         )
     }.toPersistentList()

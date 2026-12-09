@@ -17,6 +17,7 @@ import com.embarrasdf.palette.components.core.Sizing
 import com.embarrasdf.palette.components.core.SliderColors
 import com.embarrasdf.palette.components.core.SliderStyle
 import com.embarrasdf.palette.components.core.TextFieldStyle
+import com.embarrasdf.palette.components.core.ToggleButtonStyle
 import com.embarrasdf.palette.components.core.ToggleStyle
 import com.embarrasdf.palette.theme.PaletteTheme
 import com.embarrasdf.palette.theme.semantic.color.ColorToken
@@ -48,10 +49,13 @@ object CoreStyles {
     val toggle: ToggleStyle
         @Composable get() = ToggleStyleToken.Default.resolve()
 
+    val toggleButton: ToggleButtonStyle
+        @Composable get() = ToggleButtonStyleToken.Default.resolve()
+
     val checkbox: CheckboxStyle
         @Composable get() = CheckboxStyle(
-            toggleStyle = toggle.copy(
-                container = ButtonStyle(
+            toggleButtonStyle = ToggleButtonStyle(
+                buttonStyle = ButtonStyle(
                     containerColor = ColorToken.Surface.toColor(),
                     disabledContentAlpha = PaletteTheme.semantic.color.disabledContentAlpha,
                     disabledContainerAlpha = PaletteTheme.semantic.color.disabledContainerAlpha,

@@ -13,11 +13,11 @@ import androidx.compose.ui.tooling.preview.PreviewParameter
 import com.embarrasdf.palette.components.preview.BoolPreviewParameterProvider
 
 data class CheckboxStyle(
-    val toggleStyle: ToggleStyle = ToggleStyle(container = ButtonStyle()),
+    val toggleButtonStyle: ToggleButtonStyle = ToggleButtonStyle(),
     val textStyle: TextStyle = TextStyle(),
 )
 
-/** A [Toggle] with checkbox semantics that shows a checked or unchecked box glyph. */
+/** A [ToggleButton] with checkbox semantics that shows a checked or unchecked box glyph. */
 @Composable
 fun Checkbox(
     isChecked: Boolean,
@@ -27,10 +27,10 @@ fun Checkbox(
     enabled: Boolean = true,
     interactionSource: MutableInteractionSource? = null,
 ) {
-    Toggle(
+    ToggleButton(
         value = isChecked,
         onValueChange = onCheckedChange,
-        style = style.toggleStyle,
+        style = style.toggleButtonStyle,
         enabled = enabled,
         role = Role.Checkbox,
         interactionSource = interactionSource,

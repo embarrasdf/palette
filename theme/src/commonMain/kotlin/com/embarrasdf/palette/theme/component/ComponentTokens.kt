@@ -13,6 +13,8 @@ import com.embarrasdf.palette.theme.component.core.TextFieldStyleToken
 import com.embarrasdf.palette.theme.component.core.TextFieldStyleTokenSet
 import com.embarrasdf.palette.theme.component.core.TextStyleToken
 import com.embarrasdf.palette.theme.component.core.TextStyleTokenSet
+import com.embarrasdf.palette.theme.component.core.ToggleButtonStyleToken
+import com.embarrasdf.palette.theme.component.core.ToggleButtonStyleTokenSet
 import com.embarrasdf.palette.theme.component.core.ToggleStyleToken
 import com.embarrasdf.palette.theme.component.core.ToggleStyleTokenSet
 
@@ -27,6 +29,8 @@ data class ComponentTokens(
         BorderStyleToken.entries.associateWith { it.default },
     val toggle: Map<ToggleStyleToken, ToggleStyleTokenSet> =
         ToggleStyleToken.entries.associateWith { it.default },
+    val toggleButton: Map<ToggleButtonStyleToken, ToggleButtonStyleTokenSet> =
+        ToggleButtonStyleToken.entries.associateWith { it.default },
     val textField: Map<TextFieldStyleToken, TextFieldStyleTokenSet> =
         TextFieldStyleToken.entries.associateWith { it.default },
     val secureTextField: Map<SecureTextFieldStyleToken, SecureTextFieldStyleTokenSet> =

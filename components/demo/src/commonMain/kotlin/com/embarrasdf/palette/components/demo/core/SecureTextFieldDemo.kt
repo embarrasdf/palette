@@ -77,11 +77,6 @@ fun DemoScope.SecureTextFieldDemo(
             textFieldStyle = style.textFieldStyle.copy(
                 decorationStyle = style.textFieldStyle.decorationStyle.copy(contentPadding = state.contentPadding),
             ),
-            revealToggleStyle = style.revealToggleStyle.copy(
-                toggleStyle = state.revealToggleDemoState.toggleDemoState.toggleStyle(
-                    base = style.revealToggleStyle.toggleStyle,
-                ),
-            ),
             revealTogglePlacement = state.revealTogglePlacementState.placement,
         ),
         enabled = state.enabled,
