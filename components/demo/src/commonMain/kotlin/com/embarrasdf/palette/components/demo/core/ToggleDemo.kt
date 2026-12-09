@@ -13,6 +13,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import com.embarrasdf.palette.components.core.Text
 import com.embarrasdf.palette.components.core.Toggle
+import com.embarrasdf.palette.components.core.ToggleStyle
 import com.embarrasdf.palette.components.core.copy
 import com.embarrasdf.palette.components.demo.DemoScope
 import com.embarrasdf.palette.components.demo.control.Control
@@ -45,13 +46,11 @@ fun DemoScope.ToggleDemo(
     modifier: Modifier = Modifier,
     state: ToggleDemoState = rememberToggleDemoState(),
 ) {
-    val style = PaletteTheme.component.core.toggle
-    val containerStyle = PaletteTheme.component.core.button.secondary
     val textStyle = PaletteTheme.component.core.text.headline.copy(color = PaletteTheme.semantic.color.onSurface)
     Toggle(
         value = state.value,
         onValueChange = { state.value = it },
-        style = style.copy(container = if (state.contained) containerStyle else null),
+        style = state.toggleStyle(base = PaletteTheme.component.core.toggle),
         enabled = state.enabled,
         modifier = modifier,
     ) { isOn ->
@@ -75,6 +74,11 @@ class ToggleDemoState(
     var contained by mutableStateOf(containedInitial)
         internal set
 }
+
+/** Applies this state's style choices to [base], such as the toggle inside another component's style. */
+@Composable
+fun ToggleDemoState.toggleStyle(base: ToggleStyle): ToggleStyle =
+    base.copy(container = if (contained) PaletteTheme.component.core.button.secondary else null)
 
 private const val ValueKey = "value"
 private const val EnabledKey = "enabled"
@@ -101,12 +105,19 @@ val ToggleDemoStateSaver = mapSaverSafe(
 fun rememberToggleDemoControl(state: ToggleDemoState = rememberToggleDemoState()) =
     remember(state) { ToggleDemoControl(state) }
 
+/**
+ * Controls for a [ToggleDemoState]. Demos of components built on [Toggle] reuse it, naming the value control
+ * for what it means there ([valueName]) and leaving out [includeEnabledControl] when the enabled state comes
+ * from elsewhere.
+ */
 @Stable
 class ToggleDemoControl(
     val state: ToggleDemoState,
+    valueName: String = "Value",
+    includeEnabledControl: Boolean = true,
 ) {
     val valueControl = Control.Toggle(
-        name = "Value",
+        name = valueName,
         value = { state.value },
         onValueChange = { state.value = it },
     )
@@ -130,11 +141,11 @@ class ToggleDemoControl(
         controls = { persistentListOf(containedControl) },
     )
 
-    val controls: PersistentList<Control> = persistentListOf(
-        valueControl,
-        enabledControl,
-        styleControls,
-    )
+    val controls: PersistentList<Control> = if (includeEnabledControl) {
+        persistentListOf(valueControl, enabledControl, styleControls)
+    } else {
+        persistentListOf(valueControl, styleControls)
+    }
 }
 
 @Preview
