@@ -21,6 +21,7 @@ import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.unit.dp
@@ -82,6 +83,22 @@ class SecureTextFieldTest {
         rule.mainClock.advanceTimeBy(CursorSettleMillis)
         textField.assertIsFocused()
         assertTrue("Cursor not drawn after showing the toggle", redPixelCount() > 0)
+    }
+
+    @Test
+    fun edgeContentOnTheTogglesEdgeSitsBesideTheToggle() {
+        rule.setContent {
+            PaletteTheme {
+                SecureTextField(
+                    state = TextFieldState("hunter2"),
+                    onRevealedChange = {},
+                    trailing = { Text(text = "Trailing") },
+                )
+            }
+        }
+
+        rule.onNodeWithText("Trailing").assertExists()
+        rule.onNodeWithContentDescription(SecureTextFieldShowPasswordContentDescription).assertExists()
     }
 
     @Test

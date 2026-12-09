@@ -9,6 +9,8 @@ import com.embarrasdf.palette.theme.component.core.SecureTextFieldStyleToken
 import com.embarrasdf.palette.theme.component.core.SecureTextFieldStyleTokenSet
 import com.embarrasdf.palette.theme.component.core.SurfaceStyleToken
 import com.embarrasdf.palette.theme.component.core.SurfaceStyleTokenSet
+import com.embarrasdf.palette.theme.component.core.TextFieldStyleToken
+import com.embarrasdf.palette.theme.component.core.TextFieldStyleTokenSet
 import com.embarrasdf.palette.theme.component.core.TextStyleToken
 import com.embarrasdf.palette.theme.component.core.TextStyleTokenSet
 
@@ -21,6 +23,8 @@ data class ComponentTokens(
         SurfaceStyleToken.entries.associateWith { it.default },
     val border: Map<BorderStyleToken, BorderStyleTokenSet> =
         BorderStyleToken.entries.associateWith { it.default },
+    val textField: Map<TextFieldStyleToken, TextFieldStyleTokenSet> =
+        TextFieldStyleToken.entries.associateWith { it.default },
     val secureTextField: Map<SecureTextFieldStyleToken, SecureTextFieldStyleTokenSet> =
         SecureTextFieldStyleToken.entries.associateWith { it.default },
 )

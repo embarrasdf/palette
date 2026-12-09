@@ -11,6 +11,7 @@ import com.embarrasdf.palette.theme.semantic.layout.EdgeSlotToken
 enum class SecureTextFieldStyleToken(val default: SecureTextFieldStyleTokenSet) {
     Default(
         SecureTextFieldStyleTokenSet(
+            textField = TextFieldStyleToken.Default,
             revealTogglePlacement = EdgePlacementTokenSet(
                 edge = Edge.Trailing,
                 slot = EdgeSlotToken.Inline,

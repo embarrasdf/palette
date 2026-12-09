@@ -95,11 +95,5 @@ object CoreStyles {
         )
 
     val textField: TextFieldStyle
-        @Composable get() = TextFieldStyle(
-            textStyle = text.bodyMedium,
-            cursorBrush = SolidColor(PaletteTheme.semantic.color.primary),
-            borderStroke = BorderStroke(width = 1.dp, color = PaletteTheme.semantic.color.outline),
-            contentPadding = PaddingValues(PaletteTheme.semantic.dimension.spacing.small),
-            disabledContentAlpha = PaletteTheme.semantic.color.disabledContentAlpha,
-        )
+        @Composable get() = TextFieldStyleToken.Default.resolve()
 }

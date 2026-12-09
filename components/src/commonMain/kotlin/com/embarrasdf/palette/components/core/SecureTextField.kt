@@ -2,6 +2,8 @@ package com.embarrasdf.palette.components.core
 
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.BasicSecureTextField
 import androidx.compose.foundation.text.KeyboardOptions
@@ -13,6 +15,7 @@ import androidx.compose.foundation.text.input.TextObfuscationMode
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.text.input.then
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.autofill.ContentType
 import androidx.compose.ui.graphics.graphicsLayer
@@ -23,8 +26,6 @@ import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import com.embarrasdf.palette.components.layout.Edge
-import com.embarrasdf.palette.components.layout.EdgeLayout
-import com.embarrasdf.palette.components.layout.EdgeLayoutStyle
 import com.embarrasdf.palette.components.layout.EdgePlacement
 import com.embarrasdf.palette.components.layout.EdgeSlotStyle
 import com.embarrasdf.palette.components.preview.BoolPreviewParameterProvider
@@ -52,9 +53,14 @@ data class SecureTextFieldStyle(
  *   being obscured with [textObfuscationMode].
  * @param onRevealedChange Called when the reveal toggle is clicked. When non-null, a [RevealToggle] is placed
  *   inside [decorator], on the edge given by [SecureTextFieldStyle.revealTogglePlacement]; when null, no toggle
- *   is shown.
+ *   is shown. That edge uses the placement's slot style, and any edge content passed for the same edge sits
+ *   beside the toggle, with the toggle outermost.
  * @param contentType The autofill semantics of this field. Defaults to [ContentType.Password]; use
  *   [ContentType.NewPassword] for sign-up and password-change screens. See [TextField] for per-platform behavior.
+ * @param leading Content before the text, inside the decoration. See [TextFieldDecoration].
+ * @param trailing Content after the text, inside the decoration.
+ * @param top Content above the text, inside the decoration.
+ * @param bottom Content below the text, inside the decoration.
  */
 @Composable
 fun SecureTextField(
@@ -75,6 +81,10 @@ fun SecureTextField(
     revealed: Boolean = false,
     onRevealedChange: ((Boolean) -> Unit)? = null,
     contentType: ContentType = ContentType.Password,
+    leading: (@Composable () -> Unit)? = null,
+    trailing: (@Composable () -> Unit)? = null,
+    top: (@Composable () -> Unit)? = null,
+    bottom: (@Composable () -> Unit)? = null,
 ) {
     val textFieldStyle = style.textFieldStyle
     val textStyle = textFieldStyle.textStyle
@@ -96,28 +106,23 @@ fun SecureTextField(
         }
     }
     val placement = style.revealTogglePlacement
-    // Both decorators always wrap innerTextField() in an EdgeLayout, so showing or hiding the toggle doesn't
-    // move it in the composition. If it moved, BasicTextField would recreate it, and its focus tracking would
-    // restart as unfocused, hiding the cursor while the field is still focused.
-    val resolvedDecorator = if (decorator == null) {
-        TextFieldDefaults.textFieldDecorator(
-            borderStroke = textFieldStyle.borderStroke,
-            padding = textFieldStyle.contentPadding,
-            edgeLayoutStyle = EdgeLayoutStyle().withPlacement(placement),
-            leading = revealToggle.takeIf { placement.edge == Edge.Leading },
-            trailing = revealToggle.takeIf { placement.edge == Edge.Trailing },
-            top = revealToggle.takeIf { placement.edge == Edge.Top },
-            bottom = revealToggle.takeIf { placement.edge == Edge.Bottom },
-        )
+    val decorationStyle = textFieldStyle.decorationStyle
+    fun edgeContent(
+        edge: Edge,
+        content: (@Composable () -> Unit)?,
+    ): (@Composable () -> Unit)? = if (edge == placement.edge) {
+        withRevealToggle(edge = edge, content = content, revealToggle = revealToggle, placement = placement)
     } else {
-        TextFieldDecorator { innerTextField ->
-            decorator.Decoration {
-                EdgeLayout(placement = placement, edgeContent = revealToggle) {
-                    innerTextField()
-                }
-            }
-        }
+        content
     }
+    val resolvedDecorator = textFieldDecorator(
+        decorator = decorator,
+        style = decorationStyle.copy(edgeLayoutStyle = decorationStyle.edgeLayoutStyle.withPlacement(placement)),
+        leading = edgeContent(edge = Edge.Leading, content = leading),
+        trailing = edgeContent(edge = Edge.Trailing, content = trailing),
+        top = edgeContent(edge = Edge.Top, content = top),
+        bottom = edgeContent(edge = Edge.Bottom, content = bottom),
+    )
 
     BasicSecureTextField(
         state = state,
@@ -138,6 +143,29 @@ fun SecureTextField(
         textObfuscationCharacter = textObfuscationCharacter,
         scrollState = scrollState,
     )
+}
+
+/**
+ * Combines [content] and [revealToggle] for the toggle's edge, with the toggle outermost. Both always sit in the
+ * same Row, so the toggle coming and going doesn't move [content] in the composition.
+ */
+private fun withRevealToggle(
+    edge: Edge,
+    content: (@Composable () -> Unit)?,
+    revealToggle: (@Composable () -> Unit)?,
+    placement: EdgePlacement,
+): (@Composable () -> Unit)? {
+    if (content == null && revealToggle == null) return null
+    return {
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(placement.slotStyle.spacing),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            if (edge == Edge.Leading) revealToggle?.invoke()
+            content?.invoke()
+            if (edge != Edge.Leading) revealToggle?.invoke()
+        }
+    }
 }
 
 object SecureTextFieldDefaults {

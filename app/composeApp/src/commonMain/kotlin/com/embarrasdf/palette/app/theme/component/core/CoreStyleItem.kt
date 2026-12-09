@@ -8,6 +8,7 @@ enum class CoreStyleItem : CatalogItem {
     SecureTextField,
     Surface,
     Text,
+    TextField,
     ;
 
     override val title = name

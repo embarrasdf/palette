@@ -1,12 +1,7 @@
 package com.embarrasdf.palette.components.core
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.ScrollState
-import androidx.compose.foundation.border
 import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
@@ -28,17 +23,13 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Density
-import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.dp
 import com.embarrasdf.palette.components.layout.EdgeLayout
-import com.embarrasdf.palette.components.layout.EdgeLayoutStyle
 import com.embarrasdf.palette.formats.core.inputTransformation
 
 data class TextFieldStyle(
     val textStyle: TextStyle = TextStyle(),
     val cursorBrush: Brush = SolidColor(Color.Unspecified),
-    val borderStroke: BorderStroke = BorderStroke(width = 1.dp, color = Color.Unspecified),
-    val contentPadding: PaddingValues = PaddingValues(8.dp),
+    val decorationStyle: TextFieldDecorationStyle = TextFieldDecorationStyle(),
     val disabledContentAlpha: Float = 1f,
 )
 
@@ -49,6 +40,10 @@ data class TextFieldStyle(
  *   [ContentType.EmailAddress]. On Android this is read by the Autofill framework; on iOS it is mapped to
  *   `UITextContentType` (Username, NewUsername, Password, NewPassword, EmailAddress, SmsOtpCode) unless
  *   [keyboardOptions] already sets `platformImeOptions`. Desktop and web don't currently use it.
+ * @param leading Content before the text, inside the decoration. See [TextFieldDecoration].
+ * @param trailing Content after the text, inside the decoration.
+ * @param top Content above the text, inside the decoration.
+ * @param bottom Content below the text, inside the decoration.
  */
 @Composable
 fun TextField(
@@ -67,10 +62,20 @@ fun TextField(
     decorator: TextFieldDecorator? = null,
     scrollState: ScrollState = rememberScrollState(),
     contentType: ContentType? = null,
+    leading: (@Composable () -> Unit)? = null,
+    trailing: (@Composable () -> Unit)? = null,
+    top: (@Composable () -> Unit)? = null,
+    bottom: (@Composable () -> Unit)? = null,
 ) {
     val textStyle = style.textStyle
-    val resolvedDecorator = decorator
-        ?: TextFieldDefaults.textFieldDecorator(borderStroke = style.borderStroke, padding = style.contentPadding)
+    val resolvedDecorator = textFieldDecorator(
+        decorator = decorator,
+        style = style.decorationStyle,
+        leading = leading,
+        trailing = trailing,
+        top = top,
+        bottom = bottom,
+    )
     val color = textStyle.composeTextStyle.color
 
     val formatInputTransformation = textStyle.format.inputTransformation
@@ -103,38 +108,53 @@ fun TextField(
 object TextFieldDefaults {
     val CursorBrush: Brush = SolidColor(Color.Unspecified)
 
-    val BorderStroke: BorderStroke = BorderStroke(
-        width = 1.dp,
-        color = Color.Unspecified,
-    )
-
-    val Padding = PaddingValues(8.dp)
-
-    /**
-     * The default palette decoration: a border and padding around the text, with optional content on each edge
-     * of the text inside the border, laid out by [EdgeLayout] with [edgeLayoutStyle].
-     *
-     * The text fills the field's width, so with a fixed width, [trailing] content sits at the far edge. For
-     * content outside the border, such as a label above the field, wrap the text field in an [EdgeLayout].
-     */
-    @Composable
+    /** A decorator that draws a [TextFieldDecoration] with [style] and the given edge content. */
     fun textFieldDecorator(
-        borderStroke: BorderStroke = BorderStroke,
-        padding: PaddingValues = Padding,
-        edgeLayoutStyle: EdgeLayoutStyle = EdgeLayoutStyle(),
+        style: TextFieldDecorationStyle = TextFieldDecorationStyle(),
         leading: (@Composable () -> Unit)? = null,
         trailing: (@Composable () -> Unit)? = null,
         top: (@Composable () -> Unit)? = null,
         bottom: (@Composable () -> Unit)? = null,
     ): TextFieldDecorator = TextFieldDecorator { innerTextField ->
-        Box(
-            modifier = Modifier
-                .border(borderStroke)
-                .padding(padding),
-            propagateMinConstraints = true,
-        ) {
+        TextFieldDecoration(
+            innerTextField = innerTextField,
+            style = style,
+            leading = leading,
+            trailing = trailing,
+            top = top,
+            bottom = bottom,
+        )
+    }
+}
+
+/**
+ * Resolves the decorator for [TextField] and [SecureTextField]: the default [TextFieldDecoration], or a custom
+ * [decorator] with the edge content laid out inside it.
+ *
+ * Both always wrap the text in an [EdgeLayout], so edge content coming and going never moves the text in the
+ * composition. If it moved, BasicTextField would recreate it, and its focus tracking would restart as
+ * unfocused, hiding the cursor while the field is still focused.
+ */
+internal fun textFieldDecorator(
+    decorator: TextFieldDecorator?,
+    style: TextFieldDecorationStyle,
+    leading: (@Composable () -> Unit)?,
+    trailing: (@Composable () -> Unit)?,
+    top: (@Composable () -> Unit)?,
+    bottom: (@Composable () -> Unit)?,
+): TextFieldDecorator = if (decorator == null) {
+    TextFieldDefaults.textFieldDecorator(
+        style = style,
+        leading = leading,
+        trailing = trailing,
+        top = top,
+        bottom = bottom,
+    )
+} else {
+    TextFieldDecorator { innerTextField ->
+        decorator.Decoration {
             EdgeLayout(
-                style = edgeLayoutStyle,
+                style = style.edgeLayoutStyle,
                 leading = leading,
                 trailing = trailing,
                 top = top,

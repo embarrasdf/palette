@@ -73,7 +73,9 @@ fun DemoScope.SecureTextFieldDemo(
     SecureTextField(
         state = state.textFieldState,
         style = style.copy(
-            textFieldStyle = style.textFieldStyle.copy(contentPadding = state.contentPadding),
+            textFieldStyle = style.textFieldStyle.copy(
+                decorationStyle = style.textFieldStyle.decorationStyle.copy(contentPadding = state.contentPadding),
+            ),
             revealTogglePlacement = EdgePlacement(
                 edge = state.revealToggleEdge,
                 slotStyle = EdgeSlotStyle(
@@ -116,7 +118,7 @@ fun rememberSecureTextFieldDemoState(
 ): SecureTextFieldDemoState = rememberSaveable(saver = SecureTextFieldDemoStateSaver) {
     SecureTextFieldDemoState(
         initialText = initialText,
-        contentPaddingInitial = style.textFieldStyle.contentPadding,
+        contentPaddingInitial = style.textFieldStyle.decorationStyle.contentPadding,
         revealToggleEdgeInitial = style.revealTogglePlacement.edge,
         revealToggleAlignmentInitial = style.revealTogglePlacement.slotStyle.alignment,
         revealToggleSpacingInitial = style.revealTogglePlacement.slotStyle.spacing,

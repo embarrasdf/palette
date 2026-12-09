@@ -21,6 +21,7 @@ import com.embarrasdf.palette.components.layout.Edge
 import com.embarrasdf.palette.theme.PaletteTheme
 import com.embarrasdf.palette.theme.component.core.SecureTextFieldStyleToken
 import com.embarrasdf.palette.theme.component.core.SecureTextFieldStyleTokenSet
+import com.embarrasdf.palette.theme.component.core.TextFieldStyleToken
 import com.embarrasdf.palette.theme.component.core.resolve
 import com.embarrasdf.palette.theme.component.layout.EdgePlacementTokenSet
 import com.embarrasdf.palette.theme.components.demo.DemoList
@@ -114,6 +115,19 @@ class SecureTextFieldStyleScreenControl(
             expandedInitial = true,
             controls = {
                 persistentListOf(
+                    enumControl(
+                        name = "Text field",
+                        values = { TextFieldStyleToken.entries },
+                        selectedValue = { state.tokenSet(token).textField },
+                        onValueChange = { textField ->
+                            themeController.updateComponent {
+                                it.copy(
+                                    secureTextField = it.secureTextField +
+                                        (token to state.tokenSet(token).copy(textField = textField)),
+                                )
+                            }
+                        },
+                    ),
                     enumControl(
                         name = "Reveal toggle edge",
                         values = { Edge.entries },

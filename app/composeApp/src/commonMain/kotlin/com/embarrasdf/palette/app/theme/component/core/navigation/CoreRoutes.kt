@@ -49,3 +49,9 @@ data object SurfaceStylesRoute : CoreRoute {
 data object TextStylesRoute : CoreRoute {
     override val pathSegment = "text".toPathSegment()
 }
+
+@Serializable
+@SerialName("textFieldStyles")
+data object TextFieldStylesRoute : CoreRoute {
+    override val pathSegment = "text-field".toPathSegment()
+}

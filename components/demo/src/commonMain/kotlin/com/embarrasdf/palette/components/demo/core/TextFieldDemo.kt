@@ -9,6 +9,9 @@ import androidx.compose.foundation.text.input.InputTransformation
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.allCaps
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Clear
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.Stable
@@ -26,6 +29,8 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.intl.Locale
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.embarrasdf.palette.components.core.Icon
+import com.embarrasdf.palette.components.core.Text
 import com.embarrasdf.palette.components.core.TextField
 import com.embarrasdf.palette.components.core.TextStyle
 import com.embarrasdf.palette.components.core.copy
@@ -36,6 +41,7 @@ import com.embarrasdf.palette.components.demo.control.paddingValuesControls
 import com.embarrasdf.palette.components.demo.util.KeyboardCapitalizationSaver
 import com.embarrasdf.palette.components.demo.util.KeyboardTypeSaver
 import com.embarrasdf.palette.components.demo.util.onlyDigits
+import com.embarrasdf.palette.components.layout.Edge
 import com.embarrasdf.palette.components.util.PaddingValuesSaver
 import com.embarrasdf.palette.components.util.mapSaverSafe
 import com.embarrasdf.palette.components.util.requireRestore
@@ -87,11 +93,12 @@ fun DemoScope.TextFieldDemo(
         }
     }
 
+    val style = PaletteTheme.component.core.textField
     TextField(
         state = state.textFieldState,
-        style = PaletteTheme.component.core.textField.copy(
+        style = style.copy(
             textStyle = state.textStyleDemoState.textStyle,
-            contentPadding = state.contentPadding,
+            decorationStyle = style.decorationStyle.copy(contentPadding = state.contentPadding),
         ),
         enabled = state.enabled,
         lineLimits = when (state.lineLimits) {
@@ -114,7 +121,29 @@ fun DemoScope.TextFieldDemo(
         },
         modifier = modifier
             .width(state.width),
+        leading = demoEdgeContent(Edge.Leading).takeIf { Edge.Leading in state.edgeContent },
+        trailing = demoEdgeContent(Edge.Trailing).takeIf { Edge.Trailing in state.edgeContent },
+        top = demoEdgeContent(Edge.Top).takeIf { Edge.Top in state.edgeContent },
+        bottom = demoEdgeContent(Edge.Bottom).takeIf { Edge.Bottom in state.edgeContent },
     )
+}
+
+/** Sample edge content: icons beside the text, and a label above and supporting text below it. */
+private fun demoEdgeContent(edge: Edge): @Composable () -> Unit = {
+    when (edge) {
+        Edge.Leading -> Icon(
+            imageVector = Icons.Default.Search,
+            contentDescription = null,
+            style = PaletteTheme.component.core.icon,
+        )
+        Edge.Trailing -> Icon(
+            imageVector = Icons.Default.Clear,
+            contentDescription = null,
+            style = PaletteTheme.component.core.icon,
+        )
+        Edge.Top -> Text(text = "Label", style = PaletteTheme.component.core.text.labelSmall)
+        Edge.Bottom -> Text(text = "Supporting text", style = PaletteTheme.component.core.text.labelSmall)
+    }
 }
 
 private val keyboardTypes = persistentListOf(
@@ -155,7 +184,7 @@ fun rememberTextFieldDemoState(
     textStyleInitial: TextStyle = TextStyleDemoDefault.copy(
         color = PaletteTheme.semantic.color.onSurface,
     ),
-    contentPaddingInitial: PaddingValues = PaletteTheme.component.core.textField.contentPadding,
+    contentPaddingInitial: PaddingValues = PaletteTheme.component.core.textField.decorationStyle.contentPadding,
 ): TextFieldDemoState {
     return rememberSaveable(saver = TextFieldDemoStateSaver) {
         TextFieldDemoState(
@@ -182,6 +211,7 @@ class TextFieldDemoState(
     maxHeightInLinesInitial: Int = Int.MAX_VALUE,
     inputTransformationInitial: InputTransformations = InputTransformations.None,
     contentPaddingInitial: PaddingValues = PaddingValues(),
+    edgeContentInitial: Set<Edge> = emptySet(),
 ) {
     internal val textFieldState = TextFieldState(initialText = initialText)
     val text = snapshotFlow { textFieldState.text.toString() }
@@ -220,6 +250,9 @@ class TextFieldDemoState(
 
     var contentPadding by mutableStateOf(contentPaddingInitial)
         internal set
+
+    var edgeContent by mutableStateOf(edgeContentInitial)
+        internal set
 }
 
 private const val TextKey = "text"
@@ -236,6 +269,7 @@ private const val MinHeightInLinesKey = "minHeightInLines"
 private const val MaxHeightInLinesKey = "maxHeightInLines"
 private const val InputTransformationKey = "inputTransformation"
 private const val ContentPaddingKey = "contentPadding"
+private const val EdgeContentKey = "edgeContent"
 
 val TextFieldDemoStateSaver = mapSaverSafe(
     save = { value ->
@@ -258,6 +292,7 @@ val TextFieldDemoStateSaver = mapSaverSafe(
             MaxHeightInLinesKey to value.maxHeightInLines,
             InputTransformationKey to value.inputTransformation.name,
             ContentPaddingKey to save(value = value.contentPadding, saver = PaddingValuesSaver, scope = this),
+            EdgeContentKey to value.edgeContent.map { it.name },
         )
     },
     restore = { map ->
@@ -281,6 +316,7 @@ val TextFieldDemoStateSaver = mapSaverSafe(
             maxHeightInLinesInitial = map[MaxHeightInLinesKey] as Int,
             inputTransformationInitial = InputTransformations.valueOf(map[InputTransformationKey] as String),
             contentPaddingInitial = map.requireRestore(key = ContentPaddingKey, saver = PaddingValuesSaver),
+            edgeContentInitial = (map[EdgeContentKey] as List<*>).map { Edge.valueOf(it as String) }.toSet(),
         )
     },
 )
@@ -442,6 +478,23 @@ class TextFieldDemoControl(
             )
         }
 
+    val edgeContentControls = Control.ControlColumn(
+        name = "Edge content",
+        indent = true,
+        expandedInitial = false,
+        controls = {
+            Edge.entries.map { edge ->
+                Control.Toggle(
+                    name = edge.name,
+                    value = { edge in state.edgeContent },
+                    onValueChange = { shown ->
+                        state.edgeContent = if (shown) state.edgeContent + edge else state.edgeContent - edge
+                    },
+                )
+            }.toPersistentList()
+        },
+    )
+
     val controls
         get() = buildList<Control> {
             add(textFieldControl)
@@ -449,6 +502,7 @@ class TextFieldDemoControl(
             add(textStyleControls)
             add(widthControl)
             add(enabledControl)
+            add(edgeContentControls)
             addAll(keyboardControls)
             addAll(lineControls)
             add(inputTransformationControl)
