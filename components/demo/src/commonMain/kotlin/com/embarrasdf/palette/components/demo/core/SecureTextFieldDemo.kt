@@ -20,7 +20,12 @@ import androidx.compose.ui.autofill.ContentType
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.embarrasdf.palette.components.core.Edge
+import com.embarrasdf.palette.components.core.EdgeAlignment
+import com.embarrasdf.palette.components.core.EdgePlacement
+import com.embarrasdf.palette.components.core.EdgeSlotStyle
 import com.embarrasdf.palette.components.core.SecureTextField
+import com.embarrasdf.palette.components.core.SecureTextFieldStyle
 import com.embarrasdf.palette.components.demo.DemoScope
 import com.embarrasdf.palette.components.demo.control.Control
 import com.embarrasdf.palette.components.demo.control.enumControl
@@ -69,6 +74,13 @@ fun DemoScope.SecureTextFieldDemo(
         state = state.textFieldState,
         style = style.copy(
             textFieldStyle = style.textFieldStyle.copy(contentPadding = state.contentPadding),
+            revealTogglePlacement = EdgePlacement(
+                edge = state.revealToggleEdge,
+                slotStyle = EdgeSlotStyle(
+                    alignment = state.revealToggleAlignment,
+                    spacing = state.revealToggleSpacing,
+                ),
+            ),
         ),
         enabled = state.enabled,
         readOnly = state.readOnly,
@@ -100,11 +112,14 @@ enum class SecureAutofillContentType(val contentType: ContentType) {
 @Composable
 fun rememberSecureTextFieldDemoState(
     initialText: String = "hunter2",
-    contentPaddingInitial: PaddingValues = PaletteTheme.component.core.secureTextField.textFieldStyle.contentPadding,
+    style: SecureTextFieldStyle = PaletteTheme.component.core.secureTextField,
 ): SecureTextFieldDemoState = rememberSaveable(saver = SecureTextFieldDemoStateSaver) {
     SecureTextFieldDemoState(
         initialText = initialText,
-        contentPaddingInitial = contentPaddingInitial,
+        contentPaddingInitial = style.textFieldStyle.contentPadding,
+        revealToggleEdgeInitial = style.revealTogglePlacement.edge,
+        revealToggleAlignmentInitial = style.revealTogglePlacement.slotStyle.alignment,
+        revealToggleSpacingInitial = style.revealTogglePlacement.slotStyle.spacing,
     )
 }
 
@@ -120,6 +135,9 @@ class SecureTextFieldDemoState(
     revealToggleInitial: Boolean = true,
     autofillContentTypeInitial: SecureAutofillContentType = SecureAutofillContentType.Password,
     contentPaddingInitial: PaddingValues = PaddingValues(),
+    revealToggleEdgeInitial: Edge = Edge.Trailing,
+    revealToggleAlignmentInitial: EdgeAlignment = EdgeAlignment.Center,
+    revealToggleSpacingInitial: Dp = 8.dp,
 ) {
     internal val textFieldState = TextFieldState(initialText = initialText)
 
@@ -141,6 +159,12 @@ class SecureTextFieldDemoState(
         internal set
     var contentPadding by mutableStateOf(contentPaddingInitial)
         internal set
+    var revealToggleEdge by mutableStateOf(revealToggleEdgeInitial)
+        internal set
+    var revealToggleAlignment by mutableStateOf(revealToggleAlignmentInitial)
+        internal set
+    var revealToggleSpacing by mutableStateOf(revealToggleSpacingInitial)
+        internal set
 }
 
 private const val TextKey = "text"
@@ -153,6 +177,9 @@ private const val RevealedKey = "revealed"
 private const val RevealToggleKey = "revealToggle"
 private const val AutofillContentTypeKey = "autofillContentType"
 private const val ContentPaddingKey = "contentPadding"
+private const val RevealToggleEdgeKey = "revealToggleEdge"
+private const val RevealToggleAlignmentKey = "revealToggleAlignment"
+private const val RevealToggleSpacingKey = "revealToggleSpacing"
 
 val SecureTextFieldDemoStateSaver = mapSaverSafe(
     save = { value ->
@@ -167,6 +194,9 @@ val SecureTextFieldDemoStateSaver = mapSaverSafe(
             RevealToggleKey to value.revealToggle,
             AutofillContentTypeKey to value.autofillContentType.name,
             ContentPaddingKey to save(value = value.contentPadding, saver = PaddingValuesSaver, scope = this),
+            RevealToggleEdgeKey to value.revealToggleEdge.name,
+            RevealToggleAlignmentKey to value.revealToggleAlignment.name,
+            RevealToggleSpacingKey to value.revealToggleSpacing.value,
         )
     },
     restore = { map ->
@@ -181,9 +211,14 @@ val SecureTextFieldDemoStateSaver = mapSaverSafe(
             revealToggleInitial = map[RevealToggleKey] as Boolean,
             autofillContentTypeInitial = SecureAutofillContentType.valueOf(map[AutofillContentTypeKey] as String),
             contentPaddingInitial = map.requireRestore(key = ContentPaddingKey, saver = PaddingValuesSaver),
+            revealToggleEdgeInitial = Edge.valueOf(map[RevealToggleEdgeKey] as String),
+            revealToggleAlignmentInitial = EdgeAlignment.valueOf(map[RevealToggleAlignmentKey] as String),
+            revealToggleSpacingInitial = (map[RevealToggleSpacingKey] as Float).dp,
         )
     },
 )
+
+private const val MaxRevealToggleSpacing = 32f
 
 @Composable
 fun rememberSecureTextFieldDemoControl(state: SecureTextFieldDemoState = rememberSecureTextFieldDemoState()) =
@@ -250,6 +285,27 @@ class SecureTextFieldDemoControl(
         onValueChange = { state.contentPadding = it },
     )
 
+    val revealToggleEdgeControl = enumControl(
+        name = "Reveal toggle edge",
+        values = { Edge.entries },
+        selectedValue = { state.revealToggleEdge },
+        onValueChange = { state.revealToggleEdge = it },
+    )
+
+    val revealToggleAlignmentControl = enumControl(
+        name = "Reveal toggle alignment",
+        values = { EdgeAlignment.entries },
+        selectedValue = { state.revealToggleAlignment },
+        onValueChange = { state.revealToggleAlignment = it },
+    )
+
+    val revealToggleSpacingControl = Control.Slider(
+        name = "Reveal toggle spacing",
+        value = { state.revealToggleSpacing.value },
+        onValueChange = { state.revealToggleSpacing = it.dp },
+        valueRange = { 0f..MaxRevealToggleSpacing },
+    )
+
     val styleControls = Control.ControlColumn(
         name = "Style",
         indent = true,
@@ -257,6 +313,9 @@ class SecureTextFieldDemoControl(
         controls = {
             persistentListOf(
                 contentPaddingControl,
+                revealToggleEdgeControl,
+                revealToggleAlignmentControl,
+                revealToggleSpacingControl,
             )
         },
     )

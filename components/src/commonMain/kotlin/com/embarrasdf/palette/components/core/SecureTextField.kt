@@ -1,12 +1,7 @@
 package com.embarrasdf.palette.components.core
 
-import androidx.compose.foundation.Indication
 import androidx.compose.foundation.ScrollState
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.BasicSecureTextField
 import androidx.compose.foundation.text.KeyboardOptions
@@ -17,33 +12,26 @@ import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.TextObfuscationMode
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.text.input.then
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Visibility
-import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.autofill.ContentType
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.unit.Density
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import com.embarrasdf.palette.components.SecureTextFieldHidePasswordContentDescription
-import com.embarrasdf.palette.components.SecureTextFieldShowPasswordContentDescription
 import com.embarrasdf.palette.components.preview.BoolPreviewParameterProvider
 import com.embarrasdf.palette.formats.core.inputTransformation
 
 data class SecureTextFieldStyle(
     val textFieldStyle: TextFieldStyle = TextFieldStyle(),
-    val revealToggleIconStyle: IconStyle = IconStyle(size = Sizing.Fixed(16.dp)),
-    val revealToggleIndication: Indication? = null,
-    val revealToggleSpacing: Dp = 8.dp,
+    val revealToggleStyle: RevealToggleStyle = RevealToggleStyle(),
+    val revealTogglePlacement: EdgePlacement = EdgePlacement(
+        edge = Edge.Trailing,
+        slotStyle = EdgeSlotStyle(spacing = 8.dp),
+    ),
 )
 
 /**
@@ -57,8 +45,9 @@ data class SecureTextFieldStyle(
  * @param textObfuscationCharacter The character used to obscure text.
  * @param revealed Whether the text is shown in plain text ([TextObfuscationMode.Visible]) instead of
  *   being obscured with [textObfuscationMode].
- * @param onRevealedChange Called when the reveal toggle is clicked. When non-null, a show/hide toggle is placed
- *   after the text, inside [decorator]; when null, no toggle is shown.
+ * @param onRevealedChange Called when the reveal toggle is clicked. When non-null, a [RevealToggle] is placed
+ *   inside [decorator], on the edge given by [SecureTextFieldStyle.revealTogglePlacement]; when null, no toggle
+ *   is shown.
  * @param contentType The autofill semantics of this field. Defaults to [ContentType.Password]; use
  *   [ContentType.NewPassword] for sign-up and password-change screens. See [TextField] for per-platform behavior.
  */
@@ -91,30 +80,35 @@ fun SecureTextField(
         else -> formatInputTransformation
     }
 
-    val baseDecorator = decorator ?: TextFieldDefaults.textFieldDecorator(
-        borderStroke = textFieldStyle.borderStroke,
-        padding = textFieldStyle.contentPadding,
-    )
-    // Keep the same structure whether or not the toggle is shown. If innerTextField() moved in the
-    // composition, BasicTextField would recreate it, and its focus tracking would restart as unfocused,
-    // hiding the cursor while the field is still focused.
-    val resolvedDecorator = TextFieldDecorator { innerTextField ->
-        baseDecorator.Decoration {
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(style.revealToggleSpacing),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Box(modifier = if (onRevealedChange != null) Modifier.weight(1f) else Modifier) {
+    val revealToggle: (@Composable () -> Unit)? = onRevealedChange?.let {
+        {
+            RevealToggle(
+                revealed = revealed,
+                onRevealedChange = onRevealedChange,
+                style = style.revealToggleStyle,
+                enabled = enabled,
+            )
+        }
+    }
+    val placement = style.revealTogglePlacement
+    // Both decorators always wrap innerTextField() in an EdgeLayout, so showing or hiding the toggle doesn't
+    // move it in the composition. If it moved, BasicTextField would recreate it, and its focus tracking would
+    // restart as unfocused, hiding the cursor while the field is still focused.
+    val resolvedDecorator = if (decorator == null) {
+        TextFieldDefaults.textFieldDecorator(
+            borderStroke = textFieldStyle.borderStroke,
+            padding = textFieldStyle.contentPadding,
+            edgeLayoutStyle = EdgeLayoutStyle().withPlacement(placement),
+            leading = revealToggle.takeIf { placement.edge == Edge.Leading },
+            trailing = revealToggle.takeIf { placement.edge == Edge.Trailing },
+            top = revealToggle.takeIf { placement.edge == Edge.Top },
+            bottom = revealToggle.takeIf { placement.edge == Edge.Bottom },
+        )
+    } else {
+        TextFieldDecorator { innerTextField ->
+            decorator.Decoration {
+                EdgeLayout(placement = placement, edgeContent = revealToggle) {
                     innerTextField()
-                }
-                if (onRevealedChange != null) {
-                    RevealToggle(
-                        revealed = revealed,
-                        onRevealedChange = onRevealedChange,
-                        enabled = enabled,
-                        iconStyle = style.revealToggleIconStyle,
-                        indication = style.revealToggleIndication,
-                    )
                 }
             }
         }
@@ -138,34 +132,6 @@ fun SecureTextField(
         textObfuscationMode = if (revealed) TextObfuscationMode.Visible else textObfuscationMode,
         textObfuscationCharacter = textObfuscationCharacter,
         scrollState = scrollState,
-    )
-}
-
-@Composable
-private fun RevealToggle(
-    revealed: Boolean,
-    onRevealedChange: (Boolean) -> Unit,
-    enabled: Boolean,
-    iconStyle: IconStyle,
-    indication: Indication?,
-    modifier: Modifier = Modifier,
-) {
-    Icon(
-        imageVector = if (revealed) Icons.Default.VisibilityOff else Icons.Default.Visibility,
-        contentDescription = if (revealed) {
-            SecureTextFieldHidePasswordContentDescription
-        } else {
-            SecureTextFieldShowPasswordContentDescription
-        },
-        style = iconStyle,
-        modifier = modifier
-            .clickable(
-                interactionSource = remember { MutableInteractionSource() },
-                indication = indication,
-                enabled = enabled,
-                role = Role.Button,
-                onClick = { onRevealedChange(!revealed) },
-            ),
     )
 }
 

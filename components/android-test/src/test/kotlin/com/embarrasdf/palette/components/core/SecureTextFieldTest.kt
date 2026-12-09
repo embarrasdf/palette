@@ -45,4 +45,24 @@ class SecureTextFieldTest {
             }
         }
     }
+
+    @Test
+    fun secureTextFieldRevealTogglePlacement(@TestParameter edge: Edge) {
+        paparazzi.snapshot {
+            PaletteTheme {
+                val style = PaletteTheme.component.core.secureTextField
+                Surface(style = PaletteTheme.component.core.surface.default) {
+                    SecureTextField(
+                        state = rememberTextFieldState(initialText = "hunter2"),
+                        style = style.copy(
+                            revealTogglePlacement = style.revealTogglePlacement.copy(edge = edge),
+                        ),
+                        textObfuscationMode = TextObfuscationMode.Hidden,
+                        onRevealedChange = {},
+                        modifier = Modifier.width(200.dp),
+                    )
+                }
+            }
+        }
+    }
 }

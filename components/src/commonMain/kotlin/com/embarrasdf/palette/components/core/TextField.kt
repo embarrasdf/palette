@@ -108,17 +108,38 @@ object TextFieldDefaults {
 
     val Padding = PaddingValues(8.dp)
 
+    /**
+     * The default palette decoration: a border and padding around the text, with optional content on each edge
+     * of the text inside the border, laid out by [EdgeLayout] with [edgeLayoutStyle].
+     *
+     * The text fills the field's width, so with a fixed width, [trailing] content sits at the far edge. For
+     * content outside the border, such as a label above the field, wrap the text field in an [EdgeLayout].
+     */
     @Composable
     fun textFieldDecorator(
         borderStroke: BorderStroke = BorderStroke,
         padding: PaddingValues = Padding,
+        edgeLayoutStyle: EdgeLayoutStyle = EdgeLayoutStyle(),
+        leading: (@Composable () -> Unit)? = null,
+        trailing: (@Composable () -> Unit)? = null,
+        top: (@Composable () -> Unit)? = null,
+        bottom: (@Composable () -> Unit)? = null,
     ): TextFieldDecorator = TextFieldDecorator { innerTextField ->
         Box(
             modifier = Modifier
                 .border(borderStroke)
                 .padding(padding),
+            propagateMinConstraints = true,
         ) {
-            innerTextField()
+            EdgeLayout(
+                style = edgeLayoutStyle,
+                leading = leading,
+                trailing = trailing,
+                top = top,
+                bottom = bottom,
+            ) {
+                innerTextField()
+            }
         }
     }
 }

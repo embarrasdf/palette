@@ -9,8 +9,13 @@ import com.embarrasdf.palette.components.core.ButtonStyle
 import com.embarrasdf.palette.components.core.CheckboxStyle
 import com.embarrasdf.palette.components.core.ChevronButtonStyle
 import com.embarrasdf.palette.components.core.DividerStyle
+import com.embarrasdf.palette.components.core.Edge
+import com.embarrasdf.palette.components.core.EdgeAlignment
+import com.embarrasdf.palette.components.core.EdgePlacement
+import com.embarrasdf.palette.components.core.EdgeSlotStyle
 import com.embarrasdf.palette.components.core.IconStyle
 import com.embarrasdf.palette.components.core.ProgressIndicatorStyle
+import com.embarrasdf.palette.components.core.RevealToggleStyle
 import com.embarrasdf.palette.components.core.SecureTextFieldStyle
 import com.embarrasdf.palette.components.core.Sizing
 import com.embarrasdf.palette.components.core.SliderColors
@@ -73,12 +78,25 @@ object CoreStyles {
             iconStyle = icon,
         )
 
+    val revealToggle: RevealToggleStyle
+        @Composable get() = RevealToggleStyle(
+            iconStyle = icon,
+            indication = PaletteTheme.semantic.indication,
+            disabledContentAlpha = PaletteTheme.semantic.color.disabledContentAlpha,
+        )
+
     val secureTextField: SecureTextFieldStyle
         @Composable get() = SecureTextFieldStyle(
             textFieldStyle = textField,
-            revealToggleIconStyle = icon,
-            revealToggleIndication = PaletteTheme.semantic.indication,
-            revealToggleSpacing = PaletteTheme.semantic.dimension.spacing.small,
+            // The field already dims its whole decoration when disabled, so the toggle doesn't dim again.
+            revealToggleStyle = revealToggle.copy(disabledContentAlpha = 1f),
+            revealTogglePlacement = EdgePlacement(
+                edge = Edge.Trailing,
+                slotStyle = EdgeSlotStyle(
+                    alignment = EdgeAlignment.Center,
+                    spacing = PaletteTheme.semantic.dimension.spacing.small,
+                ),
+            ),
         )
 
     val slider: SliderStyle
