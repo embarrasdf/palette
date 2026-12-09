@@ -27,9 +27,14 @@ import com.embarrasdf.palette.components.layout.Edge
 import com.embarrasdf.palette.components.layout.EdgeAlignment
 import com.embarrasdf.palette.components.layout.EdgeLayout
 import com.embarrasdf.palette.components.layout.EdgeLayoutStyle
+import com.embarrasdf.palette.components.layout.EdgePlacement
 import com.embarrasdf.palette.components.layout.EdgeSlotStyle
+import com.embarrasdf.palette.components.util.mapSaverSafe
+import com.embarrasdf.palette.components.util.requireRestore
+import com.embarrasdf.palette.components.util.save
 import com.embarrasdf.palette.theme.PaletteTheme
 import com.embarrasdf.palette.theme.components.demo.Demo
+import kotlinx.collections.immutable.PersistentList
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toPersistentList
 
@@ -67,7 +72,7 @@ fun DemoScope.EdgeLayoutDemo(
     val outline = PaletteTheme.semantic.color.outline
     val padding = PaletteTheme.semantic.dimension.spacing.small
     val slot: (Edge) -> (@Composable () -> Unit)? = { edge ->
-        if (state.slot(edge).shown) {
+        if (edge in state.shownEdges) {
             {
                 Text(
                     text = edge.name,
@@ -105,23 +110,6 @@ fun DemoScope.EdgeLayoutDemo(
 
 private val EdgeLayoutDemoContentSize = 96.dp
 
-@Stable
-class EdgeSlotDemoState(
-    shownInitial: Boolean = true,
-    alignmentInitial: EdgeAlignment = EdgeAlignment.Center,
-    spacingInitial: Dp = 8.dp,
-) {
-    var shown by mutableStateOf(shownInitial)
-        internal set
-    var alignment by mutableStateOf(alignmentInitial)
-        internal set
-    var spacing by mutableStateOf(spacingInitial)
-        internal set
-
-    val slotStyle: EdgeSlotStyle
-        get() = EdgeSlotStyle(alignment = alignment, spacing = spacing)
-}
-
 @Composable
 fun rememberEdgeLayoutDemoState(): EdgeLayoutDemoState = remember { EdgeLayoutDemoState() }
 
@@ -129,6 +117,7 @@ fun rememberEdgeLayoutDemoState(): EdgeLayoutDemoState = remember { EdgeLayoutDe
 class EdgeLayoutDemoState(
     maxWidthInitial: Dp = 0.dp,
     widthInitial: Dp = 320.dp,
+    shownEdgesInitial: Set<Edge> = Edge.entries.toSet(),
 ) {
     val leading = EdgeSlotDemoState()
     val trailing = EdgeSlotDemoState()
@@ -138,6 +127,8 @@ class EdgeLayoutDemoState(
     var maxWidth by mutableStateOf(maxWidthInitial)
         internal set
     var width by mutableStateOf(widthInitial)
+        internal set
+    var shownEdges by mutableStateOf(shownEdgesInitial)
         internal set
 
     val style: EdgeLayoutStyle
@@ -156,6 +147,70 @@ class EdgeLayoutDemoState(
     }
 }
 
+/** The style of one of an `EdgeLayout`'s edge slots. Reusable by demos of components that place edge content. */
+@Stable
+class EdgeSlotDemoState(
+    alignmentInitial: EdgeAlignment = EdgeAlignment.Center,
+    spacingInitial: Dp = 8.dp,
+) {
+    var alignment by mutableStateOf(alignmentInitial)
+        internal set
+    var spacing by mutableStateOf(spacingInitial)
+        internal set
+
+    val slotStyle: EdgeSlotStyle
+        get() = EdgeSlotStyle(alignment = alignment, spacing = spacing)
+}
+
+private const val AlignmentKey = "alignment"
+private const val SpacingKey = "spacing"
+
+val EdgeSlotDemoStateSaver = mapSaverSafe(
+    save = { value ->
+        mapOf(
+            AlignmentKey to value.alignment.name,
+            SpacingKey to value.spacing.value,
+        )
+    },
+    restore = { map ->
+        EdgeSlotDemoState(
+            alignmentInitial = EdgeAlignment.valueOf(map[AlignmentKey] as String),
+            spacingInitial = (map[SpacingKey] as Float).dp,
+        )
+    },
+)
+
+/** Content placed on one edge with an [EdgeSlotDemoState], as an [EdgePlacement]. */
+@Stable
+class EdgePlacementDemoState(
+    edgeInitial: Edge = Edge.Trailing,
+    val slot: EdgeSlotDemoState = EdgeSlotDemoState(),
+) {
+    var edge by mutableStateOf(edgeInitial)
+        internal set
+
+    val placement: EdgePlacement
+        get() = EdgePlacement(edge = edge, slotStyle = slot.slotStyle)
+}
+
+private const val EdgeKey = "edge"
+private const val SlotKey = "slot"
+
+val EdgePlacementDemoStateSaver = mapSaverSafe(
+    save = { value ->
+        mapOf(
+            EdgeKey to value.edge.name,
+            SlotKey to save(value = value.slot, saver = EdgeSlotDemoStateSaver, scope = this),
+        )
+    },
+    restore = { map ->
+        EdgePlacementDemoState(
+            edgeInitial = Edge.valueOf(map[EdgeKey] as String),
+            slot = map.requireRestore(key = SlotKey, saver = EdgeSlotDemoStateSaver),
+        )
+    },
+)
+
 @Composable
 fun rememberEdgeLayoutDemoControl(state: EdgeLayoutDemoState = rememberEdgeLayoutDemoState()) =
     remember(state) { EdgeLayoutDemoControl(state) }
@@ -172,31 +227,24 @@ class EdgeLayoutDemoControl(
     )
 
     val slotControls = Edge.entries.map { edge ->
-        val slot = state.slot(edge)
+        val slotControl = EdgeSlotDemoControl(state.slot(edge))
         Control.ControlColumn(
             name = edge.name,
             indent = true,
             expandedInitial = edge == Edge.Leading,
             controls = {
-                persistentListOf(
-                    Control.Toggle(
-                        name = "Shown",
-                        value = { slot.shown },
-                        onValueChange = { slot.shown = it },
-                    ),
-                    enumControl(
-                        name = "Alignment",
-                        values = { EdgeAlignment.entries },
-                        selectedValue = { slot.alignment },
-                        onValueChange = { slot.alignment = it },
-                    ),
-                    Control.Slider(
-                        name = "Spacing",
-                        value = { slot.spacing.value },
-                        onValueChange = { slot.spacing = it.dp },
-                        valueRange = { 0f..MaxSpacing },
-                    ),
-                )
+                buildList {
+                    add(
+                        Control.Toggle(
+                            name = "Shown",
+                            value = { edge in state.shownEdges },
+                            onValueChange = { shown ->
+                                state.shownEdges = if (shown) state.shownEdges + edge else state.shownEdges - edge
+                            },
+                        ),
+                    )
+                    addAll(slotControl.controls)
+                }.toPersistentList()
             },
         )
     }
@@ -209,10 +257,49 @@ class EdgeLayoutDemoControl(
             state.width = width
         }
     }
+}
+
+/** Controls for an [EdgeSlotDemoState]: its alignment along the edge and its spacing from the content. */
+@Stable
+class EdgeSlotDemoControl(
+    val state: EdgeSlotDemoState,
+) {
+    val alignmentControl = enumControl(
+        name = "Alignment",
+        values = { EdgeAlignment.entries },
+        selectedValue = { state.alignment },
+        onValueChange = { state.alignment = it },
+    )
+
+    val spacingControl = Control.Slider(
+        name = "Spacing",
+        value = { state.spacing.value },
+        onValueChange = { state.spacing = it.dp },
+        valueRange = { 0f..MaxSpacing },
+    )
+
+    val controls: PersistentList<Control> = persistentListOf(alignmentControl, spacingControl)
 
     private companion object {
         const val MaxSpacing = 32f
     }
+}
+
+/** Controls for an [EdgePlacementDemoState]: which edge, plus the [EdgeSlotDemoControl] controls. */
+@Stable
+class EdgePlacementDemoControl(
+    val state: EdgePlacementDemoState,
+) {
+    val edgeControl = enumControl(
+        name = "Edge",
+        values = { Edge.entries },
+        selectedValue = { state.edge },
+        onValueChange = { state.edge = it },
+    )
+
+    val slotControl = EdgeSlotDemoControl(state.slot)
+
+    val controls: PersistentList<Control> = (listOf<Control>(edgeControl) + slotControl.controls).toPersistentList()
 }
 
 @Preview
