@@ -12,6 +12,7 @@ enum class CoreComponent : CatalogItem {
     Slider,
     Text,
     TextField,
+    Toggle,
     ;
 
     override val title = this.name

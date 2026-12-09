@@ -9,6 +9,7 @@ enum class CoreStyleItem : CatalogItem {
     Surface,
     Text,
     TextField,
+    Toggle,
     ;
 
     override val title = name

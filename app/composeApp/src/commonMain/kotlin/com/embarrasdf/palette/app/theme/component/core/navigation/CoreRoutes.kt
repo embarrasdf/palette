@@ -55,3 +55,9 @@ data object TextStylesRoute : CoreRoute {
 data object TextFieldStylesRoute : CoreRoute {
     override val pathSegment = "text-field".toPathSegment()
 }
+
+@Serializable
+@SerialName("toggleStyles")
+data object ToggleStylesRoute : CoreRoute {
+    override val pathSegment = "toggle".toPathSegment()
+}

@@ -8,17 +8,16 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.role
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewParameter
 import com.embarrasdf.palette.components.preview.BoolPreviewParameterProvider
 
 data class CheckboxStyle(
-    val buttonStyle: ButtonStyle = ButtonStyle(),
+    val toggleStyle: ToggleStyle = ToggleStyle(container = ButtonStyle()),
     val textStyle: TextStyle = TextStyle(),
 )
 
+/** A [Toggle] with checkbox semantics that shows a checked or unchecked box glyph. */
 @Composable
 fun Checkbox(
     isChecked: Boolean,
@@ -26,19 +25,19 @@ fun Checkbox(
     modifier: Modifier = Modifier,
     style: CheckboxStyle = CheckboxStyle(),
     enabled: Boolean = true,
-    interactionSource: MutableInteractionSource = remember { MutableInteractionSource() },
+    interactionSource: MutableInteractionSource? = null,
 ) {
-    Button(
-        style = style.buttonStyle,
-        onClick = { onCheckedChange(!isChecked) },
-        modifier = modifier.semantics(mergeDescendants = true) {
-            role = Role.Checkbox
-        },
+    Toggle(
+        value = isChecked,
+        onValueChange = onCheckedChange,
+        style = style.toggleStyle,
         enabled = enabled,
+        role = Role.Checkbox,
         interactionSource = interactionSource,
-    ) {
+        modifier = modifier,
+    ) { checked ->
         Text(
-            text = if (isChecked) "☑︎" else "☐",
+            text = if (checked) "☑︎" else "☐",
             style = style.textStyle,
         )
     }
@@ -52,7 +51,7 @@ private fun Preview(@PreviewParameter(BoolPreviewParameterProvider::class) check
 
         Checkbox(
             isChecked = isChecked,
-            onCheckedChange = { checked -> isChecked = !checked },
+            onCheckedChange = { checked -> isChecked = checked },
         )
     }
 }

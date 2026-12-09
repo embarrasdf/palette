@@ -17,6 +17,7 @@ import com.embarrasdf.palette.components.core.Sizing
 import com.embarrasdf.palette.components.core.SliderColors
 import com.embarrasdf.palette.components.core.SliderStyle
 import com.embarrasdf.palette.components.core.TextFieldStyle
+import com.embarrasdf.palette.components.core.ToggleStyle
 import com.embarrasdf.palette.theme.PaletteTheme
 import com.embarrasdf.palette.theme.semantic.color.ColorToken
 import com.embarrasdf.palette.theme.semantic.color.toColor
@@ -44,13 +45,18 @@ object CoreStyles {
             textStyle = text.bodyMedium,
         )
 
+    val toggle: ToggleStyle
+        @Composable get() = ToggleStyleToken.Default.resolve()
+
     val checkbox: CheckboxStyle
         @Composable get() = CheckboxStyle(
-            buttonStyle = ButtonStyle(
-                containerColor = ColorToken.Surface.toColor(),
-                disabledContentAlpha = PaletteTheme.semantic.color.disabledContentAlpha,
-                disabledContainerAlpha = PaletteTheme.semantic.color.disabledContainerAlpha,
-                indication = PaletteTheme.semantic.indication,
+            toggleStyle = toggle.copy(
+                container = ButtonStyle(
+                    containerColor = ColorToken.Surface.toColor(),
+                    disabledContentAlpha = PaletteTheme.semantic.color.disabledContentAlpha,
+                    disabledContainerAlpha = PaletteTheme.semantic.color.disabledContainerAlpha,
+                    indication = PaletteTheme.semantic.indication,
+                ),
             ),
             textStyle = text.titleLarge,
         )
@@ -76,9 +82,8 @@ object CoreStyles {
 
     val revealToggle: RevealToggleStyle
         @Composable get() = RevealToggleStyle(
+            toggleStyle = toggle,
             iconStyle = icon,
-            indication = PaletteTheme.semantic.indication,
-            disabledContentAlpha = PaletteTheme.semantic.color.disabledContentAlpha,
         )
 
     val secureTextField: SecureTextFieldStyle

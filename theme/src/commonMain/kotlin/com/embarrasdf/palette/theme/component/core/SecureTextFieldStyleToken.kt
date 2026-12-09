@@ -12,6 +12,7 @@ enum class SecureTextFieldStyleToken(val default: SecureTextFieldStyleTokenSet) 
     Default(
         SecureTextFieldStyleTokenSet(
             textField = TextFieldStyleToken.Default,
+            revealToggle = ToggleStyleToken.Default,
             revealTogglePlacement = EdgePlacementTokenSet(
                 edge = Edge.Trailing,
                 slot = EdgeSlotToken.Inline,

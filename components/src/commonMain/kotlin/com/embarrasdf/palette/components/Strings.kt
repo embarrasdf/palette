@@ -10,4 +10,3 @@ const val PlayPauseButtonContentDescriptionPaused = "Play"
 const val PlayPauseButtonContentDescriptionPlaying = "Pause"
 
 const val SecureTextFieldShowPasswordContentDescription = "Show password"
-const val SecureTextFieldHidePasswordContentDescription = "Hide password"

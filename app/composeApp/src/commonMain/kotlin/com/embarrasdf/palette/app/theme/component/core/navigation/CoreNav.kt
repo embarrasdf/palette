@@ -9,6 +9,7 @@ import com.embarrasdf.palette.app.theme.component.core.SecureTextFieldStyleScree
 import com.embarrasdf.palette.app.theme.component.core.SurfaceStyleScreen
 import com.embarrasdf.palette.app.theme.component.core.TextFieldStyleScreen
 import com.embarrasdf.palette.app.theme.component.core.TextStyleScreen
+import com.embarrasdf.palette.app.theme.component.core.ToggleStyleScreen
 import com.embarrasdf.palette.navigation.NavController
 import com.embarrasdf.palette.navigation.NavGraphBuilder
 import com.embarrasdf.palette.navigation.NavKey
@@ -25,6 +26,7 @@ fun NavGraphBuilder.coreNavGraph() = navGraph(
     route(SurfaceStylesRoute)
     route(TextStylesRoute)
     route(TextFieldStylesRoute)
+    route(ToggleStylesRoute)
 }
 
 fun EntryProviderScope<NavKey>.coreEntryProvider(
@@ -40,6 +42,7 @@ fun EntryProviderScope<NavKey>.coreEntryProvider(
                 CoreStyleItem.Surface -> navController.navigate(SurfaceStylesRoute)
                 CoreStyleItem.Text -> navController.navigate(TextStylesRoute)
                 CoreStyleItem.TextField -> navController.navigate(TextFieldStylesRoute)
+                CoreStyleItem.Toggle -> navController.navigate(ToggleStylesRoute)
             }
         },
         title = "Core",
@@ -83,6 +86,13 @@ fun EntryProviderScope<NavKey>.coreEntryProvider(
 
     entry<TextFieldStylesRoute> {
         TextFieldStyleScreen(
+            themeController = themeController,
+            onNavigateUp = navController::goBack,
+        )
+    }
+
+    entry<ToggleStylesRoute> {
+        ToggleStyleScreen(
             themeController = themeController,
             onNavigateUp = navController::goBack,
         )

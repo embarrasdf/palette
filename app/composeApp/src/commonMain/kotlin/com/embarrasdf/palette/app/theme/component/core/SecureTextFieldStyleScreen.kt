@@ -22,6 +22,7 @@ import com.embarrasdf.palette.theme.PaletteTheme
 import com.embarrasdf.palette.theme.component.core.SecureTextFieldStyleToken
 import com.embarrasdf.palette.theme.component.core.SecureTextFieldStyleTokenSet
 import com.embarrasdf.palette.theme.component.core.TextFieldStyleToken
+import com.embarrasdf.palette.theme.component.core.ToggleStyleToken
 import com.embarrasdf.palette.theme.component.core.resolve
 import com.embarrasdf.palette.theme.component.layout.EdgePlacementTokenSet
 import com.embarrasdf.palette.theme.components.demo.DemoList
@@ -124,6 +125,19 @@ class SecureTextFieldStyleScreenControl(
                                 it.copy(
                                     secureTextField = it.secureTextField +
                                         (token to state.tokenSet(token).copy(textField = textField)),
+                                )
+                            }
+                        },
+                    ),
+                    enumControl(
+                        name = "Reveal toggle",
+                        values = { ToggleStyleToken.entries },
+                        selectedValue = { state.tokenSet(token).revealToggle },
+                        onValueChange = { revealToggle ->
+                            themeController.updateComponent {
+                                it.copy(
+                                    secureTextField = it.secureTextField +
+                                        (token to state.tokenSet(token).copy(revealToggle = revealToggle)),
                                 )
                             }
                         },

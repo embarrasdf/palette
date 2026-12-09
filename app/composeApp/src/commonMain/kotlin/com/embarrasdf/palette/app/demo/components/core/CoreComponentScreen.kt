@@ -12,6 +12,7 @@ import com.embarrasdf.palette.components.demo.core.SecureTextFieldDemo
 import com.embarrasdf.palette.components.demo.core.SliderDemo
 import com.embarrasdf.palette.components.demo.core.TextDemo
 import com.embarrasdf.palette.components.demo.core.TextFieldDemo
+import com.embarrasdf.palette.components.demo.core.ToggleDemo
 import com.embarrasdf.palette.theme.components.layout.Scaffold
 
 @Composable
@@ -51,6 +52,9 @@ fun CoreComponentScreen(
                 modifier = Modifier.padding(innerPadding),
             )
             CoreComponent.TextField -> TextFieldDemo(
+                modifier = Modifier.padding(innerPadding),
+            )
+            CoreComponent.Toggle -> ToggleDemo(
                 modifier = Modifier.padding(innerPadding),
             )
         }

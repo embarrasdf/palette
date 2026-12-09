@@ -17,6 +17,8 @@ import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsFocused
+import androidx.compose.ui.test.assertIsOff
+import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.junit4.createComposeRule
@@ -25,7 +27,6 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.unit.dp
-import com.embarrasdf.palette.components.SecureTextFieldHidePasswordContentDescription
 import com.embarrasdf.palette.components.SecureTextFieldShowPasswordContentDescription
 import com.embarrasdf.palette.theme.PaletteTheme
 import org.junit.Assert.assertEquals
@@ -52,11 +53,15 @@ class SecureTextFieldTest {
             }
         }
 
+        val toggle = rule.onNodeWithContentDescription(SecureTextFieldShowPasswordContentDescription)
         assertEquals("•••••••", layoutText())
-        rule.onNodeWithContentDescription(SecureTextFieldShowPasswordContentDescription).performClick()
+        toggle.assertIsOff()
+        toggle.performClick()
         assertEquals("hunter2", layoutText())
-        rule.onNodeWithContentDescription(SecureTextFieldHidePasswordContentDescription).performClick()
+        toggle.assertIsOn()
+        toggle.performClick()
         assertEquals("•••••••", layoutText())
+        toggle.assertIsOff()
     }
 
     // Regression: showing or hiding the toggle must not recreate the inner text field, which would
