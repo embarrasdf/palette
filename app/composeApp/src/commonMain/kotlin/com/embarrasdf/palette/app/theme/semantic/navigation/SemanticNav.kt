@@ -13,6 +13,7 @@ import com.embarrasdf.palette.app.theme.semantic.format.navigation.formatsEntryP
 import com.embarrasdf.palette.app.theme.semantic.interaction.navigation.InteractionGraph
 import com.embarrasdf.palette.app.theme.semantic.interaction.navigation.interactionEntryProvider
 import com.embarrasdf.palette.app.theme.semantic.interaction.navigation.interactionNavGraph
+import com.embarrasdf.palette.app.theme.semantic.layout.LayoutScreen
 import com.embarrasdf.palette.app.theme.semantic.shape.ShapeScreen
 import com.embarrasdf.palette.app.theme.semantic.typography.TypographyScreen
 import com.embarrasdf.palette.navigation.NavController
@@ -28,6 +29,7 @@ fun NavGraphBuilder.semanticNavGraph() = navGraph(
     route(ColorRoute)
     route(ShapeRoute)
     route(TypographyRoute)
+    route(LayoutRoute)
     dimensionNavGraph()
     interactionNavGraph()
     formatNavGraph()
@@ -46,6 +48,7 @@ fun EntryProviderScope<NavKey>.semanticEntryProvider(
                 SemanticItem.Dimension -> navController.navigate(DimensionGraph)
                 SemanticItem.Interaction -> navController.navigate(InteractionGraph)
                 SemanticItem.Format -> navController.navigate(FormatsGraph)
+                SemanticItem.Layout -> navController.navigate(LayoutRoute)
             }
         },
         title = "Semantic",
@@ -68,6 +71,13 @@ fun EntryProviderScope<NavKey>.semanticEntryProvider(
 
     entry<TypographyRoute> {
         TypographyScreen(
+            themeController = themeController,
+            onNavigateUp = navController::goBack,
+        )
+    }
+
+    entry<LayoutRoute> {
+        LayoutScreen(
             themeController = themeController,
             onNavigateUp = navController::goBack,
         )

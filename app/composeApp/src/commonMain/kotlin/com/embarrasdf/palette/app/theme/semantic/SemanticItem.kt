@@ -9,6 +9,7 @@ enum class SemanticItem : CatalogItem {
     Dimension,
     Interaction,
     Format,
+    Layout,
     ;
 
     override val title = name

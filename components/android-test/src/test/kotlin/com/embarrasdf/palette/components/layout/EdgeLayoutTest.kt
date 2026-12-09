@@ -1,4 +1,4 @@
-package com.embarrasdf.palette.components.core
+package com.embarrasdf.palette.components.layout
 
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
@@ -9,6 +9,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.embarrasdf.palette.components.core.Surface
 import com.embarrasdf.palette.testing.PaparazziTestRule
 import com.embarrasdf.palette.theme.PaletteTheme
 import com.google.testing.junit.testparameterinjector.TestParameter

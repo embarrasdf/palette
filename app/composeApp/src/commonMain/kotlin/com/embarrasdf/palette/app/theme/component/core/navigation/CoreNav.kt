@@ -5,6 +5,7 @@ import com.embarrasdf.palette.app.navigation.catalogEntry
 import com.embarrasdf.palette.app.theme.component.core.BorderStyleScreen
 import com.embarrasdf.palette.app.theme.component.core.ButtonStyleScreen
 import com.embarrasdf.palette.app.theme.component.core.CoreStyleItem
+import com.embarrasdf.palette.app.theme.component.core.SecureTextFieldStyleScreen
 import com.embarrasdf.palette.app.theme.component.core.SurfaceStyleScreen
 import com.embarrasdf.palette.app.theme.component.core.TextStyleScreen
 import com.embarrasdf.palette.navigation.NavController
@@ -19,6 +20,7 @@ fun NavGraphBuilder.coreNavGraph() = navGraph(
     route(CoreCatalogRoute)
     route(ButtonStylesRoute)
     route(BorderStylesRoute)
+    route(SecureTextFieldStylesRoute)
     route(SurfaceStylesRoute)
     route(TextStylesRoute)
 }
@@ -32,6 +34,7 @@ fun EntryProviderScope<NavKey>.coreEntryProvider(
             when (style) {
                 CoreStyleItem.Border -> navController.navigate(BorderStylesRoute)
                 CoreStyleItem.Button -> navController.navigate(ButtonStylesRoute)
+                CoreStyleItem.SecureTextField -> navController.navigate(SecureTextFieldStylesRoute)
                 CoreStyleItem.Surface -> navController.navigate(SurfaceStylesRoute)
                 CoreStyleItem.Text -> navController.navigate(TextStylesRoute)
             }
@@ -49,6 +52,13 @@ fun EntryProviderScope<NavKey>.coreEntryProvider(
 
     entry<ButtonStylesRoute> {
         ButtonStyleScreen(
+            themeController = themeController,
+            onNavigateUp = navController::goBack,
+        )
+    }
+
+    entry<SecureTextFieldStylesRoute> {
+        SecureTextFieldStyleScreen(
             themeController = themeController,
             onNavigateUp = navController::goBack,
         )

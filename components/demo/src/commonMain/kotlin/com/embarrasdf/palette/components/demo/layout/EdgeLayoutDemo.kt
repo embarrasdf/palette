@@ -1,4 +1,4 @@
-package com.embarrasdf.palette.components.demo.core
+package com.embarrasdf.palette.components.demo.layout
 
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
@@ -18,16 +18,16 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import com.embarrasdf.palette.components.core.Edge
-import com.embarrasdf.palette.components.core.EdgeAlignment
-import com.embarrasdf.palette.components.core.EdgeLayout
-import com.embarrasdf.palette.components.core.EdgeLayoutStyle
-import com.embarrasdf.palette.components.core.EdgeSlotStyle
 import com.embarrasdf.palette.components.core.Text
 import com.embarrasdf.palette.components.core.copy
 import com.embarrasdf.palette.components.demo.DemoScope
 import com.embarrasdf.palette.components.demo.control.Control
 import com.embarrasdf.palette.components.demo.control.enumControl
+import com.embarrasdf.palette.components.layout.Edge
+import com.embarrasdf.palette.components.layout.EdgeAlignment
+import com.embarrasdf.palette.components.layout.EdgeLayout
+import com.embarrasdf.palette.components.layout.EdgeLayoutStyle
+import com.embarrasdf.palette.components.layout.EdgeSlotStyle
 import com.embarrasdf.palette.theme.PaletteTheme
 import com.embarrasdf.palette.theme.components.demo.Demo
 import kotlinx.collections.immutable.persistentListOf

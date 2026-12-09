@@ -33,6 +33,12 @@ data object ButtonStylesRoute : CoreRoute {
 }
 
 @Serializable
+@SerialName("secureTextFieldStyles")
+data object SecureTextFieldStylesRoute : CoreRoute {
+    override val pathSegment = "secure-text-field".toPathSegment()
+}
+
+@Serializable
 @SerialName("surfaceStyles")
 data object SurfaceStylesRoute : CoreRoute {
     override val pathSegment = "surface".toPathSegment()

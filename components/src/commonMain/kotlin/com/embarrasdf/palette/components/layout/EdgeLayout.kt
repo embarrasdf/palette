@@ -1,4 +1,4 @@
-package com.embarrasdf.palette.components.core
+package com.embarrasdf.palette.components.layout
 
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
@@ -16,6 +16,8 @@ import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.offset
+import com.embarrasdf.palette.components.core.Surface
+import com.embarrasdf.palette.components.core.Text
 import kotlin.math.roundToInt
 
 /** An edge of [EdgeLayout]'s content. [Leading] and [Trailing] follow the layout direction. */

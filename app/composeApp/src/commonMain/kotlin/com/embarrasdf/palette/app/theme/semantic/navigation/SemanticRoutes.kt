@@ -37,3 +37,9 @@ data object ShapeRoute : SemanticRoute {
 data object TypographyRoute : SemanticRoute {
     override val pathSegment = "typography".toPathSegment()
 }
+
+@Serializable
+@SerialName("theme-layout")
+data object LayoutRoute : SemanticRoute {
+    override val pathSegment = "layout".toPathSegment()
+}

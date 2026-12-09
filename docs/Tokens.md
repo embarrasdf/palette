@@ -116,6 +116,13 @@ resolves that selection through the tier below. A few families carry extra behav
     resolves to a `Dp` in the theme (`SizeToken.IconSmall.toSize()`) and is fed into the component's
     style, exactly like `ColorToken.toColor()`.
 
+- **Layout** holds how content is placed relative to other content. `PaletteTheme.semantic.layout.edgeSlot`
+  resolves `EdgeSlotToken`s to the `EdgeSlotStyle` an `EdgeLayout` slot uses: an alignment along the edge
+  plus a `SpacingToken` gap. Edge slot tokens are named by **role** (`Inline` for content beside the main
+  content, `Stacked` for content above or below it), not by magnitude, because a magnitude ramp would only
+  repeat the spacing scale. Which edge content sits on is a component's choice, so it lives in the
+  component tier (`EdgePlacementTokenSet(edge, slot)`), not here.
+
 Requirements for a new semantic token:
 
 - A semantic token MUST express design intent by **selecting** a primitive (`ShapeToken` → a

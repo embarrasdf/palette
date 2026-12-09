@@ -9,10 +9,6 @@ import com.embarrasdf.palette.components.core.ButtonStyle
 import com.embarrasdf.palette.components.core.CheckboxStyle
 import com.embarrasdf.palette.components.core.ChevronButtonStyle
 import com.embarrasdf.palette.components.core.DividerStyle
-import com.embarrasdf.palette.components.core.Edge
-import com.embarrasdf.palette.components.core.EdgeAlignment
-import com.embarrasdf.palette.components.core.EdgePlacement
-import com.embarrasdf.palette.components.core.EdgeSlotStyle
 import com.embarrasdf.palette.components.core.IconStyle
 import com.embarrasdf.palette.components.core.ProgressIndicatorStyle
 import com.embarrasdf.palette.components.core.RevealToggleStyle
@@ -86,18 +82,7 @@ object CoreStyles {
         )
 
     val secureTextField: SecureTextFieldStyle
-        @Composable get() = SecureTextFieldStyle(
-            textFieldStyle = textField,
-            // The field already dims its whole decoration when disabled, so the toggle doesn't dim again.
-            revealToggleStyle = revealToggle.copy(disabledContentAlpha = 1f),
-            revealTogglePlacement = EdgePlacement(
-                edge = Edge.Trailing,
-                slotStyle = EdgeSlotStyle(
-                    alignment = EdgeAlignment.Center,
-                    spacing = PaletteTheme.semantic.dimension.spacing.small,
-                ),
-            ),
-        )
+        @Composable get() = SecureTextFieldStyleToken.Default.resolve()
 
     val slider: SliderStyle
         @Composable get() = SliderStyle(

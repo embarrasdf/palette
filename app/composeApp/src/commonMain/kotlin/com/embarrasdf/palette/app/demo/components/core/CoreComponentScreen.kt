@@ -6,7 +6,6 @@ import androidx.compose.ui.Modifier
 import com.embarrasdf.palette.app.demo.DemoTopBar
 import com.embarrasdf.palette.app.demo.components.core.navigation.CoreComponent
 import com.embarrasdf.palette.components.demo.core.ButtonDemo
-import com.embarrasdf.palette.components.demo.core.EdgeLayoutDemo
 import com.embarrasdf.palette.components.demo.core.IconDemo
 import com.embarrasdf.palette.components.demo.core.RevealToggleDemo
 import com.embarrasdf.palette.components.demo.core.SecureTextFieldDemo
@@ -34,9 +33,6 @@ fun CoreComponentScreen(
     ) { innerPadding ->
         when (component) {
             CoreComponent.Button -> ButtonDemo(
-                modifier = Modifier.padding(innerPadding),
-            )
-            CoreComponent.EdgeLayout -> EdgeLayoutDemo(
                 modifier = Modifier.padding(innerPadding),
             )
             CoreComponent.Icon -> IconDemo(
