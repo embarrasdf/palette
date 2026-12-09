@@ -73,6 +73,14 @@ object CoreStyles {
             iconStyle = icon,
         )
 
+    val secureTextField: SecureTextFieldStyle
+        @Composable get() = SecureTextFieldStyle(
+            textFieldStyle = textField,
+            revealToggleIconStyle = icon,
+            revealToggleIndication = PaletteTheme.semantic.indication,
+            revealToggleSpacing = PaletteTheme.semantic.dimension.spacing.small,
+        )
+
     val slider: SliderStyle
         @Composable get() = SliderStyle(
             colors = SliderColors(
@@ -90,13 +98,5 @@ object CoreStyles {
             borderStroke = BorderStroke(width = 1.dp, color = PaletteTheme.semantic.color.outline),
             contentPadding = PaddingValues(PaletteTheme.semantic.dimension.spacing.small),
             disabledContentAlpha = PaletteTheme.semantic.color.disabledContentAlpha,
-        )
-
-    val secureTextField: SecureTextFieldStyle
-        @Composable get() = SecureTextFieldStyle(
-            textFieldStyle = textField,
-            revealToggleIconStyle = icon,
-            revealToggleIndication = PaletteTheme.semantic.indication,
-            revealToggleSpacing = PaletteTheme.semantic.dimension.spacing.small,
         )
 }
