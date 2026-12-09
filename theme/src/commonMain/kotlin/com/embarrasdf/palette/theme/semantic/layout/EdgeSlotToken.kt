@@ -16,7 +16,7 @@ enum class EdgeSlotToken(val default: EdgeSlotTokenSet) {
     Inline(EdgeSlotTokenSet(alignment = EdgeAlignment.Center, spacing = SpacingToken.Small)),
 
     /** Content above or below the main content, such as a label or supporting text. */
-    Stacked(EdgeSlotTokenSet(alignment = EdgeAlignment.Start, spacing = SpacingToken.XS)),
+    Stacked(EdgeSlotTokenSet(alignment = EdgeAlignment.Center, spacing = SpacingToken.XS)),
 }
 
 fun EdgeSlotToken.tokenSet(layout: SemanticLayout): EdgeSlotTokenSet = layout.edgeSlot.getValue(this)

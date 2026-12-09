@@ -132,8 +132,8 @@ class EdgeLayoutDemoState(
 ) {
     val leading = EdgeSlotDemoState()
     val trailing = EdgeSlotDemoState()
-    val top = EdgeSlotDemoState(alignmentInitial = EdgeAlignment.Start)
-    val bottom = EdgeSlotDemoState(alignmentInitial = EdgeAlignment.Start)
+    val top = EdgeSlotDemoState()
+    val bottom = EdgeSlotDemoState()
 
     var maxWidth by mutableStateOf(maxWidthInitial)
         internal set
