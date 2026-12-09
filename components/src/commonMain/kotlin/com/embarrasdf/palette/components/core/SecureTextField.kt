@@ -95,16 +95,19 @@ fun SecureTextField(
         borderStroke = textFieldStyle.borderStroke,
         padding = textFieldStyle.contentPadding,
     )
-    val resolvedDecorator = if (onRevealedChange != null) {
-        TextFieldDecorator { innerTextField ->
-            baseDecorator.Decoration {
-                Row(
-                    horizontalArrangement = Arrangement.spacedBy(style.revealToggleSpacing),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Box(modifier = Modifier.weight(1f)) {
-                        innerTextField()
-                    }
+    // Keep the same structure whether or not the toggle is shown. If innerTextField() moved in the
+    // composition, BasicTextField would recreate it, and its focus tracking would restart as unfocused,
+    // hiding the cursor while the field is still focused.
+    val resolvedDecorator = TextFieldDecorator { innerTextField ->
+        baseDecorator.Decoration {
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(style.revealToggleSpacing),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Box(modifier = if (onRevealedChange != null) Modifier.weight(1f) else Modifier) {
+                    innerTextField()
+                }
+                if (onRevealedChange != null) {
                     RevealToggle(
                         revealed = revealed,
                         onRevealedChange = onRevealedChange,
@@ -115,8 +118,6 @@ fun SecureTextField(
                 }
             }
         }
-    } else {
-        baseDecorator
     }
 
     BasicSecureTextField(

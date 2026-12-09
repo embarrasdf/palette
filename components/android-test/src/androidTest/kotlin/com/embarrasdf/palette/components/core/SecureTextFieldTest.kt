@@ -1,25 +1,34 @@
 package com.embarrasdf.palette.components.core
 
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.TextObfuscationMode
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.autofill.ContentType
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
+import androidx.compose.ui.test.assertIsFocused
+import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.text.TextLayoutResult
+import androidx.compose.ui.unit.dp
 import com.embarrasdf.palette.components.SecureTextFieldHidePasswordContentDescription
 import com.embarrasdf.palette.components.SecureTextFieldShowPasswordContentDescription
 import com.embarrasdf.palette.theme.PaletteTheme
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 
@@ -47,6 +56,32 @@ class SecureTextFieldTest {
         assertEquals("hunter2", layoutText())
         rule.onNodeWithContentDescription(SecureTextFieldHidePasswordContentDescription).performClick()
         assertEquals("•••••••", layoutText())
+    }
+
+    // Regression: showing or hiding the toggle must not recreate the inner text field, which would
+    // reset its focus tracking and stop drawing the cursor while the field is still focused.
+    @Test
+    fun cursorStaysVisibleWhenRevealToggleIsShown() {
+        var showToggle by mutableStateOf(false)
+        rule.mainClock.autoAdvance = false
+        rule.setContent {
+            SecureTextField(
+                state = TextFieldState("ab"),
+                style = SecureTextFieldStyle(textFieldStyle = TextFieldStyle(cursorBrush = SolidColor(Color.Red))),
+                textObfuscationMode = TextObfuscationMode.Hidden,
+                onRevealedChange = if (showToggle) ({}) else null,
+                modifier = Modifier.width(200.dp),
+            )
+        }
+        val textField = rule.onNode(hasSetTextAction())
+        textField.performClick()
+        rule.mainClock.advanceTimeBy(CursorSettleMillis)
+        assertTrue("Cursor not drawn before showing the toggle", redPixelCount() > 0)
+
+        showToggle = true
+        rule.mainClock.advanceTimeBy(CursorSettleMillis)
+        textField.assertIsFocused()
+        assertTrue("Cursor not drawn after showing the toggle", redPixelCount() > 0)
     }
 
     @Test
@@ -96,6 +131,20 @@ class SecureTextFieldTest {
         return results.first().layoutInput.text.text
     }
 
+    private fun redPixelCount(): Int {
+        val pixels = rule.onNode(hasSetTextAction()).captureToImage().toPixelMap()
+        var count = 0
+        for (x in 0 until pixels.width) {
+            for (y in 0 until pixels.height) {
+                val color = pixels[x, y]
+                if (color.red > 0.8f && color.green < 0.2f && color.blue < 0.2f) count++
+            }
+        }
+        return count
+    }
+
     private fun hasContentType(contentType: ContentType) =
         SemanticsMatcher.expectValue(SemanticsProperties.ContentType, contentType)
 }
+
+private const val CursorSettleMillis = 100L
