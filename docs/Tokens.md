@@ -62,6 +62,10 @@ exposed through `PaletteTheme.primitive`:
 - `PaletteTheme.primitive.fontStyle` — `Map<FontStyle, ComposeFontStyle>`
 - `PaletteTheme.primitive.shape` — `Map<ShapePrimitiveToken, Shape>`
 - `PaletteTheme.primitive.indication` — `Map<IndicationPrimitiveToken, IndicationTokenSet>`
+- `PaletteTheme.primitive.easing` — `Map<EasingPrimitiveToken, EasingCurve>`
+- `PaletteTheme.primitive.duration` — `Map<DurationPrimitiveToken, Int>` (milliseconds)
+- `PaletteTheme.primitive.dampingRatio` — `Map<DampingRatioPrimitiveToken, Float>`
+- `PaletteTheme.primitive.stiffness` — `Map<StiffnessPrimitiveToken, Float>`
 
 The map form keeps primitives editable (e.g. the `RoundRect` shape's corner radius, or an indication's
 amount and colour mode) and in one place. Requirements for a new primitive family:
@@ -163,6 +167,62 @@ Requirements for a new `*TokenSet`:
 This is why `PrimitiveTokens.indication`, `SemanticTypography.tokens`, `ShapeScheme`,
 `InteractionScheme`, and `ComponentTokens` all read the same way: a map of tokens to selections or
 parameters that resolves on read.
+
+## Decomposing tokens
+
+A token should capture **one design decision**, at the **lowest tier** that decision can live in.
+When a value bundles several decisions, split it until each piece can be themed on its own, then
+compose the pieces back together by reference. The animation and motion families are the worked
+example: a screen transition began as a single token that fixed its choreography, timing and curve
+together, and is now decomposed into layers that each own one decision.
+
+| Layer | Tier | Example | The decision it owns |
+| --- | --- | --- | --- |
+| Motion | Semantic | `TransitionToken.Enter` → `[Fade, Translate(X, 0.2)]` | Which properties move, in what order |
+| Animation | Semantic | `FiniteAnimationToken.Default` → `Tween(duration = Medium, easing = Standard)` | Which tempo drives a motion |
+| Duration, easing, spring | Primitive | `DurationPrimitiveToken.Medium` → 300 ms; `EasingPrimitiveToken.Standard` → cubic (0.4, 0, 0.2, 1) | The raw time, curve and physics values |
+
+Each layer changes independently: retuning `Medium` to 280 ms retimes every animation that selects
+it; switching the `Default` tempo to a spring re-drives every motion effect that references it; adding
+a `Scale` to the enter transition touches nothing below it.
+
+- **One decision per token.** A token that bundles independent decisions MUST be split so each can be
+  themed on its own. The test: could a theme reasonably want to change one of them without the
+  others? *Animation:* a transition's choreography (fade + translate) and its tempo are independent,
+  so motion and animation are separate families.
+- **Push values without design intent down to the primitive tier.** A raw value that carries no
+  intent of its own — a duration, an easing curve, a spring's damping ratio or stiffness, a shape, a
+  font — MUST be a primitive token that the semantic tier selects rather than embeds. Prefer one
+  primitive family per kind of value over a bundled preset, so each can be retuned independently.
+  *Animation:* `Tween` and `Spring` hold no milliseconds or physics constants; they select
+  `DurationPrimitiveToken`, `EasingPrimitiveToken`, `DampingRatioPrimitiveToken` and
+  `StiffnessPrimitiveToken`, and damping ratio and stiffness are separate scales rather than one
+  "spring preset".
+- **Reference by token, not by value.** A token that composes others SHOULD hold references
+  (`EasingValue.Preset(Standard)`, `FiniteAnimationToken.Default`), so an edit to the referenced token
+  propagates. An inline value is a deliberate escape hatch (`EasingValue.Custom` for a one-off
+  curve), not the default. A parameter that is not a decision worth theming on its own — a repeat's
+  iteration count, an effect's scale factor — MAY stay literal, like a `*TokenSet`'s literals.
+- **Layer families within a tier toward the more primitive.** [Tiers](#tiers) only allows references
+  downward across tiers; within a tier, a family MAY reference another family that is more
+  primitive than itself, and references MUST NOT form a cycle. *Animation:* motion → animation →
+  (primitive) duration, easing and spring. Padding → spacing in the dimension family has the same
+  shape.
+- **Split along what consumers need guaranteed.** When consumers need different guarantees from a
+  family, split it along that line and express the guarantee as a type the consumer can demand.
+  *Animation:* finite and infinite tokens are separate families because a transition must settle
+  and a loading spinner must loop; `TransitionEffect.animation` is a `FiniteAnimationToken`, so an
+  infinite animation cannot be wired into a transition. When the value itself is a type hierarchy:
+  - Make the guarantee a marker interface that cuts across the hierarchy rather than a branch of it:
+    `AnimationSpec.Finite` is implemented by tweens, snaps, springs and finite repeats alike.
+  - Prefer a sealed hierarchy over a generic when variants differ in a guarantee. Kotlin has no
+    conditional conformance, so a `Repeat<Count>` could not be finite for one count and not another;
+    sealed `Repeat.Finite` and `Repeat.Infinite` each choose their own supertypes.
+  - Apply a marker only to variants that genuinely have the guarantee.
+
+The theme editor mirrors the decomposition, one screen per layer: each screen edits its own layer's
+values and only *selects* tokens from the layer below (see
+**[Components.md → Demo app: theme editor](Components.md#demo-app-theme-editor)**).
 
 ## Editing tokens
 

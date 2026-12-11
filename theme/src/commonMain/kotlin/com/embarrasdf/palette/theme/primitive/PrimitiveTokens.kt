@@ -17,6 +17,14 @@ data class PrimitiveTokens(
         ShapePrimitiveToken.entries.associateWith { it.default },
     val indication: Map<IndicationPrimitiveToken, IndicationTokenSet> =
         IndicationPrimitiveToken.entries.associateWith { it.default },
+    val easing: Map<EasingPrimitiveToken, EasingCurve> =
+        EasingPrimitiveToken.entries.associateWith { it.default },
+    val duration: Map<DurationPrimitiveToken, Int> =
+        DurationPrimitiveToken.entries.associateWith { it.default },
+    val dampingRatio: Map<DampingRatioPrimitiveToken, Float> =
+        DampingRatioPrimitiveToken.entries.associateWith { it.default },
+    val stiffness: Map<StiffnessPrimitiveToken, Float> =
+        StiffnessPrimitiveToken.entries.associateWith { it.default },
 )
 
 // Part of the theme's public API: PaletteTheme provides it and components read it.
