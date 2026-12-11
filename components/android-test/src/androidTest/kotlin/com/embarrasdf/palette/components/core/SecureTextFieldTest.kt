@@ -16,9 +16,11 @@ import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
+import androidx.compose.ui.test.assertHeightIsAtLeast
 import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertIsOn
+import androidx.compose.ui.test.assertWidthIsAtLeast
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.junit4.createComposeRule
@@ -104,6 +106,23 @@ class SecureTextFieldTest {
 
         rule.onNodeWithText("Trailing").assertExists()
         rule.onNodeWithContentDescription(SecureTextFieldShowPasswordContentDescription).assertExists()
+    }
+
+    @Test
+    fun revealToggleHasMinimumTouchTarget() {
+        rule.setContent {
+            PaletteTheme {
+                SecureTextField(
+                    state = TextFieldState("hunter2"),
+                    style = PaletteTheme.component.core.secureTextField,
+                    onRevealedChange = {},
+                )
+            }
+        }
+
+        rule.onNodeWithContentDescription(SecureTextFieldShowPasswordContentDescription)
+            .assertWidthIsAtLeast(48.dp)
+            .assertHeightIsAtLeast(48.dp)
     }
 
     @Test

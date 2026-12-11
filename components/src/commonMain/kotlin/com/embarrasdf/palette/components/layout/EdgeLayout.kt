@@ -54,8 +54,8 @@ data class EdgePlacement(
 data class EdgeLayoutStyle(
     val leading: EdgeSlotStyle = EdgeSlotStyle(),
     val trailing: EdgeSlotStyle = EdgeSlotStyle(),
-    val top: EdgeSlotStyle = EdgeSlotStyle(alignment = EdgeAlignment.Start),
-    val bottom: EdgeSlotStyle = EdgeSlotStyle(alignment = EdgeAlignment.Start),
+    val top: EdgeSlotStyle = EdgeSlotStyle(),
+    val bottom: EdgeSlotStyle = EdgeSlotStyle(),
 ) {
     /** Returns a copy with [placement]'s slot style applied to its edge. */
     fun withPlacement(placement: EdgePlacement): EdgeLayoutStyle = when (placement.edge) {

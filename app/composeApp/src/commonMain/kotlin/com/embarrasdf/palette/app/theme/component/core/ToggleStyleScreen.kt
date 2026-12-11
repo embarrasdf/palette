@@ -24,6 +24,7 @@ import com.embarrasdf.palette.theme.components.layout.Scaffold
 import com.embarrasdf.palette.theme.control.ThemeController
 import com.embarrasdf.palette.theme.control.ThemeState
 import com.embarrasdf.palette.theme.control.rememberThemeController
+import com.embarrasdf.palette.theme.semantic.dimension.SizeToken
 import com.embarrasdf.palette.theme.semantic.interaction.IndicationToken
 import kotlinx.collections.immutable.PersistentList
 import kotlinx.collections.immutable.persistentListOf
@@ -109,6 +110,12 @@ class ToggleStyleScreenControl(
                         values = { IndicationToken.entries },
                         selectedValue = { state.tokenSet(token).indication },
                         onValueChange = { setTokenSet(state.tokenSet(token).copy(indication = it)) },
+                    ),
+                    enumControl(
+                        name = "Min touch target",
+                        values = { SizeToken.entries },
+                        selectedValue = { state.tokenSet(token).minTouchTargetSize },
+                        onValueChange = { setTokenSet(state.tokenSet(token).copy(minTouchTargetSize = it)) },
                     ),
                 )
             },
