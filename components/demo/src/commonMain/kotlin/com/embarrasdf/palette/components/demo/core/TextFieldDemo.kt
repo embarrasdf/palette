@@ -38,6 +38,9 @@ import com.embarrasdf.palette.components.demo.DemoScope
 import com.embarrasdf.palette.components.demo.control.Control
 import com.embarrasdf.palette.components.demo.control.enumControl
 import com.embarrasdf.palette.components.demo.control.paddingValuesControls
+import com.embarrasdf.palette.components.demo.layout.EdgeContentDemoControl
+import com.embarrasdf.palette.components.demo.layout.EdgeContentDemoState
+import com.embarrasdf.palette.components.demo.layout.EdgeContentDemoStateSaver
 import com.embarrasdf.palette.components.demo.util.KeyboardCapitalizationSaver
 import com.embarrasdf.palette.components.demo.util.KeyboardTypeSaver
 import com.embarrasdf.palette.components.demo.util.onlyDigits
@@ -121,10 +124,10 @@ fun DemoScope.TextFieldDemo(
         },
         modifier = modifier
             .width(state.width),
-        leading = demoEdgeContent(Edge.Leading).takeIf { Edge.Leading in state.edgeContent },
-        trailing = demoEdgeContent(Edge.Trailing).takeIf { Edge.Trailing in state.edgeContent },
-        top = demoEdgeContent(Edge.Top).takeIf { Edge.Top in state.edgeContent },
-        bottom = demoEdgeContent(Edge.Bottom).takeIf { Edge.Bottom in state.edgeContent },
+        leading = demoEdgeContent(Edge.Leading).takeIf { state.edgeContentState.isShown(Edge.Leading) },
+        trailing = demoEdgeContent(Edge.Trailing).takeIf { state.edgeContentState.isShown(Edge.Trailing) },
+        top = demoEdgeContent(Edge.Top).takeIf { state.edgeContentState.isShown(Edge.Top) },
+        bottom = demoEdgeContent(Edge.Bottom).takeIf { state.edgeContentState.isShown(Edge.Bottom) },
     )
 }
 
@@ -211,7 +214,7 @@ class TextFieldDemoState(
     maxHeightInLinesInitial: Int = Int.MAX_VALUE,
     inputTransformationInitial: InputTransformations = InputTransformations.None,
     contentPaddingInitial: PaddingValues = PaddingValues(),
-    edgeContentInitial: Set<Edge> = emptySet(),
+    val edgeContentState: EdgeContentDemoState = EdgeContentDemoState(shownEdgesInitial = emptySet()),
 ) {
     internal val textFieldState = TextFieldState(initialText = initialText)
     val text = snapshotFlow { textFieldState.text.toString() }
@@ -249,9 +252,6 @@ class TextFieldDemoState(
         internal set
 
     var contentPadding by mutableStateOf(contentPaddingInitial)
-        internal set
-
-    var edgeContent by mutableStateOf(edgeContentInitial)
         internal set
 }
 
@@ -292,7 +292,7 @@ val TextFieldDemoStateSaver = mapSaverSafe(
             MaxHeightInLinesKey to value.maxHeightInLines,
             InputTransformationKey to value.inputTransformation.name,
             ContentPaddingKey to save(value = value.contentPadding, saver = PaddingValuesSaver, scope = this),
-            EdgeContentKey to value.edgeContent.map { it.name },
+            EdgeContentKey to save(value = value.edgeContentState, saver = EdgeContentDemoStateSaver, scope = this),
         )
     },
     restore = { map ->
@@ -316,7 +316,7 @@ val TextFieldDemoStateSaver = mapSaverSafe(
             maxHeightInLinesInitial = map[MaxHeightInLinesKey] as Int,
             inputTransformationInitial = InputTransformations.valueOf(map[InputTransformationKey] as String),
             contentPaddingInitial = map.requireRestore(key = ContentPaddingKey, saver = PaddingValuesSaver),
-            edgeContentInitial = (map[EdgeContentKey] as List<*>).map { Edge.valueOf(it as String) }.toSet(),
+            edgeContentState = map.requireRestore(key = EdgeContentKey, saver = EdgeContentDemoStateSaver),
         )
     },
 )
@@ -478,21 +478,13 @@ class TextFieldDemoControl(
             )
         }
 
+    val edgeContentControl = EdgeContentDemoControl(state.edgeContentState)
+
     val edgeContentControls = Control.ControlColumn(
         name = "Edge content",
         indent = true,
         expandedInitial = false,
-        controls = {
-            Edge.entries.map { edge ->
-                Control.Toggle(
-                    name = edge.name,
-                    value = { edge in state.edgeContent },
-                    onValueChange = { shown ->
-                        state.edgeContent = if (shown) state.edgeContent + edge else state.edgeContent - edge
-                    },
-                )
-            }.toPersistentList()
-        },
+        controls = { edgeContentControl.controls },
     )
 
     val controls

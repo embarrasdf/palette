@@ -15,6 +15,9 @@ import com.embarrasdf.palette.components.core.Text
 import com.embarrasdf.palette.components.core.TextField
 import com.embarrasdf.palette.components.demo.control.Control
 import com.embarrasdf.palette.components.demo.control.enumControl
+import com.embarrasdf.palette.components.demo.layout.EdgeContentDemoControl
+import com.embarrasdf.palette.components.demo.layout.EdgeContentDemoState
+import com.embarrasdf.palette.components.layout.Edge
 import com.embarrasdf.palette.theme.PaletteTheme
 import com.embarrasdf.palette.theme.component.core.TextFieldDecorationTokenSet
 import com.embarrasdf.palette.theme.component.core.TextFieldStyleToken
@@ -62,14 +65,22 @@ fun TextFieldStyleScreen(
                 .padding(paddingValues),
         ) { token ->
             val labelStyle = PaletteTheme.component.core.text.labelSmall
+            fun edgeLabel(
+                edge: Edge,
+                text: String,
+            ): (@Composable () -> Unit)? = if (state.edgeContentState.isShown(edge)) {
+                { Text(text = text, style = labelStyle) }
+            } else {
+                null
+            }
             TextField(
                 state = rememberTextFieldState(initialText = token.name),
                 style = token.resolve(),
                 modifier = Modifier.width(DemoWidth),
-                leading = { Text(text = "Leading", style = labelStyle) },
-                trailing = { Text(text = "Trailing", style = labelStyle) },
-                top = { Text(text = "Label", style = labelStyle) },
-                bottom = { Text(text = "Supporting text", style = labelStyle) },
+                leading = edgeLabel(edge = Edge.Leading, text = "Leading"),
+                trailing = edgeLabel(edge = Edge.Trailing, text = "Trailing"),
+                top = edgeLabel(edge = Edge.Top, text = "Label"),
+                bottom = edgeLabel(edge = Edge.Bottom, text = "Supporting text"),
             )
         }
     }
@@ -84,6 +95,7 @@ fun rememberTextFieldStyleScreenState(themeState: ThemeState): TextFieldStyleScr
 @Stable
 class TextFieldStyleScreenState(
     val themeState: ThemeState,
+    val edgeContentState: EdgeContentDemoState = EdgeContentDemoState(),
 ) {
     fun tokenSet(token: TextFieldStyleToken): TextFieldStyleTokenSet = themeState.component.textField.getValue(token)
 }
@@ -101,9 +113,21 @@ class TextFieldStyleScreenControl(
     val state: TextFieldStyleScreenState,
     val themeController: ThemeController,
 ) {
-    val controls: PersistentList<Control> = TextFieldStyleToken.entries.map { token ->
-        makeControlForToken(token = token, state = state, themeController = themeController)
-    }.toPersistentList()
+    val edgeContentControl = EdgeContentDemoControl(state.edgeContentState)
+
+    val edgeContentControls = Control.ControlColumn(
+        name = "Edge content",
+        indent = true,
+        expandedInitial = true,
+        controls = { edgeContentControl.controls },
+    )
+
+    val controls: PersistentList<Control> = (
+        listOf<Control>(edgeContentControls) +
+            TextFieldStyleToken.entries.map { token ->
+                makeControlForToken(token = token, state = state, themeController = themeController)
+            }
+        ).toPersistentList()
 }
 
 private fun makeControlForToken(

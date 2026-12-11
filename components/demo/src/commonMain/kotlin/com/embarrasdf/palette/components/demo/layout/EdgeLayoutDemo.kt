@@ -72,7 +72,7 @@ fun DemoScope.EdgeLayoutDemo(
     val outline = PaletteTheme.semantic.color.outline
     val padding = PaletteTheme.semantic.dimension.spacing.small
     val slot: (Edge) -> (@Composable () -> Unit)? = { edge ->
-        if (edge in state.shownEdges) {
+        if (state.edgeContentState.isShown(edge)) {
             {
                 Text(
                     text = edge.name,
@@ -117,7 +117,7 @@ fun rememberEdgeLayoutDemoState(): EdgeLayoutDemoState = remember { EdgeLayoutDe
 class EdgeLayoutDemoState(
     maxWidthInitial: Dp = 0.dp,
     widthInitial: Dp = 320.dp,
-    shownEdgesInitial: Set<Edge> = Edge.entries.toSet(),
+    val edgeContentState: EdgeContentDemoState = EdgeContentDemoState(),
 ) {
     val leading = EdgeSlotDemoState()
     val trailing = EdgeSlotDemoState()
@@ -127,8 +127,6 @@ class EdgeLayoutDemoState(
     var maxWidth by mutableStateOf(maxWidthInitial)
         internal set
     var width by mutableStateOf(widthInitial)
-        internal set
-    var shownEdges by mutableStateOf(shownEdgesInitial)
         internal set
 
     val style: EdgeLayoutStyle
@@ -146,6 +144,35 @@ class EdgeLayoutDemoState(
         Edge.Bottom -> bottom
     }
 }
+
+/** Which edges show content. Reusable by demos of components that take edge content. */
+@Stable
+class EdgeContentDemoState(
+    shownEdgesInitial: Set<Edge> = Edge.entries.toSet(),
+) {
+    var shownEdges by mutableStateOf(shownEdgesInitial)
+        internal set
+
+    fun isShown(edge: Edge): Boolean = edge in shownEdges
+
+    internal fun setShown(
+        edge: Edge,
+        shown: Boolean,
+    ) {
+        shownEdges = if (shown) shownEdges + edge else shownEdges - edge
+    }
+}
+
+private const val ShownEdgesKey = "shownEdges"
+
+val EdgeContentDemoStateSaver = mapSaverSafe(
+    save = { value -> mapOf(ShownEdgesKey to value.shownEdges.map { it.name }) },
+    restore = { map ->
+        EdgeContentDemoState(
+            shownEdgesInitial = (map[ShownEdgesKey] as List<*>).map { Edge.valueOf(it as String) }.toSet(),
+        )
+    },
+)
 
 /** The style of one of an `EdgeLayout`'s edge slots. Reusable by demos of components that place edge content. */
 @Stable
@@ -226,6 +253,8 @@ class EdgeLayoutDemoControl(
         valueRange = { 0f..state.maxWidth.value },
     )
 
+    val edgeContentControl = EdgeContentDemoControl(state.edgeContentState)
+
     val slotControls = Edge.entries.map { edge ->
         val slotControl = EdgeSlotDemoControl(state.slot(edge))
         Control.ControlColumn(
@@ -234,15 +263,7 @@ class EdgeLayoutDemoControl(
             expandedInitial = edge == Edge.Leading,
             controls = {
                 buildList {
-                    add(
-                        Control.Toggle(
-                            name = "Shown",
-                            value = { edge in state.shownEdges },
-                            onValueChange = { shown ->
-                                state.shownEdges = if (shown) state.shownEdges + edge else state.shownEdges - edge
-                            },
-                        ),
-                    )
+                    add(edgeContentControl.shownControl(edge = edge, name = "Shown"))
                     addAll(slotControl.controls)
                 }.toPersistentList()
             },
@@ -257,6 +278,23 @@ class EdgeLayoutDemoControl(
             state.width = width
         }
     }
+}
+
+/** A show/hide toggle per edge for an [EdgeContentDemoState]. */
+@Stable
+class EdgeContentDemoControl(
+    val state: EdgeContentDemoState,
+) {
+    val controls: PersistentList<Control> = Edge.entries.map { shownControl(it) }.toPersistentList()
+
+    fun shownControl(
+        edge: Edge,
+        name: String = edge.name,
+    ): Control = Control.Toggle(
+        name = name,
+        value = { state.isShown(edge) },
+        onValueChange = { state.setShown(edge = edge, shown = it) },
+    )
 }
 
 /** Controls for an [EdgeSlotDemoState]: its alignment along the edge and its spacing from the content. */
