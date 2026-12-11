@@ -35,18 +35,18 @@ import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toPersistentList
 
 @Composable
-fun LayoutScreen(
+fun EdgeSlotScreen(
     themeController: ThemeController,
     onNavigateUp: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val state = rememberLayoutScreenState(themeState = themeController)
-    val control = rememberLayoutScreenControl(state = state, themeController = themeController)
+    val state = rememberEdgeSlotScreenState(themeState = themeController)
+    val control = rememberEdgeSlotScreenControl(state = state, themeController = themeController)
 
     Scaffold(
         topBar = {
             DemoTopBar(
-                title = "Layout",
+                title = "Edge slots",
                 onNavigateUp = onNavigateUp,
                 onThemeClick = {},
                 actions = {},
@@ -107,27 +107,27 @@ private val EdgeContentSize = 24.dp
 private val DemoWidth = 240.dp
 
 @Composable
-fun rememberLayoutScreenState(themeState: ThemeState): LayoutScreenState =
-    remember(themeState) { LayoutScreenState(themeState = themeState) }
+fun rememberEdgeSlotScreenState(themeState: ThemeState): EdgeSlotScreenState =
+    remember(themeState) { EdgeSlotScreenState(themeState = themeState) }
 
 @Stable
-class LayoutScreenState(
+class EdgeSlotScreenState(
     val themeState: ThemeState,
 ) {
     fun tokenSet(token: EdgeSlotToken): EdgeSlotTokenSet = token.tokenSet(themeState.semantic.layout)
 }
 
 @Composable
-fun rememberLayoutScreenControl(
-    state: LayoutScreenState,
+fun rememberEdgeSlotScreenControl(
+    state: EdgeSlotScreenState,
     themeController: ThemeController,
-): LayoutScreenControl = remember(state, themeController) {
-    LayoutScreenControl(state = state, themeController = themeController)
+): EdgeSlotScreenControl = remember(state, themeController) {
+    EdgeSlotScreenControl(state = state, themeController = themeController)
 }
 
 @Stable
-class LayoutScreenControl(
-    val state: LayoutScreenState,
+class EdgeSlotScreenControl(
+    val state: EdgeSlotScreenState,
     val themeController: ThemeController,
 ) {
     val controls: PersistentList<Control> = EdgeSlotToken.entries.map { token ->
@@ -161,7 +161,7 @@ class LayoutScreenControl(
 @Composable
 private fun Preview() {
     PaletteTheme {
-        LayoutScreen(
+        EdgeSlotScreen(
             themeController = rememberThemeController(),
             onNavigateUp = {},
         )

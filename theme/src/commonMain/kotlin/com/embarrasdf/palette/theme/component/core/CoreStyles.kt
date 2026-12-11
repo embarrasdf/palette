@@ -22,7 +22,9 @@ import com.embarrasdf.palette.components.core.ToggleStyle
 import com.embarrasdf.palette.theme.PaletteTheme
 import com.embarrasdf.palette.theme.semantic.color.ColorToken
 import com.embarrasdf.palette.theme.semantic.color.toColor
+import com.embarrasdf.palette.theme.semantic.dimension.PaddingValuesToken
 import com.embarrasdf.palette.theme.semantic.dimension.SizeToken
+import com.embarrasdf.palette.theme.semantic.dimension.toPaddingValues
 import com.embarrasdf.palette.theme.semantic.dimension.toSize
 import com.embarrasdf.palette.theme.semantic.shape.ShapeToken
 import com.embarrasdf.palette.theme.semantic.shape.toShape
@@ -54,15 +56,9 @@ object CoreStyles {
 
     val checkbox: CheckboxStyle
         @Composable get() = CheckboxStyle(
-            toggleButtonStyle = ToggleButtonStyle(
-                buttonStyle = ButtonStyle(
-                    containerColor = ColorToken.Surface.toColor(),
-                    disabledContentAlpha = PaletteTheme.semantic.color.disabledContentAlpha,
-                    disabledContainerAlpha = PaletteTheme.semantic.color.disabledContainerAlpha,
-                    indication = PaletteTheme.semantic.indication,
-                ),
-            ),
+            toggleStyle = toggle,
             textStyle = text.titleLarge,
+            contentPadding = PaddingValuesToken.Wide.toPaddingValues(),
         )
 
     val icon: IconStyle
