@@ -760,24 +760,20 @@ class RangeSliderState(
     private var rawOffsetEnd by mutableFloatStateOf(0f)
 
     internal fun initStartDrag() {
-        val maxPx = max(totalWidth - thumbWidth / 2, 0f)
-        val minPx = min(thumbWidth / 2, maxPx)
-        rawOffsetStart = scale(
-            a1 = valueRange.start,
-            b1 = valueRange.endInclusive,
-            x1 = activeRangeStart,
-            a2 = minPx,
-            b2 = maxPx,
-        )
+        rawOffsetStart = valueToOffset(activeRangeStart)
     }
 
     internal fun initEndDrag() {
+        rawOffsetEnd = valueToOffset(activeRangeEnd)
+    }
+
+    private fun valueToOffset(value: Float): Float {
         val maxPx = max(totalWidth - thumbWidth / 2, 0f)
         val minPx = min(thumbWidth / 2, maxPx)
-        rawOffsetEnd = scale(
+        return scale(
             a1 = valueRange.start,
             b1 = valueRange.endInclusive,
-            x1 = activeRangeEnd,
+            x1 = value,
             a2 = minPx,
             b2 = maxPx,
         )
@@ -822,7 +818,9 @@ class RangeSliderState(
     private fun dispatchStartDelta(delta: Float) {
         val maxPx = max(totalWidth - thumbWidth / 2, 0f)
         val minPx = min(thumbWidth / 2, maxPx)
-        rawOffsetStart = (rawOffsetStart + delta).coerceIn(minPx, rawOffsetEnd)
+        // Bound by the end thumb's current position rather than rawOffsetEnd, which is only set once
+        // the end thumb has been dragged and goes stale when dimensions or the value change.
+        rawOffsetStart = (rawOffsetStart + delta).coerceIn(minPx, valueToOffset(activeRangeEnd))
         val scaledUserValue = snapValueToTick(
             current = scale(
                 a1 = minPx,
@@ -846,7 +844,8 @@ class RangeSliderState(
     private fun dispatchEndDelta(delta: Float) {
         val maxPx = max(totalWidth - thumbWidth / 2, 0f)
         val minPx = min(thumbWidth / 2, maxPx)
-        rawOffsetEnd = (rawOffsetEnd + delta).coerceIn(rawOffsetStart, maxPx)
+        // Bound by the start thumb's current position rather than rawOffsetStart, for the same reason.
+        rawOffsetEnd = (rawOffsetEnd + delta).coerceIn(valueToOffset(activeRangeStart), maxPx)
         val scaledUserValue = snapValueToTick(
             current = scale(
                 a1 = minPx,
