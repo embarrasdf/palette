@@ -17,8 +17,8 @@ fun SemanticLayout.resolve(spacing: Spacing): Layout {
     fun edgeSlot(token: EdgeSlotToken) = token.tokenSet(this).toEdgeSlotStyle(spacing)
     return Layout(
         edgeSlot = EdgeSlots(
-            inline = edgeSlot(EdgeSlotToken.Inline),
-            stacked = edgeSlot(EdgeSlotToken.Stacked),
+            inline = InlineSlots(default = edgeSlot(InlineSlotToken.Default)),
+            stacked = StackedSlots(default = edgeSlot(StackedSlotToken.Default)),
         ),
     )
 }

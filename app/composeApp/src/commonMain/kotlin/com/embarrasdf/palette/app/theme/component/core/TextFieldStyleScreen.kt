@@ -32,7 +32,8 @@ import com.embarrasdf.palette.theme.control.ThemeController
 import com.embarrasdf.palette.theme.control.ThemeState
 import com.embarrasdf.palette.theme.control.rememberThemeController
 import com.embarrasdf.palette.theme.semantic.color.ColorToken
-import com.embarrasdf.palette.theme.semantic.layout.EdgeSlotToken
+import com.embarrasdf.palette.theme.semantic.layout.InlineSlotToken
+import com.embarrasdf.palette.theme.semantic.layout.StackedSlotToken
 import kotlinx.collections.immutable.PersistentList
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toPersistentList
@@ -189,28 +190,31 @@ private fun edgeSlotControls(
     value: () -> EdgeLayoutStyleTokenSet,
     onValueChange: (EdgeLayoutStyleTokenSet) -> Unit,
 ): Control {
-    fun edgeSlotControl(
-        name: String,
-        selected: (EdgeLayoutStyleTokenSet) -> EdgeSlotToken,
-        update: (EdgeLayoutStyleTokenSet, EdgeSlotToken) -> EdgeLayoutStyleTokenSet,
-    ) = enumControl(
-        name = name,
-        values = { EdgeSlotToken.entries },
-        selectedValue = { selected(value()) },
-        onValueChange = { onValueChange(update(value(), it)) },
-    )
-
     val controls = persistentListOf<Control>(
-        edgeSlotControl(name = "Leading", selected = {
-            it.leading
-        }, update = { set, slot -> set.copy(leading = slot) }),
-        edgeSlotControl(
-            name = "Trailing",
-            selected = { it.trailing },
-            update = { set, slot -> set.copy(trailing = slot) },
+        enumControl(
+            name = "Leading",
+            values = { InlineSlotToken.entries },
+            selectedValue = { value().leading },
+            onValueChange = { onValueChange(value().copy(leading = it)) },
         ),
-        edgeSlotControl(name = "Top", selected = { it.top }, update = { set, slot -> set.copy(top = slot) }),
-        edgeSlotControl(name = "Bottom", selected = { it.bottom }, update = { set, slot -> set.copy(bottom = slot) }),
+        enumControl(
+            name = "Trailing",
+            values = { InlineSlotToken.entries },
+            selectedValue = { value().trailing },
+            onValueChange = { onValueChange(value().copy(trailing = it)) },
+        ),
+        enumControl(
+            name = "Top",
+            values = { StackedSlotToken.entries },
+            selectedValue = { value().top },
+            onValueChange = { onValueChange(value().copy(top = it)) },
+        ),
+        enumControl(
+            name = "Bottom",
+            values = { StackedSlotToken.entries },
+            selectedValue = { value().bottom },
+            onValueChange = { onValueChange(value().copy(bottom = it)) },
+        ),
     )
     return Control.ControlColumn(
         name = "Edge slots",

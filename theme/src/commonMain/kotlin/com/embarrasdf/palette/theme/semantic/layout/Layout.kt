@@ -8,11 +8,29 @@ data class Layout(
 )
 
 data class EdgeSlots(
-    val inline: EdgeSlotStyle,
-    val stacked: EdgeSlotStyle,
+    val inline: InlineSlots,
+    val stacked: StackedSlots,
 ) {
     operator fun get(token: EdgeSlotToken): EdgeSlotStyle = when (token) {
-        EdgeSlotToken.Inline -> inline
-        EdgeSlotToken.Stacked -> stacked
+        is InlineSlotToken -> inline[token]
+        is StackedSlotToken -> stacked[token]
+    }
+}
+
+/** Resolved [InlineSlotToken]s. */
+data class InlineSlots(
+    val default: EdgeSlotStyle,
+) {
+    operator fun get(token: InlineSlotToken): EdgeSlotStyle = when (token) {
+        InlineSlotToken.Default -> default
+    }
+}
+
+/** Resolved [StackedSlotToken]s. */
+data class StackedSlots(
+    val default: EdgeSlotStyle,
+) {
+    operator fun get(token: StackedSlotToken): EdgeSlotStyle = when (token) {
+        StackedSlotToken.Default -> default
     }
 }

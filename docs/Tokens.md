@@ -117,11 +117,15 @@ resolves that selection through the tier below. A few families carry extra behav
     style, exactly like `ColorToken.toColor()`.
 
 - **Layout** holds how content is placed relative to other content. `PaletteTheme.semantic.layout.edgeSlot`
-  resolves `EdgeSlotToken`s to the `EdgeSlotStyle` an `EdgeLayout` slot uses: an alignment along the edge
-  plus a `SpacingToken` gap. Edge slot tokens are named by **role** (`Inline` for content beside the main
-  content, `Stacked` for content above or below it), not by magnitude, because a magnitude ramp would only
-  repeat the spacing scale. Which edge content sits on is a component's choice, so it lives in the
-  component tier (`EdgePlacementTokenSet(edge, slot)`), not here.
+  resolves edge slot tokens to the `EdgeSlotStyle` an `EdgeLayout` slot uses: an alignment along the edge plus
+  a `SpacingToken` gap. Edge slot tokens are named by **role**, not magnitude, because a magnitude ramp would
+  only repeat the spacing scale. Each axis has its own token type, both implementing the sealed
+  `EdgeSlotToken`: `InlineSlotToken` for content beside the main content (leading, trailing) and
+  `StackedSlotToken` for content above or below it (top, bottom). A role is added as an entry on its axis's
+  enum, so the compiler keeps it to the edges it was designed for. Which edge content sits on is a
+  component's choice, so it lives in the component tier: `EdgePlacementTokenSet.Inline(InlineEdge, InlineSlotToken)`
+  or `.Stacked(StackedEdge, StackedSlotToken)`, and `EdgeLayoutStyleTokenSet` takes inline tokens for its
+  leading and trailing edges and stacked tokens for its top and bottom.
 
 Requirements for a new semantic token:
 

@@ -28,6 +28,8 @@ import com.embarrasdf.palette.theme.control.ThemeState
 import com.embarrasdf.palette.theme.control.rememberThemeController
 import com.embarrasdf.palette.theme.semantic.layout.EdgeSlotToken
 import com.embarrasdf.palette.theme.semantic.layout.EdgeSlotTokenSet
+import com.embarrasdf.palette.theme.semantic.layout.InlineSlotToken
+import com.embarrasdf.palette.theme.semantic.layout.StackedSlotToken
 import com.embarrasdf.palette.theme.semantic.layout.tokenSet
 import com.embarrasdf.palette.theme.semantic.spacing.SpacingToken
 import kotlinx.collections.immutable.PersistentList
@@ -55,7 +57,7 @@ fun EdgeSlotScreen(
         modifier = modifier,
     ) { paddingValues ->
         DemoList(
-            items = EdgeSlotToken.entries.toList(),
+            items = EdgeSlotToken.entries,
             controls = control.controls,
             modifier = Modifier
                 .fillMaxSize()
@@ -78,7 +80,7 @@ fun EdgeSlotDemo(
     val edgeContent: @Composable () -> Unit = {
         Box(modifier = Modifier.size(EdgeContentSize).border(width = 1.dp, color = outline))
     }
-    val isInline = token == EdgeSlotToken.Inline
+    val isInline = token is InlineSlotToken
     EdgeLayout(
         style = EdgeLayoutStyle(
             leading = slotStyle,
@@ -98,10 +100,17 @@ fun EdgeSlotDemo(
                 .border(width = 1.dp, color = PaletteTheme.semantic.color.primary)
                 .padding(PaletteTheme.semantic.dimension.spacing.medium),
         ) {
-            Text(text = token.name, style = textStyle)
+            Text(text = token.label, style = textStyle)
         }
     }
 }
+
+/** The token's axis and name, such as "Inline: Default". */
+private val EdgeSlotToken.label: String
+    get() = when (this) {
+        is InlineSlotToken -> "Inline: $name"
+        is StackedSlotToken -> "Stacked: $name"
+    }
 
 private val EdgeContentSize = 24.dp
 private val DemoWidth = 240.dp
@@ -130,12 +139,28 @@ class EdgeSlotScreenControl(
     val state: EdgeSlotScreenState,
     val themeController: ThemeController,
 ) {
-    val controls: PersistentList<Control> = EdgeSlotToken.entries.map { token ->
+    val controls: PersistentList<Control> = persistentListOf(
+        axisControls(name = "Inline", tokens = InlineSlotToken.entries),
+        axisControls(name = "Stacked", tokens = StackedSlotToken.entries),
+    )
+
+    private fun axisControls(
+        name: String,
+        tokens: List<EdgeSlotToken>,
+    ): Control = Control.ControlColumn(
+        name = name,
+        indent = true,
+        expandedInitial = true,
+        controls = { tokens.map { tokenControls(it) }.toPersistentList() },
+    )
+
+    private fun tokenControls(token: EdgeSlotToken): Control {
         fun setTokenSet(tokenSet: EdgeSlotTokenSet) {
             themeController.updateSemantic { it.copy(layout = it.layout.withEdgeSlot(token, tokenSet)) }
         }
-        Control.ControlColumn(
+        return Control.ControlColumn(
             name = token.name,
+            indent = true,
             expandedInitial = true,
             controls = {
                 persistentListOf(
@@ -154,7 +179,7 @@ class EdgeSlotScreenControl(
                 )
             },
         )
-    }.toPersistentList()
+    }
 }
 
 @Preview

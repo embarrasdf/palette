@@ -25,12 +25,14 @@ import com.embarrasdf.palette.theme.component.core.TextFieldStyleToken
 import com.embarrasdf.palette.theme.component.core.ToggleStyleToken
 import com.embarrasdf.palette.theme.component.core.resolve
 import com.embarrasdf.palette.theme.component.layout.EdgePlacementTokenSet
+import com.embarrasdf.palette.theme.component.layout.withEdge
 import com.embarrasdf.palette.theme.components.demo.DemoList
 import com.embarrasdf.palette.theme.components.layout.Scaffold
 import com.embarrasdf.palette.theme.control.ThemeController
 import com.embarrasdf.palette.theme.control.ThemeState
 import com.embarrasdf.palette.theme.control.rememberThemeController
-import com.embarrasdf.palette.theme.semantic.layout.EdgeSlotToken
+import com.embarrasdf.palette.theme.semantic.layout.InlineSlotToken
+import com.embarrasdf.palette.theme.semantic.layout.StackedSlotToken
 import kotlinx.collections.immutable.PersistentList
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toPersistentList
@@ -146,14 +148,23 @@ class SecureTextFieldStyleScreenControl(
                         name = "Reveal toggle edge",
                         values = { Edge.entries },
                         selectedValue = { placement().edge },
-                        onValueChange = { setPlacement(placement().copy(edge = it)) },
+                        onValueChange = { setPlacement(placement().withEdge(it)) },
                     ),
-                    enumControl(
-                        name = "Reveal toggle slot",
-                        values = { EdgeSlotToken.entries },
-                        selectedValue = { placement().slot },
-                        onValueChange = { setPlacement(placement().copy(slot = it)) },
-                    ),
+                    // The slot tokens on offer are the ones for the edge's axis.
+                    when (val current = placement()) {
+                        is EdgePlacementTokenSet.Inline -> enumControl(
+                            name = "Reveal toggle slot",
+                            values = { InlineSlotToken.entries },
+                            selectedValue = { current.slot },
+                            onValueChange = { setPlacement(current.copy(slot = it)) },
+                        )
+                        is EdgePlacementTokenSet.Stacked -> enumControl(
+                            name = "Reveal toggle slot",
+                            values = { StackedSlotToken.entries },
+                            selectedValue = { current.slot },
+                            onValueChange = { setPlacement(current.copy(slot = it)) },
+                        )
+                    },
                 )
             },
         )

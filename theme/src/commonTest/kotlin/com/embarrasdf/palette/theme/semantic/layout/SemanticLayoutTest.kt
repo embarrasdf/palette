@@ -20,26 +20,26 @@ class SemanticLayoutTest {
     @Test
     fun withEdgeSlotReplacesOnlyTheGivenToken() {
         val tokenSet = EdgeSlotTokenSet(alignment = EdgeAlignment.End, spacing = SpacingToken.Large)
-        val updated = SemanticLayout().withEdgeSlot(EdgeSlotToken.Inline, tokenSet)
-        assertEquals(tokenSet, EdgeSlotToken.Inline.tokenSet(updated))
-        assertEquals(EdgeSlotToken.Stacked.default, EdgeSlotToken.Stacked.tokenSet(updated))
+        val updated = SemanticLayout().withEdgeSlot(InlineSlotToken.Default, tokenSet)
+        assertEquals(tokenSet, InlineSlotToken.Default.tokenSet(updated))
+        assertEquals(StackedSlotToken.Default.default, StackedSlotToken.Default.tokenSet(updated))
     }
 
     @Test
     fun resolveMapsSpacingTokensThroughTheSpacingScale() {
         val layout = SemanticLayout().withEdgeSlot(
-            token = EdgeSlotToken.Stacked,
+            token = StackedSlotToken.Default,
             tokenSet = EdgeSlotTokenSet(alignment = EdgeAlignment.Center, spacing = SpacingToken.Medium),
         )
         val resolved = layout.resolve(PaletteSpacing)
         assertEquals(
             EdgeSlotStyle(alignment = EdgeAlignment.Center, spacing = PaletteSpacing.medium),
-            resolved.edgeSlot.stacked,
+            resolved.edgeSlot.stacked.default,
         )
-        assertEquals(resolved.edgeSlot.stacked, resolved.edgeSlot[EdgeSlotToken.Stacked])
+        assertEquals(resolved.edgeSlot.stacked.default, resolved.edgeSlot[StackedSlotToken.Default])
         assertEquals(
             EdgeSlotStyle(alignment = EdgeAlignment.Center, spacing = PaletteSpacing.small),
-            resolved.edgeSlot.inline,
+            resolved.edgeSlot.inline.default,
         )
     }
 }
