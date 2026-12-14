@@ -41,7 +41,6 @@ enum class EdgeAlignment {
 /** How content in one of [EdgeLayout]'s edge slots is placed. */
 data class EdgeSlotStyle(
     val alignment: EdgeAlignment = EdgeAlignment.Center,
-    /** The gap between the edge content and the main content. */
     val spacing: Dp = 0.dp,
 )
 

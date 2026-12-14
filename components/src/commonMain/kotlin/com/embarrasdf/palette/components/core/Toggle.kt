@@ -28,11 +28,6 @@ import kotlin.math.min
 data class ToggleStyle(
     val indication: Indication? = null,
     val disabledContentAlpha: Float = 1f,
-    /**
-     * The smallest size the toggle responds to touches and is reported to accessibility services at. When the
-     * content is smaller, the touch target extends evenly beyond it without changing the toggle's layout size,
-     * so it can sit inline, for example in a text field.
-     */
     val minTouchTargetSize: Dp = 0.dp,
 )
 
@@ -43,6 +38,9 @@ data class ToggleStyle(
  * It reports its on/off state to accessibility services, announced according to [role] (for example "checked"
  * for [Role.Checkbox], "on" for [Role.Switch]). Give the content a fixed label that doesn't change with
  * [value], such as "Show password"; the state is announced separately.
+ *
+ * When the content is smaller than [ToggleStyle.minTouchTargetSize], the touch target and accessibility bounds
+ * extend evenly beyond it without changing the toggle's layout size.
  */
 @Composable
 fun Toggle(

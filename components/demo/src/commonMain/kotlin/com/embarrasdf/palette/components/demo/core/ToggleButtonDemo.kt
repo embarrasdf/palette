@@ -24,7 +24,6 @@ import com.embarrasdf.palette.components.util.save
 import com.embarrasdf.palette.theme.PaletteTheme
 import com.embarrasdf.palette.theme.component.core.ButtonStyleToken
 import com.embarrasdf.palette.theme.components.demo.Demo
-import com.embarrasdf.palette.theme.semantic.color.ColorToken
 import com.embarrasdf.palette.theme.semantic.color.toColor
 import kotlinx.collections.immutable.PersistentList
 import kotlinx.collections.immutable.persistentListOf
@@ -52,13 +51,7 @@ fun DemoScope.ToggleButtonDemo(
     modifier: Modifier = Modifier,
     state: ToggleButtonDemoState = rememberToggleButtonDemoState(),
 ) {
-    // Like any content on a button, the text's color is the caller's to match to the button's container,
-    // as in ButtonDemo.
-    val contentColor = when (state.buttonStyle) {
-        ButtonStyleToken.Primary -> ColorToken.OnPrimary
-        ButtonStyleToken.Secondary -> ColorToken.Secondary
-        ButtonStyleToken.Tertiary -> ColorToken.Primary
-    }.toColor()
+    val contentColor = state.buttonStyle.demoContentColor.toColor()
     val textStyle = PaletteTheme.component.core.text.headline.copy(color = contentColor)
     ToggleButton(
         value = state.toggleDemoState.value,

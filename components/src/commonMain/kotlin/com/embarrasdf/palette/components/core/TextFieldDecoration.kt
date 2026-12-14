@@ -18,7 +18,6 @@ import com.embarrasdf.palette.components.layout.EdgeLayoutStyle
 data class TextFieldDecorationStyle(
     val borderStroke: BorderStroke = BorderStroke(width = 1.dp, color = Color.Unspecified),
     val contentPadding: PaddingValues = PaddingValues(8.dp),
-    /** How [TextFieldDecoration]'s edge content is placed around the text. */
     val edgeLayoutStyle: EdgeLayoutStyle = EdgeLayoutStyle(),
 )
 

@@ -18,7 +18,6 @@ import com.embarrasdf.palette.components.preview.BoolPreviewParameterProvider
 data class CheckboxStyle(
     val toggleStyle: ToggleStyle = ToggleStyle(),
     val textStyle: TextStyle = TextStyle(),
-    /** Space around the box glyph, inside the toggle's pressed indication. */
     val contentPadding: PaddingValues = PaddingValues(0.dp),
 )
 

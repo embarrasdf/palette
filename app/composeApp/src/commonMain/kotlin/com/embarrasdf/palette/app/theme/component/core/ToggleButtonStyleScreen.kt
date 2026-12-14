@@ -13,8 +13,10 @@ import androidx.compose.ui.tooling.preview.Preview
 import com.embarrasdf.palette.app.demo.DemoTopBar
 import com.embarrasdf.palette.components.core.Text
 import com.embarrasdf.palette.components.core.ToggleButton
+import com.embarrasdf.palette.components.core.copy
 import com.embarrasdf.palette.components.demo.control.Control
 import com.embarrasdf.palette.components.demo.control.enumControl
+import com.embarrasdf.palette.components.demo.core.demoContentColor
 import com.embarrasdf.palette.theme.PaletteTheme
 import com.embarrasdf.palette.theme.component.core.ButtonStyleToken
 import com.embarrasdf.palette.theme.component.core.ToggleButtonStyleToken
@@ -25,6 +27,7 @@ import com.embarrasdf.palette.theme.components.layout.Scaffold
 import com.embarrasdf.palette.theme.control.ThemeController
 import com.embarrasdf.palette.theme.control.ThemeState
 import com.embarrasdf.palette.theme.control.rememberThemeController
+import com.embarrasdf.palette.theme.semantic.color.toColor
 import kotlinx.collections.immutable.PersistentList
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toPersistentList
@@ -64,7 +67,9 @@ fun ToggleButtonStyleScreen(
             ) { isOn ->
                 Text(
                     text = if (isOn) "${token.name}: on" else "${token.name}: off",
-                    style = PaletteTheme.component.core.text.headline,
+                    style = PaletteTheme.component.core.text.headline.copy(
+                        color = state.tokenSet(token).button.demoContentColor.toColor(),
+                    ),
                 )
             }
         }
