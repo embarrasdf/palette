@@ -144,6 +144,21 @@ class SecureTextFieldStyleScreenControl(
                             }
                         },
                     ),
+                    Control.CharField(
+                        name = "Obfuscation character",
+                        value = { state.tokenSet(token).obfuscationCharacter },
+                        onValueChange = { obfuscationCharacter ->
+                            themeController.updateComponent {
+                                it.copy(
+                                    secureTextField = it.secureTextField +
+                                        (
+                                            token to
+                                                state.tokenSet(token).copy(obfuscationCharacter = obfuscationCharacter)
+                                            ),
+                                )
+                            }
+                        },
+                    ),
                     enumControl(
                         name = "Reveal toggle edge",
                         values = { Edge.entries },

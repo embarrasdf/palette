@@ -38,6 +38,7 @@ data class SecureTextFieldStyle(
         edge = Edge.Trailing,
         slotStyle = EdgeSlotStyle(spacing = 8.dp),
     ),
+    val obfuscationCharacter: Char = SecureTextFieldDefaults.ObfuscationCharacter,
 )
 
 /**
@@ -48,7 +49,6 @@ data class SecureTextFieldStyle(
  *
  * @param textObfuscationMode How the text is obscured while it isn't revealed.
  *   [TextObfuscationMode.System] follows the platform's "show passwords" setting.
- * @param textObfuscationCharacter The character used to obscure text.
  * @param revealed Whether the text is shown in plain text ([TextObfuscationMode.Visible]) instead of
  *   being obscured with [textObfuscationMode].
  * @param onRevealedChange Called when the reveal toggle is clicked. When non-null, a [RevealToggle] is placed
@@ -77,7 +77,6 @@ fun SecureTextField(
     decorator: TextFieldDecorator? = null,
     scrollState: ScrollState = rememberScrollState(),
     textObfuscationMode: TextObfuscationMode = TextObfuscationMode.System,
-    textObfuscationCharacter: Char = SecureTextFieldDefaults.ObfuscationCharacter,
     revealed: Boolean = false,
     onRevealedChange: ((Boolean) -> Unit)? = null,
     contentType: ContentType = ContentType.Password,
@@ -140,7 +139,7 @@ fun SecureTextField(
         cursorBrush = textFieldStyle.cursorBrush,
         decorator = resolvedDecorator,
         textObfuscationMode = if (revealed) TextObfuscationMode.Visible else textObfuscationMode,
-        textObfuscationCharacter = textObfuscationCharacter,
+        textObfuscationCharacter = style.obfuscationCharacter,
         scrollState = scrollState,
     )
 }

@@ -21,6 +21,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.embarrasdf.palette.components.core.SecureTextField
+import com.embarrasdf.palette.components.core.SecureTextFieldDefaults
 import com.embarrasdf.palette.components.core.SecureTextFieldStyle
 import com.embarrasdf.palette.components.demo.DemoScope
 import com.embarrasdf.palette.components.demo.control.Control
@@ -78,6 +79,7 @@ fun DemoScope.SecureTextFieldDemo(
                 decorationStyle = style.textFieldStyle.decorationStyle.copy(contentPadding = state.contentPadding),
             ),
             revealTogglePlacement = state.revealTogglePlacementState.placement,
+            obfuscationCharacter = state.obfuscationCharacter,
         ),
         enabled = state.enabled,
         readOnly = state.readOnly,
@@ -114,6 +116,7 @@ fun rememberSecureTextFieldDemoState(
     SecureTextFieldDemoState(
         initialText = initialText,
         contentPaddingInitial = style.textFieldStyle.decorationStyle.contentPadding,
+        obfuscationCharacterInitial = style.obfuscationCharacter,
         revealTogglePlacementState = EdgePlacementDemoState(
             edgeInitial = style.revealTogglePlacement.edge,
             slot = EdgeSlotDemoState(
@@ -135,6 +138,7 @@ class SecureTextFieldDemoState(
     revealToggleInitial: Boolean = true,
     autofillContentTypeInitial: SecureAutofillContentType = SecureAutofillContentType.Password,
     contentPaddingInitial: PaddingValues = PaddingValues(),
+    obfuscationCharacterInitial: Char = SecureTextFieldDefaults.ObfuscationCharacter,
     val revealToggleDemoState: RevealToggleDemoState = RevealToggleDemoState(),
     val revealTogglePlacementState: EdgePlacementDemoState = EdgePlacementDemoState(),
 ) {
@@ -156,6 +160,8 @@ class SecureTextFieldDemoState(
         internal set
     var contentPadding by mutableStateOf(contentPaddingInitial)
         internal set
+    var obfuscationCharacter by mutableStateOf(obfuscationCharacterInitial)
+        internal set
 }
 
 private const val TextKey = "text"
@@ -167,6 +173,7 @@ private const val ObfuscationModeKey = "obfuscationMode"
 private const val RevealToggleKey = "revealToggle"
 private const val AutofillContentTypeKey = "autofillContentType"
 private const val ContentPaddingKey = "contentPadding"
+private const val ObfuscationCharacterKey = "obfuscationCharacter"
 private const val RevealToggleDemoStateKey = "revealToggleDemoState"
 private const val RevealTogglePlacementKey = "revealTogglePlacement"
 
@@ -182,6 +189,7 @@ val SecureTextFieldDemoStateSaver = mapSaverSafe(
             RevealToggleKey to value.revealToggle,
             AutofillContentTypeKey to value.autofillContentType.name,
             ContentPaddingKey to save(value = value.contentPadding, saver = PaddingValuesSaver, scope = this),
+            ObfuscationCharacterKey to value.obfuscationCharacter.toString(),
             RevealToggleDemoStateKey to save(
                 value = value.revealToggleDemoState,
                 saver = RevealToggleDemoStateSaver,
@@ -205,6 +213,7 @@ val SecureTextFieldDemoStateSaver = mapSaverSafe(
             revealToggleInitial = map[RevealToggleKey] as Boolean,
             autofillContentTypeInitial = SecureAutofillContentType.valueOf(map[AutofillContentTypeKey] as String),
             contentPaddingInitial = map.requireRestore(key = ContentPaddingKey, saver = PaddingValuesSaver),
+            obfuscationCharacterInitial = (map[ObfuscationCharacterKey] as String).single(),
             revealToggleDemoState = map.requireRestore(
                 key = RevealToggleDemoStateKey,
                 saver = RevealToggleDemoStateSaver,
@@ -270,6 +279,12 @@ class SecureTextFieldDemoControl(
         onValueChange = { state.contentPadding = it },
     )
 
+    val obfuscationCharacterControl = Control.CharField(
+        name = "Obfuscation character",
+        value = { state.obfuscationCharacter },
+        onValueChange = { state.obfuscationCharacter = it },
+    )
+
     val styleControls = Control.ControlColumn(
         name = "Style",
         indent = true,
@@ -277,6 +292,7 @@ class SecureTextFieldDemoControl(
         controls = {
             persistentListOf(
                 contentPaddingControl,
+                obfuscationCharacterControl,
             )
         },
     )

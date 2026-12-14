@@ -66,4 +66,21 @@ class SecureTextFieldTest {
             }
         }
     }
+
+    @Test
+    fun secureTextFieldObfuscationCharacter() {
+        paparazzi.snapshot {
+            PaletteTheme {
+                val style = PaletteTheme.component.core.secureTextField
+                Surface(style = PaletteTheme.component.core.surface.default) {
+                    SecureTextField(
+                        state = rememberTextFieldState(initialText = "hunter2"),
+                        style = style.copy(obfuscationCharacter = '*'),
+                        textObfuscationMode = TextObfuscationMode.Hidden,
+                        modifier = Modifier.width(200.dp),
+                    )
+                }
+            }
+        }
+    }
 }
