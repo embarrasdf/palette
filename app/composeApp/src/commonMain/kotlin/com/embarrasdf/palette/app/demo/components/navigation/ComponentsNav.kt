@@ -14,6 +14,9 @@ import com.embarrasdf.palette.app.demo.components.core.navigation.coreComponents
 import com.embarrasdf.palette.app.demo.components.geometry.navigation.GeometryComponentsGraph
 import com.embarrasdf.palette.app.demo.components.geometry.navigation.geometryComponentsEntryProvider
 import com.embarrasdf.palette.app.demo.components.geometry.navigation.geometryComponentsNavGraph
+import com.embarrasdf.palette.app.demo.components.layout.navigation.LayoutComponentsGraph
+import com.embarrasdf.palette.app.demo.components.layout.navigation.layoutComponentsEntryProvider
+import com.embarrasdf.palette.app.demo.components.layout.navigation.layoutComponentsNavGraph
 import com.embarrasdf.palette.app.demo.components.media.navigation.MediaComponentsGraph
 import com.embarrasdf.palette.app.demo.components.media.navigation.mediaComponentsEntryProvider
 import com.embarrasdf.palette.app.demo.components.media.navigation.mediaComponentsNavGraph
@@ -36,6 +39,7 @@ fun NavGraphBuilder.componentsNavGraph() = navGraph(
     colorComponentsNavGraph()
     coreComponentsNavGraph()
     geometryComponentsNavGraph()
+    layoutComponentsNavGraph()
     mediaComponentsNavGraph()
     moneyComponentsNavGraph()
 }
@@ -48,6 +52,7 @@ fun EntryProviderScope<NavKey>.componentsEntryProvider(navController: NavControl
                 Component.Color -> ColorComponentsGraph
                 Component.Core -> CoreComponentsGraph
                 Component.Geometry -> GeometryComponentsGraph
+                Component.Layout -> LayoutComponentsGraph
                 Component.Media -> MediaComponentsGraph
                 Component.Money -> MoneyComponentsGraph
             }
@@ -65,6 +70,7 @@ fun EntryProviderScope<NavKey>.componentsEntryProvider(navController: NavControl
     colorComponentsEntryProvider(navController)
     coreComponentsEntryProvider(navController)
     geometryComponentsEntryProvider(navController)
+    layoutComponentsEntryProvider(navController)
     mediaComponentsEntryProvider(navController)
     moneyComponentsEntryProvider(navController)
 }

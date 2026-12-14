@@ -11,14 +11,20 @@ import com.embarrasdf.palette.components.core.ChevronButtonStyle
 import com.embarrasdf.palette.components.core.DividerStyle
 import com.embarrasdf.palette.components.core.IconStyle
 import com.embarrasdf.palette.components.core.ProgressIndicatorStyle
+import com.embarrasdf.palette.components.core.RevealToggleStyle
+import com.embarrasdf.palette.components.core.SecureTextFieldStyle
 import com.embarrasdf.palette.components.core.Sizing
 import com.embarrasdf.palette.components.core.SliderColors
 import com.embarrasdf.palette.components.core.SliderStyle
 import com.embarrasdf.palette.components.core.TextFieldStyle
+import com.embarrasdf.palette.components.core.ToggleButtonStyle
+import com.embarrasdf.palette.components.core.ToggleStyle
 import com.embarrasdf.palette.theme.PaletteTheme
 import com.embarrasdf.palette.theme.semantic.color.ColorToken
 import com.embarrasdf.palette.theme.semantic.color.toColor
+import com.embarrasdf.palette.theme.semantic.dimension.PaddingValuesToken
 import com.embarrasdf.palette.theme.semantic.dimension.SizeToken
+import com.embarrasdf.palette.theme.semantic.dimension.toPaddingValues
 import com.embarrasdf.palette.theme.semantic.dimension.toSize
 import com.embarrasdf.palette.theme.semantic.shape.ShapeToken
 import com.embarrasdf.palette.theme.semantic.shape.toShape
@@ -42,15 +48,17 @@ object CoreStyles {
             textStyle = text.bodyMedium,
         )
 
+    val toggle: ToggleStyle
+        @Composable get() = ToggleStyleToken.Default.resolve()
+
+    val toggleButton: ToggleButtonStyle
+        @Composable get() = ToggleButtonStyleToken.Default.resolve()
+
     val checkbox: CheckboxStyle
         @Composable get() = CheckboxStyle(
-            buttonStyle = ButtonStyle(
-                containerColor = ColorToken.Surface.toColor(),
-                disabledContentAlpha = PaletteTheme.semantic.color.disabledContentAlpha,
-                disabledContainerAlpha = PaletteTheme.semantic.color.disabledContainerAlpha,
-                indication = PaletteTheme.semantic.indication,
-            ),
+            toggleStyle = toggle,
             textStyle = text.titleLarge,
+            contentPadding = PaddingValuesToken.Wide.toPaddingValues(),
         )
 
     val icon: IconStyle
@@ -72,6 +80,15 @@ object CoreStyles {
             iconStyle = icon,
         )
 
+    val revealToggle: RevealToggleStyle
+        @Composable get() = RevealToggleStyle(
+            toggleStyle = toggle,
+            iconStyle = icon,
+        )
+
+    val secureTextField: SecureTextFieldStyle
+        @Composable get() = SecureTextFieldStyleToken.Default.resolve()
+
     val slider: SliderStyle
         @Composable get() = SliderStyle(
             colors = SliderColors(
@@ -83,10 +100,5 @@ object CoreStyles {
         )
 
     val textField: TextFieldStyle
-        @Composable get() = TextFieldStyle(
-            textStyle = text.bodyMedium,
-            cursorBrush = SolidColor(PaletteTheme.semantic.color.primary),
-            borderStroke = BorderStroke(width = 1.dp, color = PaletteTheme.semantic.color.outline),
-            contentPadding = PaddingValues(PaletteTheme.semantic.dimension.spacing.small),
-        )
+        @Composable get() = TextFieldStyleToken.Default.resolve()
 }

@@ -174,6 +174,10 @@ bar.
   are what CI verifies (`./gradlew verifyPaparazziDebug`), so a stale golden fails the build.
   Regenerate them with `./gradlew recordPaparazziDebug` and commit the result whenever the intended
   appearance changes.
+- Goldens are stored with Git LFS. Run `git lfs pull` before verifying, or Paparazzi compares against
+  LFS pointer files and the existing tests fail. To restore a golden you re-recorded, use
+  `git lfs checkout <path>`; a plain `git checkout -- <path>` can write the pointer text instead of the
+  PNG when the LFS smudge filter isn't installed.
 
 ## Demo app: component demo entry
 

@@ -64,11 +64,7 @@ fun DemoScope.ButtonDemo(
     }
     // A colored button container needs matching content color; the demo, as the caller, picks it
     // per variant — the same way content on a Surface is colored by whoever places it.
-    val contentColor = when (state.style) {
-        ButtonStyleToken.Primary -> ColorToken.OnPrimary
-        ButtonStyleToken.Secondary -> ColorToken.Secondary
-        ButtonStyleToken.Tertiary -> ColorToken.Primary
-    }.toColor()
+    val contentColor = state.style.demoContentColor.toColor()
     SideEffect(key1 = state.style, key2 = contentColor) {
         state.textDemoState.textStyleDemoState.color = contentColor
     }
@@ -89,6 +85,17 @@ fun DemoScope.ButtonDemo(
         )
     }
 }
+
+/**
+ * The content color demos use on a button of this style, matched to its default container color. Content color
+ * is the caller's to choose, so this lives with the demos rather than in the theme.
+ */
+val ButtonStyleToken.demoContentColor: ColorToken
+    get() = when (this) {
+        ButtonStyleToken.Primary -> ColorToken.OnPrimary
+        ButtonStyleToken.Secondary -> ColorToken.Secondary
+        ButtonStyleToken.Tertiary -> ColorToken.Primary
+    }
 
 @Composable
 fun rememberButtonDemoState(
