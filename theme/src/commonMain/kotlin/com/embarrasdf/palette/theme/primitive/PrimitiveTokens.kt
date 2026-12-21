@@ -8,7 +8,7 @@ import androidx.compose.ui.text.font.FontWeight as ComposeFontWeight
 
 data class PrimitiveTokens(
     val fontFamily: Map<FontFamily, ComposeFontFamily> =
-        FontFamily.entries.associateWith { it.toComposeFontFamily() },
+        FontFamily.generic.associateBy(keySelector = { it }, valueTransform = { it.toComposeFontFamily() }),
     val fontWeight: Map<FontWeight, ComposeFontWeight> =
         FontWeight.entries.associateWith { it.toComposeFontWeight() },
     val fontStyle: Map<FontStyle, ComposeFontStyle> =

@@ -12,10 +12,12 @@ import com.embarrasdf.palette.components.demo.control.Control
 import com.embarrasdf.palette.components.demo.control.enumControl
 import com.embarrasdf.palette.components.demo.core.ComposeTextStyleDemoDefault
 import com.embarrasdf.palette.components.demo.core.ComposeTextStyleDemoState
+import com.embarrasdf.palette.components.demo.core.SupportedGenericFontFamilies
 import com.embarrasdf.palette.components.demo.core.TextDemo
 import com.embarrasdf.palette.components.demo.core.TextDemoControl
 import com.embarrasdf.palette.components.demo.core.TextDemoState
 import com.embarrasdf.palette.components.demo.core.TextStyleDemoDefault
+import com.embarrasdf.palette.components.demo.core.fontFamilyControl
 import com.embarrasdf.palette.components.demo.core.rememberTextDemoControl
 import com.embarrasdf.palette.components.demo.core.rememberTextDemoState
 import com.embarrasdf.palette.theme.PaletteTheme
@@ -105,9 +107,8 @@ class TypographyScreenControl(
     val state: TypographyScreenState,
     val textDemoControl: TextDemoControl,
 ) {
-    private val fontFamilyControl = enumControl(
-        name = "Font family",
-        values = { FontFamily.entries },
+    private val fontFamilyControl = fontFamilyControl(
+        values = { SupportedGenericFontFamilies },
         selectedValue = { state.composeTextStyleState.fontFamily ?: FontFamily.Default },
         onValueChange = { fontFamily ->
             updateComposeTextStyle { it.copy(fontFamily = fontFamily.toComposeFontFamily()) }

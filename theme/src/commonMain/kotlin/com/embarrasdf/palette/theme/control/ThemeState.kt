@@ -7,6 +7,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import com.embarrasdf.palette.theme.component.ComponentTokens
+import com.embarrasdf.palette.theme.platform.Platform
+import com.embarrasdf.palette.theme.primitive.FontFamily
 import com.embarrasdf.palette.theme.primitive.PrimitiveTokens
 import com.embarrasdf.palette.theme.semantic.SemanticTokens
 import com.embarrasdf.palette.theme.semantic.color.ColorScheme
@@ -18,6 +20,13 @@ interface ThemeState {
     val isDarkMode: Boolean
     val colorScheme: ColorScheme
         get() = if (isDarkMode) semantic.colors.dark else semantic.colors.light
+
+    /**
+     * The font families in [primitive] that render correctly on the current platform, including any
+     * imported with [ThemeController.importFonts]. Use this to offer font family choices.
+     */
+    val availableFontFamilies: List<FontFamily>
+        get() = primitive.fontFamily.keys.filter { it.isSupportedOn(Platform.current) }
 }
 
 internal class ThemeStateImpl(

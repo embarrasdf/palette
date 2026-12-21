@@ -92,7 +92,7 @@ val ComposeTextStyleDemoStateSaver = mapSaverSafe(
     },
     restore = { map ->
         ComposeTextStyleDemoState().apply {
-            fontFamily = (map[FontFamilyKey] as? String)?.let { FontFamily.valueOf(it) }
+            fontFamily = (map[FontFamilyKey] as? String)?.let { FontFamily.genericOrNull(it) }
             fontWeight = (map[FontWeightKey] as? String)?.let { FontWeight.valueOf(it) }
             fontStyle = (map[FontStyleKey] as? String)?.let { FontStyle.valueOf(it) }
             fontSize = map[FontSizeKey] as? Float
@@ -111,9 +111,8 @@ fun rememberComposeTextStyleDemoControl(state: ComposeTextStyleDemoState) = reme
 class ComposeTextStyleDemoControl(
     private val state: ComposeTextStyleDemoState,
 ) {
-    val fontFamilyControl = enumControl(
-        name = "Font family",
-        values = { FontFamily.entries },
+    val fontFamilyControl = fontFamilyControl(
+        values = { SupportedGenericFontFamilies },
         selectedValue = { state.fontFamily ?: FontFamily.Default },
         onValueChange = { state.fontFamily = it },
     )
