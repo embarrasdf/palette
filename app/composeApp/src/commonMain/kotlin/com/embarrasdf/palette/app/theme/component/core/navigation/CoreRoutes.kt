@@ -33,6 +33,12 @@ data object ButtonStylesRoute : CoreRoute {
 }
 
 @Serializable
+@SerialName("secureTextFieldStyles")
+data object SecureTextFieldStylesRoute : CoreRoute {
+    override val pathSegment = "secure-text-field".toPathSegment()
+}
+
+@Serializable
 @SerialName("surfaceStyles")
 data object SurfaceStylesRoute : CoreRoute {
     override val pathSegment = "surface".toPathSegment()
@@ -42,4 +48,22 @@ data object SurfaceStylesRoute : CoreRoute {
 @SerialName("textStyles")
 data object TextStylesRoute : CoreRoute {
     override val pathSegment = "text".toPathSegment()
+}
+
+@Serializable
+@SerialName("textFieldStyles")
+data object TextFieldStylesRoute : CoreRoute {
+    override val pathSegment = "text-field".toPathSegment()
+}
+
+@Serializable
+@SerialName("toggleStyles")
+data object ToggleStylesRoute : CoreRoute {
+    override val pathSegment = "toggle".toPathSegment()
+}
+
+@Serializable
+@SerialName("toggleButtonStyles")
+data object ToggleButtonStylesRoute : CoreRoute {
+    override val pathSegment = "toggle-button".toPathSegment()
 }

@@ -13,6 +13,9 @@ import com.embarrasdf.palette.app.theme.semantic.format.navigation.formatsEntryP
 import com.embarrasdf.palette.app.theme.semantic.interaction.navigation.InteractionGraph
 import com.embarrasdf.palette.app.theme.semantic.interaction.navigation.interactionEntryProvider
 import com.embarrasdf.palette.app.theme.semantic.interaction.navigation.interactionNavGraph
+import com.embarrasdf.palette.app.theme.semantic.layout.navigation.LayoutGraph
+import com.embarrasdf.palette.app.theme.semantic.layout.navigation.layoutEntryProvider
+import com.embarrasdf.palette.app.theme.semantic.layout.navigation.layoutNavGraph
 import com.embarrasdf.palette.app.theme.semantic.shape.ShapeScreen
 import com.embarrasdf.palette.app.theme.semantic.typography.TypographyScreen
 import com.embarrasdf.palette.navigation.NavController
@@ -31,6 +34,7 @@ fun NavGraphBuilder.semanticNavGraph() = navGraph(
     dimensionNavGraph()
     interactionNavGraph()
     formatNavGraph()
+    layoutNavGraph()
 }
 
 fun EntryProviderScope<NavKey>.semanticEntryProvider(
@@ -46,6 +50,7 @@ fun EntryProviderScope<NavKey>.semanticEntryProvider(
                 SemanticItem.Dimension -> navController.navigate(DimensionGraph)
                 SemanticItem.Interaction -> navController.navigate(InteractionGraph)
                 SemanticItem.Format -> navController.navigate(FormatsGraph)
+                SemanticItem.Layout -> navController.navigate(LayoutGraph)
             }
         },
         title = "Semantic",
@@ -76,4 +81,5 @@ fun EntryProviderScope<NavKey>.semanticEntryProvider(
     dimensionEntryProvider(navController, themeController)
     interactionEntryProvider(navController, themeController)
     formatsEntryProvider(navController, themeController)
+    layoutEntryProvider(navController, themeController)
 }
