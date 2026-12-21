@@ -3,6 +3,9 @@ package com.embarrasdf.palette.app.theme.primitive.navigation
 import androidx.navigation3.runtime.EntryProviderScope
 import com.embarrasdf.palette.app.navigation.catalogEntry
 import com.embarrasdf.palette.app.theme.primitive.PrimitiveItem
+import com.embarrasdf.palette.app.theme.primitive.animation.navigation.PrimitiveAnimationGraph
+import com.embarrasdf.palette.app.theme.primitive.animation.navigation.primitiveAnimationEntryProvider
+import com.embarrasdf.palette.app.theme.primitive.animation.navigation.primitiveAnimationNavGraph
 import com.embarrasdf.palette.app.theme.primitive.interaction.navigation.PrimitiveInteractionGraph
 import com.embarrasdf.palette.app.theme.primitive.interaction.navigation.primitiveInteractionEntryProvider
 import com.embarrasdf.palette.app.theme.primitive.interaction.navigation.primitiveInteractionNavGraph
@@ -20,6 +23,7 @@ fun NavGraphBuilder.primitiveNavGraph() = navGraph(
     route(PrimitiveCatalogRoute)
     route(PrimitiveTypographyRoute)
     route(PrimitiveShapeRoute)
+    primitiveAnimationNavGraph()
     primitiveInteractionNavGraph()
 }
 
@@ -30,9 +34,10 @@ fun EntryProviderScope<NavKey>.primitiveEntryProvider(
     catalogEntry<PrimitiveCatalogRoute, PrimitiveItem>(
         onItemClick = { item ->
             when (item) {
-                PrimitiveItem.Typography -> navController.navigate(PrimitiveTypographyRoute)
-                PrimitiveItem.Shape -> navController.navigate(PrimitiveShapeRoute)
+                PrimitiveItem.Animation -> navController.navigate(PrimitiveAnimationGraph)
                 PrimitiveItem.Interaction -> navController.navigate(PrimitiveInteractionGraph)
+                PrimitiveItem.Shape -> navController.navigate(PrimitiveShapeRoute)
+                PrimitiveItem.Typography -> navController.navigate(PrimitiveTypographyRoute)
             }
         },
         title = "Primitive",
@@ -52,5 +57,6 @@ fun EntryProviderScope<NavKey>.primitiveEntryProvider(
         )
     }
 
+    primitiveAnimationEntryProvider(navController, themeController)
     primitiveInteractionEntryProvider(navController, themeController)
 }

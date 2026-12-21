@@ -224,6 +224,21 @@ tiers follow the same shape.
   `themeController.updateComponent { it.copy(<family> = it.<family> + (token to …)) }`. The screen
   MUST NOT mutate resolved styles directly.
 
+### Catalog structure
+
+Editor catalogs mirror the token structure, so the decomposition in
+**[Tokens.md → Decomposing tokens](Tokens.md#decomposing-tokens)** reads the same in the app:
+
+- A family whose tokens split into groups MUST get a catalog with one screen per group, rather than
+  one screen editing every group: Primitive → Animation → Duration / Easing / Spring; Semantic →
+  Animation → Finite / Infinite; Semantic → Motion → Transition / Infinite.
+- A screen MUST edit only its own layer's values. Where its tokens reference a lower layer, it MUST
+  *select* the referenced token rather than edit that token's value: the Finite animation screen
+  picks a `DurationPrimitiveToken`; the Duration screen is where its milliseconds are edited.
+- A composite value SHOULD be presented as orthogonal controls, not a flat type picker that mixes a
+  combinator in with the leaves it wraps: the Finite screen offers a mechanism selector (Spring /
+  Tween / Snap) plus a "Repeat" toggle, rather than Repeat as a fourth mechanism.
+
 ### Navigation
 
 Under `app/.../theme/component/core/navigation/`:
