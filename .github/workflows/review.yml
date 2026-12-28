@@ -23,4 +23,4 @@ jobs:
       actions: read
       id-token: write
     secrets:
-      embarrassdf-bot-private-key: ${{ secrets.EMBARRASSDF_BOT_PRIVATE_KEY }}
+      embarrasdf-bot-private-key: ${{ secrets.EMBARRASDF_BOT_PRIVATE_KEY }}
