@@ -15,7 +15,7 @@ fun <T> mapSaverSafe(
 
 // Copied from androidx.compose.ui.text
 
-fun <T : Saver<Original, Saveable>, Original, Saveable> save(
+fun <T : Saver<Original, Saveable>, Original, Saveable : Any> save(
     value: Original?,
     saver: T,
     scope: SaverScope,
@@ -23,7 +23,7 @@ fun <T : Saver<Original, Saveable>, Original, Saveable> save(
     return value?.let { with(saver) { scope.save(value) } } ?: false
 }
 
-inline fun <T : Saver<Original, Saveable>, Original, Saveable, reified Result> restore(
+inline fun <T : Saver<Original, Saveable>, Original, Saveable : Any, reified Result> restore(
     value: Saveable?,
     saver: T,
 ): Result? {
@@ -40,7 +40,7 @@ inline fun <T : Saver<Original, Saveable>, Original, Saveable, reified Result> r
  * [mapSaverSafe], the throw makes the whole restore fall back to `onFailure`.
  */
 @Suppress("UNCHECKED_CAST")
-inline fun <T : Saver<Original, Saveable>, Original, Saveable, reified Result> Map<String, Any?>.requireRestore(
+inline fun <T : Saver<Original, Saveable>, Original, Saveable : Any, reified Result> Map<String, Any?>.requireRestore(
     key: String,
     saver: T,
 ): Result = requireNotNull(restore<T, Original, Saveable, Result>(value = this[key] as Saveable?, saver = saver)) {
