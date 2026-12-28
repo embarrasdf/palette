@@ -1,8 +1,6 @@
 name: Review
 
-# Reviews a draft once it's marked ready, and on /review and /dependency-review comments. The CI
-# workflow reviews other pull requests. Off until the REVIEW_AGENT variable is set.
-# The called workflow checks who may start a review, and skips forks and unready drafts.
+# The called workflow checks who may start a review, and skips drafts.
 on:
   pull_request:
     types: [ready_for_review]
