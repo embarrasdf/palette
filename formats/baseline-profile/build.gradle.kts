@@ -5,11 +5,11 @@ plugins {
 android {
     namespace = "com.embarrasdf.palette.formats.baselineprofile"
 
-    targetProjectPath = ":app:androidApp"
+    targetProjectPath = projects.app.androidApp.path
 }
 
 baselineProfileGenerator {
-    copyToLibrary = ":formats"
+    copyToLibrary = projects.formats.path
 }
 
 firebaseTestLab {

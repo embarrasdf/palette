@@ -5,7 +5,7 @@ plugins {
 android {
     namespace = "com.embarrasdf.palette.baselineprofile"
 
-    targetProjectPath = ":app:androidApp"
+    targetProjectPath = projects.app.androidApp.path
 }
 
 firebaseTestLab {

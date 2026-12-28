@@ -12,7 +12,7 @@ android {
         }
     }
 
-    targetProjectPath = ":app:androidApp"
+    targetProjectPath = projects.app.androidApp.path
     experimentalProperties["android.experimental.self-instrumenting"] = true
 }
 

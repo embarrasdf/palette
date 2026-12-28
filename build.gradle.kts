@@ -9,7 +9,7 @@ subprojects {
         // Defer until afterEvaluate so that testImplementation is created by Android plugin.
         afterEvaluate {
             dependencies.constraints {
-                add("testImplementation", "com.google.guava:guava") {
+                add("testImplementation", libs.guava) {
                     attributes {
                         attribute(
                             TargetJvmEnvironment.TARGET_JVM_ENVIRONMENT_ATTRIBUTE,
@@ -38,9 +38,9 @@ tasks.register("generateAllBaselineProfiles") {
     description = "Generates baseline profiles for app, components, and modifiers"
 
     dependsOn(
-        ":app:baseline-profile:generateBaselineProfile",
-        ":components:baseline-profile:generateBaselineProfile",
-        ":formats:baseline-profile:generateBaselineProfile",
-        ":modifiers:baseline-profile:generateBaselineProfile",
+        "${projects.app.baselineProfile.path}:generateBaselineProfile",
+        "${projects.components.baselineProfile.path}:generateBaselineProfile",
+        "${projects.formats.baselineProfile.path}:generateBaselineProfile",
+        "${projects.modifiers.baselineProfile.path}:generateBaselineProfile",
     )
 }
