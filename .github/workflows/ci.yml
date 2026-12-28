@@ -27,3 +27,22 @@ jobs:
     with:
       screenshot-tests: true
       lfs: true
+
+  # Off until the REVIEW_AGENT variable is set. After CI, so the review sees its results.
+  review:
+    name: Review
+    needs: ci
+    if: >
+      !cancelled() && vars.REVIEW_AGENT != '' && github.event_name == 'pull_request' &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      needs.ci.outputs.dependency-locks-committed != 'true'
+    uses: embarrasdf/devops/.github/workflows/review.yml@main
+    permissions:
+      contents: read
+      pull-requests: write
+      actions: read
+      id-token: write
+    with:
+      after-ci: true
+    secrets:
+      embarrassdf-bot-private-key: ${{ secrets.EMBARRASSDF_BOT_PRIVATE_KEY }}
