@@ -1,0 +1,22 @@
+name: Review
+
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+  pull_request:
+    types: [ready_for_review]
+  issue_comment:
+    types: [created]
+
+jobs:
+  review:
+    name: Review
+    uses: embarrasdf/devops/.github/workflows/review.yml@main
+    permissions:
+      contents: read
+      pull-requests: write
+      actions: read
+      id-token: write
+    secrets:
+      embarrasdf-bot-private-key: ${{ secrets.EMBARRASDF_BOT_PRIVATE_KEY }}
