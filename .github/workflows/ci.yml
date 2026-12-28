@@ -29,6 +29,7 @@ jobs:
       lfs: true
 
   # Off until the REVIEW_AGENT variable is set. After CI, so the review sees its results.
+  # The called workflow checks who may start a review, and skips drafts.
   review:
     name: Review
     needs: ci

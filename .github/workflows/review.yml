@@ -2,6 +2,7 @@ name: Review
 
 # Reviews a draft once it's marked ready, and on /review and /dependency-review comments. The CI
 # workflow reviews other pull requests. Off until the REVIEW_AGENT variable is set.
+# The called workflow checks who may start a review, and skips forks and unready drafts.
 on:
   pull_request:
     types: [ready_for_review]
@@ -13,7 +14,8 @@ jobs:
     name: Review
     if: >
       vars.REVIEW_AGENT != '' &&
-      (github.event_name == 'pull_request' ||
+      ((github.event_name == 'pull_request' &&
+      github.event.pull_request.head.repo.full_name == github.repository) ||
       (github.event.issue.pull_request && (startsWith(github.event.comment.body, '/review') ||
       startsWith(github.event.comment.body, '/dependency-review'))))
     uses: embarrasdf/devops/.github/workflows/review.yml@main
