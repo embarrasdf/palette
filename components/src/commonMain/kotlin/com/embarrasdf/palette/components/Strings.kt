@@ -8,3 +8,5 @@ const val MediaControlBarStateDescriptionPartiallyExpanded = "Minimized"
 
 const val PlayPauseButtonContentDescriptionPaused = "Play"
 const val PlayPauseButtonContentDescriptionPlaying = "Pause"
+
+const val SecureTextFieldShowPasswordContentDescription = "Show password"

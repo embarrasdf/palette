@@ -18,6 +18,7 @@ import com.embarrasdf.palette.components.demo.core.TextDemo
 import com.embarrasdf.palette.components.demo.core.TextDemoControl
 import com.embarrasdf.palette.components.demo.core.TextDemoState
 import com.embarrasdf.palette.components.demo.core.TextDemoStateSaver
+import com.embarrasdf.palette.components.demo.core.demoContentColor
 import com.embarrasdf.palette.components.util.mapSaverSafe
 import com.embarrasdf.palette.components.util.requireRestore
 import com.embarrasdf.palette.components.util.save
@@ -64,11 +65,7 @@ fun ButtonStyleScreen(
                 .padding(paddingValues),
         ) { style ->
             val textDemoState = state.textDemoState(style)
-            val contentColor = when (style) {
-                ButtonStyleToken.Primary -> ColorToken.OnPrimary
-                ButtonStyleToken.Secondary -> ColorToken.Secondary
-                ButtonStyleToken.Tertiary -> ColorToken.Primary
-            }.toColor()
+            val contentColor = style.demoContentColor.toColor()
             SideEffect(key1 = textDemoState, key2 = contentColor) {
                 textDemoState.textStyleDemoState.color = contentColor
             }

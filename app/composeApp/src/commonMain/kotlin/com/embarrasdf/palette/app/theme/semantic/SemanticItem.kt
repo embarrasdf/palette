@@ -4,11 +4,12 @@ import com.embarrasdf.palette.components.layout.catalog.CatalogItem
 
 enum class SemanticItem : CatalogItem {
     Color,
-    Typography,
-    Shape,
     Dimension,
-    Interaction,
     Format,
+    Interaction,
+    Layout,
+    Shape,
+    Typography,
     ;
 
     override val title = name

@@ -9,6 +9,7 @@ enum class Component : CatalogItem {
     Color,
     Core,
     Geometry,
+    Layout,
     Media,
     Money,
     ;
