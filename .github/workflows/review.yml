@@ -1,7 +1,9 @@
 name: Review
 
-# The called workflow checks who may start a review, and skips drafts.
 on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
   pull_request:
     types: [ready_for_review]
   issue_comment:
@@ -10,12 +12,6 @@ on:
 jobs:
   review:
     name: Review
-    if: >
-      vars.REVIEW_AGENT != '' &&
-      ((github.event_name == 'pull_request' &&
-      github.event.pull_request.head.repo.full_name == github.repository) ||
-      (github.event.issue.pull_request && (startsWith(github.event.comment.body, '/review') ||
-      startsWith(github.event.comment.body, '/dependency-review'))))
     uses: embarrasdf/devops/.github/workflows/review.yml@main
     permissions:
       contents: read

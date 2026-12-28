@@ -27,22 +27,3 @@ jobs:
     with:
       screenshot-tests: true
       lfs: true
-
-  # The called workflow checks who may start a review, and skips drafts.
-  review:
-    name: Review
-    needs: ci
-    if: >
-      !cancelled() && vars.REVIEW_AGENT != '' && github.event_name == 'pull_request' &&
-      github.event.pull_request.head.repo.full_name == github.repository &&
-      needs.ci.outputs.dependency-locks-committed != 'true'
-    uses: embarrasdf/devops/.github/workflows/review.yml@main
-    permissions:
-      contents: read
-      pull-requests: write
-      actions: read
-      id-token: write
-    with:
-      after-ci: true
-    secrets:
-      embarrasdf-bot-private-key: ${{ secrets.EMBARRASDF_BOT_PRIVATE_KEY }}
