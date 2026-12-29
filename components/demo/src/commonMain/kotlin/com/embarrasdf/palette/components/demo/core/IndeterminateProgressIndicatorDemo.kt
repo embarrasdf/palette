@@ -4,7 +4,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
@@ -12,6 +11,7 @@ import com.embarrasdf.palette.components.core.IndeterminateProgressIndicator
 import com.embarrasdf.palette.components.core.IndeterminateProgressIndicatorStyle
 import com.embarrasdf.palette.components.demo.DemoScope
 import com.embarrasdf.palette.components.demo.control.Control
+import com.embarrasdf.palette.components.demo.util.rememberThemedSaveable
 import com.embarrasdf.palette.components.util.mapSaverSafe
 import com.embarrasdf.palette.components.util.requireRestore
 import com.embarrasdf.palette.components.util.save
@@ -52,11 +52,12 @@ fun DemoScope.IndeterminateProgressIndicatorDemo(
 @Composable
 fun rememberIndeterminateProgressIndicatorDemoState(
     styleInitial: IndeterminateProgressIndicatorStyle = PaletteTheme.component.core.indeterminateProgressIndicator,
-): IndeterminateProgressIndicatorDemoState = rememberSaveable(saver = IndeterminateProgressIndicatorDemoStateSaver) {
-    IndeterminateProgressIndicatorDemoState(
-        textStyleDemoState = TextStyleDemoState(textStyleInitial = styleInitial.textStyle),
-    )
-}
+): IndeterminateProgressIndicatorDemoState =
+    rememberThemedSaveable(saver = IndeterminateProgressIndicatorDemoStateSaver) {
+        IndeterminateProgressIndicatorDemoState(
+            textStyleDemoState = TextStyleDemoState(textStyleInitial = styleInitial.textStyle),
+        )
+    }
 
 @Stable
 class IndeterminateProgressIndicatorDemoState(

@@ -6,7 +6,6 @@ import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -17,6 +16,7 @@ import com.embarrasdf.palette.components.core.Button
 import com.embarrasdf.palette.components.core.Text
 import com.embarrasdf.palette.components.demo.DemoScope
 import com.embarrasdf.palette.components.demo.control.Control
+import com.embarrasdf.palette.components.demo.util.rememberThemedSaveable
 import com.embarrasdf.palette.components.layout.FloatingAction
 import com.embarrasdf.palette.components.layout.FloatingActionStyle
 import com.embarrasdf.palette.components.util.mapSaverSafe
@@ -64,7 +64,7 @@ fun DemoScope.FloatingActionDemo(
 @Composable
 fun rememberFloatingActionDemoState(
     styleInitial: FloatingActionStyle = PaletteTheme.component.layout.floatingAction,
-): FloatingActionDemoState = rememberSaveable(saver = FloatingActionDemoStateSaver) {
+): FloatingActionDemoState = rememberThemedSaveable(saver = FloatingActionDemoStateSaver) {
     FloatingActionDemoState(
         spacingInitial = styleInitial.spacing,
     )

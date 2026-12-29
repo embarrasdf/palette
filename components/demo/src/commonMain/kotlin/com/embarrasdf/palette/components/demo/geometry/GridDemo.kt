@@ -6,7 +6,6 @@ import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
@@ -24,6 +23,7 @@ import com.embarrasdf.palette.components.demo.DemoScope
 import com.embarrasdf.palette.components.demo.control.Control
 import com.embarrasdf.palette.components.demo.control.enumControl
 import com.embarrasdf.palette.components.demo.util.DensitySaver
+import com.embarrasdf.palette.components.demo.util.rememberThemedSaveable
 import com.embarrasdf.palette.components.geometry.Grid
 import com.embarrasdf.palette.components.geometry.GridCoordinateSystem
 import com.embarrasdf.palette.components.geometry.GridCoordinateSystemType
@@ -88,8 +88,7 @@ fun DemoScope.GridDemo(
 fun rememberGridDemoState(
     color: Color = PaletteTheme.semantic.color.primary,
     density: Density = LocalDensity.current,
-): GridDemoState = rememberSaveable(
-    color,
+): GridDemoState = rememberThemedSaveable(
     density,
     saver = GridDemoStateSaver,
 ) {

@@ -10,10 +10,10 @@ import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.drawscope.Fill
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.embarrasdf.palette.components.core.ChevronDirection
@@ -22,6 +22,7 @@ import com.embarrasdf.palette.components.core.ChevronIconStyle
 import com.embarrasdf.palette.components.demo.DemoScope
 import com.embarrasdf.palette.components.demo.control.Control
 import com.embarrasdf.palette.components.demo.control.enumControl
+import com.embarrasdf.palette.components.demo.util.rememberThemedSaveable
 import com.embarrasdf.palette.components.util.mapSaverSafe
 import com.embarrasdf.palette.components.util.requireRestore
 import com.embarrasdf.palette.components.util.save
@@ -70,7 +71,7 @@ fun DemoScope.ChevronIconDemo(
 @Composable
 fun rememberChevronIconDemoState(
     styleInitial: ChevronIconStyle = PaletteTheme.component.core.chevronIcon,
-): ChevronIconDemoState = rememberSaveable(saver = ChevronIconDemoStateSaver) {
+): ChevronIconDemoState = rememberThemedSaveable(saver = ChevronIconDemoStateSaver) {
     ChevronIconDemoState(
         iconDemoState = IconDemoState(colorInitial = styleInitial.iconStyle.color),
     )

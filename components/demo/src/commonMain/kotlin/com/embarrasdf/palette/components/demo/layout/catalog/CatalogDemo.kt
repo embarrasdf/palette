@@ -7,7 +7,6 @@ import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
@@ -16,9 +15,10 @@ import androidx.compose.ui.unit.dp
 import com.embarrasdf.palette.components.demo.DemoScope
 import com.embarrasdf.palette.components.demo.control.Control
 import com.embarrasdf.palette.components.demo.control.paddingValuesControls
-import com.embarrasdf.palette.components.demo.core.TextStyleDemoControl
-import com.embarrasdf.palette.components.demo.core.TextStyleDemoState
-import com.embarrasdf.palette.components.demo.core.TextStyleDemoStateSaver
+import com.embarrasdf.palette.components.demo.core.TextButtonStyleDemoControl
+import com.embarrasdf.palette.components.demo.core.TextButtonStyleDemoState
+import com.embarrasdf.palette.components.demo.core.TextButtonStyleDemoStateSaver
+import com.embarrasdf.palette.components.demo.util.rememberThemedSaveable
 import com.embarrasdf.palette.components.layout.catalog.Catalog
 import com.embarrasdf.palette.components.layout.catalog.CatalogItem
 import com.embarrasdf.palette.components.layout.catalog.CatalogStyle
@@ -53,12 +53,14 @@ fun DemoScope.CatalogDemo(
     modifier: Modifier = Modifier,
     state: CatalogDemoState = rememberCatalogDemoState(),
 ) {
+    val style = PaletteTheme.component.layout.catalog
     Catalog(
         items = CatalogDemoItem.entries,
         onItemClick = {},
-        style = PaletteTheme.component.layout.catalog.copy(
+        style = style.copy(
             itemSpacing = state.itemSpacing,
-            itemTextStyle = state.itemTextStyleDemoState.textStyle,
+            itemStyle = state.itemStyleDemoState.buttonStyleDemoState.buttonStyle(style.itemStyle),
+            itemTextStyle = state.itemStyleDemoState.textStyleDemoState.textStyle,
         ),
         contentPadding = state.contentPadding,
         modifier = modifier,
@@ -79,11 +81,14 @@ private enum class CatalogDemoItem : CatalogItem {
 fun rememberCatalogDemoState(
     styleInitial: CatalogStyle = PaletteTheme.component.layout.catalog,
     contentPaddingInitial: PaddingValues = PaddingValues(PaletteTheme.semantic.dimension.spacing.medium),
-): CatalogDemoState = rememberSaveable(saver = CatalogDemoStateSaver) {
+): CatalogDemoState = rememberThemedSaveable(saver = CatalogDemoStateSaver) {
     CatalogDemoState(
         contentPaddingInitial = contentPaddingInitial,
         itemSpacingInitial = styleInitial.itemSpacing,
-        itemTextStyleDemoState = TextStyleDemoState(textStyleInitial = styleInitial.itemTextStyle),
+        itemStyleDemoState = TextButtonStyleDemoState(
+            buttonStyleInitial = styleInitial.itemStyle,
+            textStyleInitial = styleInitial.itemTextStyle,
+        ),
     )
 }
 
@@ -91,7 +96,7 @@ fun rememberCatalogDemoState(
 class CatalogDemoState(
     contentPaddingInitial: PaddingValues = PaddingValues(),
     itemSpacingInitial: Dp = 16.dp,
-    val itemTextStyleDemoState: TextStyleDemoState = TextStyleDemoState(),
+    val itemStyleDemoState: TextButtonStyleDemoState = TextButtonStyleDemoState(),
 ) {
     var contentPadding by mutableStateOf(contentPaddingInitial)
         internal set
@@ -101,16 +106,16 @@ class CatalogDemoState(
 
 private const val ContentPaddingKey = "contentPadding"
 private const val ItemSpacingKey = "itemSpacing"
-private const val ItemTextStyleDemoStateKey = "itemTextStyleDemoState"
+private const val ItemStyleDemoStateKey = "itemStyleDemoState"
 
 val CatalogDemoStateSaver = mapSaverSafe(
     save = { value ->
         mapOf(
             ContentPaddingKey to save(value = value.contentPadding, saver = PaddingValuesSaver, scope = this),
             ItemSpacingKey to value.itemSpacing.value,
-            ItemTextStyleDemoStateKey to save(
-                value = value.itemTextStyleDemoState,
-                saver = TextStyleDemoStateSaver,
+            ItemStyleDemoStateKey to save(
+                value = value.itemStyleDemoState,
+                saver = TextButtonStyleDemoStateSaver,
                 scope = this,
             ),
         )
@@ -119,9 +124,9 @@ val CatalogDemoStateSaver = mapSaverSafe(
         CatalogDemoState(
             contentPaddingInitial = map.requireRestore(key = ContentPaddingKey, saver = PaddingValuesSaver),
             itemSpacingInitial = (map[ItemSpacingKey] as Float).dp,
-            itemTextStyleDemoState = map.requireRestore(
-                key = ItemTextStyleDemoStateKey,
-                saver = TextStyleDemoStateSaver,
+            itemStyleDemoState = map.requireRestore(
+                key = ItemStyleDemoStateKey,
+                saver = TextButtonStyleDemoStateSaver,
             ),
         )
     },
@@ -148,12 +153,16 @@ class CatalogDemoControl(
         valueRange = { 0f..64f },
     )
 
-    val itemTextStyleDemoControl = TextStyleDemoControl(state = state.itemTextStyleDemoState)
+    val itemStyleDemoControl = TextButtonStyleDemoControl(
+        state = state.itemStyleDemoState,
+        includeDisabledControls = false,
+        includeMinWidthControl = false,
+    )
 
-    val itemTextStyleDemoControls = Control.ControlColumn(
-        name = "Item text style",
+    val itemStyleDemoControls = Control.ControlColumn(
+        name = "Item",
         indent = true,
-        controls = { itemTextStyleDemoControl.controls },
+        controls = { itemStyleDemoControl.controls },
     )
 
     val styleControls = Control.ControlColumn(
@@ -170,7 +179,7 @@ class CatalogDemoControl(
     val controls: PersistentList<Control> = persistentListOf(
         contentPaddingControl,
         styleControls,
-        itemTextStyleDemoControls,
+        itemStyleDemoControls,
     )
 }
 

@@ -1,5 +1,6 @@
 package com.embarrasdf.palette.components.demo.core
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -16,36 +17,46 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.intl.Locale
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.embarrasdf.palette.components.core.BorderStyle
 import com.embarrasdf.palette.components.core.Icon
 import com.embarrasdf.palette.components.core.Text
 import com.embarrasdf.palette.components.core.TextField
-import com.embarrasdf.palette.components.core.TextStyle
+import com.embarrasdf.palette.components.core.TextFieldDecorationStyle
+import com.embarrasdf.palette.components.core.TextFieldStyle
 import com.embarrasdf.palette.components.core.copy
 import com.embarrasdf.palette.components.demo.DemoScope
 import com.embarrasdf.palette.components.demo.control.Control
+import com.embarrasdf.palette.components.demo.control.Controls
 import com.embarrasdf.palette.components.demo.control.enumControl
 import com.embarrasdf.palette.components.demo.control.paddingValuesControls
-import com.embarrasdf.palette.components.demo.layout.EdgeContentDemoControl
 import com.embarrasdf.palette.components.demo.layout.EdgeContentDemoState
 import com.embarrasdf.palette.components.demo.layout.EdgeContentDemoStateSaver
+import com.embarrasdf.palette.components.demo.layout.EdgeLayoutStyleDemoControl
+import com.embarrasdf.palette.components.demo.layout.EdgeLayoutStyleDemoState
+import com.embarrasdf.palette.components.demo.layout.EdgeLayoutStyleDemoStateSaver
 import com.embarrasdf.palette.components.demo.util.KeyboardCapitalizationSaver
 import com.embarrasdf.palette.components.demo.util.KeyboardTypeSaver
 import com.embarrasdf.palette.components.demo.util.onlyDigits
+import com.embarrasdf.palette.components.demo.util.rememberThemedSaveable
 import com.embarrasdf.palette.components.layout.Edge
+import com.embarrasdf.palette.components.util.ColorSaver
 import com.embarrasdf.palette.components.util.PaddingValuesSaver
 import com.embarrasdf.palette.components.util.mapSaverSafe
 import com.embarrasdf.palette.components.util.requireRestore
@@ -53,6 +64,7 @@ import com.embarrasdf.palette.components.util.save
 import com.embarrasdf.palette.formats.core.format
 import com.embarrasdf.palette.theme.PaletteTheme
 import com.embarrasdf.palette.theme.components.demo.Demo
+import kotlinx.collections.immutable.PersistentList
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.collections.immutable.toPersistentList
@@ -87,9 +99,10 @@ fun DemoScope.TextFieldDemo(
         control.onSizeChanged(maxWidth)
     }
 
-    SideEffect(state.textStyleDemoState.textStyle.format) {
+    val textFormat = state.textFieldStyleDemoState.textStyleDemoState.textStyle.format
+    SideEffect(textFormat) {
         val currentText = state.textFieldState.text.toString()
-        val formatted = state.textStyleDemoState.textStyle.format.format(currentText)
+        val formatted = textFormat.format(currentText)
         if (formatted != currentText) {
             state.textFieldState.edit {
                 replace(start = 0, end = length, text = formatted)
@@ -97,13 +110,9 @@ fun DemoScope.TextFieldDemo(
         }
     }
 
-    val style = PaletteTheme.component.core.textField
     TextField(
         state = state.textFieldState,
-        style = style.copy(
-            textStyle = state.textStyleDemoState.textStyle,
-            decorationStyle = style.decorationStyle.copy(contentPadding = state.contentPadding),
-        ),
+        style = state.textFieldStyleDemoState.textFieldStyle,
         enabled = state.enabled,
         lineLimits = when (state.lineLimits) {
             LineLimits.SingleLine -> TextFieldLineLimits.SingleLine
@@ -185,25 +194,25 @@ enum class InputTransformations {
 @Composable
 fun rememberTextFieldDemoState(
     initialText: String = "Hello world",
-    textStyleInitial: TextStyle = TextStyleDemoDefault.copy(
-        color = PaletteTheme.semantic.color.onSurface,
-    ),
-    contentPaddingInitial: PaddingValues = PaletteTheme.component.core.textField.decorationStyle.contentPadding,
-): TextFieldDemoState {
-    return rememberSaveable(saver = TextFieldDemoStateSaver) {
-        TextFieldDemoState(
-            initialText = initialText,
-            textStyleInitial = textStyleInitial,
-            contentPaddingInitial = contentPaddingInitial,
-        )
-    }
+    styleInitial: TextFieldStyle = textFieldDemoStyle(),
+): TextFieldDemoState = rememberThemedSaveable(saver = TextFieldDemoStateSaver) {
+    TextFieldDemoState(
+        textFieldStyleDemoState = TextFieldStyleDemoState(
+            styleInitial = styleInitial,
+            demoTextFieldState = TextFieldState(initialText = initialText),
+        ),
+    )
 }
+
+/** The theme's [TextFieldStyle] with the larger text that text demos start with. */
+@Composable
+fun textFieldDemoStyle(): TextFieldStyle = PaletteTheme.component.core.textField.copy(
+    textStyle = TextStyleDemoDefault.copy(color = PaletteTheme.semantic.color.onSurface),
+)
 
 @Stable
 class TextFieldDemoState(
     initialText: String = "",
-    internal val textFieldState: TextFieldState = TextFieldState(initialText = initialText),
-    textStyleInitial: TextStyle = TextStyleDemoDefault,
     maxWidthInitial: Dp = 0.dp,
     widthInitial: Dp = 200.dp,
     enabledInitial: Boolean = true,
@@ -215,15 +224,15 @@ class TextFieldDemoState(
     minHeightInLinesInitial: Int = 1,
     maxHeightInLinesInitial: Int = Int.MAX_VALUE,
     inputTransformationInitial: InputTransformations = InputTransformations.None,
-    contentPaddingInitial: PaddingValues = PaddingValues(),
+    val textFieldStyleDemoState: TextFieldStyleDemoState = TextFieldStyleDemoState(
+        textStyleDemoState = TextStyleDemoState(demoTextFieldState = TextFieldState(initialText = initialText)),
+    ),
     val edgeContentState: EdgeContentDemoState = EdgeContentDemoState(shownEdgesInitial = emptySet()),
 ) {
-    val text = snapshotFlow { textFieldState.text.toString() }
+    internal val textFieldState: TextFieldState
+        get() = textFieldStyleDemoState.textStyleDemoState.demoTextFieldState
 
-    val textStyleDemoState = TextStyleDemoState(
-        textStyleInitial = textStyleInitial,
-        demoTextFieldState = textFieldState,
-    )
+    val text = snapshotFlow { textFieldState.text.toString() }
 
     var maxWidth by mutableStateOf(maxWidthInitial)
         internal set
@@ -251,16 +260,12 @@ class TextFieldDemoState(
 
     var inputTransformation by mutableStateOf(inputTransformationInitial)
         internal set
-
-    var contentPadding by mutableStateOf(contentPaddingInitial)
-        internal set
 }
 
-private const val TextFieldStateKey = "textFieldState"
 private const val WidthKey = "width"
 private const val MaxWidthKey = "maxWidth"
 private const val EnabledKey = "enabled"
-private const val StyleKey = "style"
+private const val TextFieldStyleDemoStateKey = "textFieldStyleDemoState"
 private const val KeyboardTypeKey = "keyboardType"
 private const val KeyboardCapitalizationKey = "keyboardCapitalization"
 private const val AutoCorrectEnabledKey = "autoCorrectEnabled"
@@ -269,17 +274,19 @@ private const val LineLimitsKey = "lineLimits"
 private const val MinHeightInLinesKey = "minHeightInLines"
 private const val MaxHeightInLinesKey = "maxHeightInLines"
 private const val InputTransformationKey = "inputTransformation"
-private const val ContentPaddingKey = "contentPadding"
 private const val EdgeContentKey = "edgeContent"
 
 val TextFieldDemoStateSaver = mapSaverSafe(
     save = { value ->
         mapOf(
-            TextFieldStateKey to save(value = value.textFieldState, saver = TextFieldState.Saver, scope = this),
             WidthKey to value.width.value,
             MaxWidthKey to value.maxWidth.value,
             EnabledKey to value.enabled,
-            StyleKey to save(value = value.textStyleDemoState, saver = TextStyleDemoStateSaver, scope = this),
+            TextFieldStyleDemoStateKey to save(
+                value = value.textFieldStyleDemoState,
+                saver = TextFieldStyleDemoStateSaver,
+                scope = this,
+            ),
             KeyboardTypeKey to save(value = value.keyboardType, saver = KeyboardTypeSaver, scope = this),
             KeyboardCapitalizationKey to save(
                 value = value.keyboardCapitalization,
@@ -292,16 +299,15 @@ val TextFieldDemoStateSaver = mapSaverSafe(
             MinHeightInLinesKey to value.minHeightInLines,
             MaxHeightInLinesKey to value.maxHeightInLines,
             InputTransformationKey to value.inputTransformation.name,
-            ContentPaddingKey to save(value = value.contentPadding, saver = PaddingValuesSaver, scope = this),
             EdgeContentKey to save(value = value.edgeContentState, saver = EdgeContentDemoStateSaver, scope = this),
         )
     },
     restore = { map ->
-        val textStyleDemoState: TextStyleDemoState = map.requireRestore(key = StyleKey, saver = TextStyleDemoStateSaver)
-
         TextFieldDemoState(
-            textFieldState = map.requireRestore(key = TextFieldStateKey, saver = TextFieldState.Saver),
-            textStyleInitial = textStyleDemoState.textStyle,
+            textFieldStyleDemoState = map.requireRestore(
+                key = TextFieldStyleDemoStateKey,
+                saver = TextFieldStyleDemoStateSaver,
+            ),
             widthInitial = (map[WidthKey] as Float).dp,
             maxWidthInitial = (map[MaxWidthKey] as Float).dp,
             enabledInitial = map[EnabledKey] as Boolean,
@@ -316,8 +322,105 @@ val TextFieldDemoStateSaver = mapSaverSafe(
             minHeightInLinesInitial = map[MinHeightInLinesKey] as Int,
             maxHeightInLinesInitial = map[MaxHeightInLinesKey] as Int,
             inputTransformationInitial = InputTransformations.valueOf(map[InputTransformationKey] as String),
-            contentPaddingInitial = map.requireRestore(key = ContentPaddingKey, saver = PaddingValuesSaver),
             edgeContentState = map.requireRestore(key = EdgeContentKey, saver = EdgeContentDemoStateSaver),
+        )
+    },
+)
+
+/** The editable values of a [TextFieldStyle]. Reusable by demos of components built on a text field. */
+@Stable
+class TextFieldStyleDemoState(
+    contentPaddingInitial: PaddingValues = PaddingValues(),
+    cursorColorInitial: Color = Color.Unspecified,
+    disabledContentAlphaInitial: Float = 1f,
+    val textStyleDemoState: TextStyleDemoState = TextStyleDemoState(),
+    val borderStyleDemoState: BorderStyleDemoState = BorderStyleDemoState(),
+    val edgeLayoutStyleDemoState: EdgeLayoutStyleDemoState = EdgeLayoutStyleDemoState(),
+) {
+    var contentPadding by mutableStateOf(contentPaddingInitial)
+        internal set
+    var cursorColor by mutableStateOf(cursorColorInitial)
+        internal set
+    var disabledContentAlpha by mutableFloatStateOf(disabledContentAlphaInitial)
+        internal set
+
+    val textFieldStyle: TextFieldStyle
+        get() = TextFieldStyle(
+            textStyle = textStyleDemoState.textStyle,
+            cursorBrush = SolidColor(cursorColor),
+            decorationStyle = TextFieldDecorationStyle(
+                borderStroke = BorderStroke(width = borderStyleDemoState.width, color = borderStyleDemoState.color),
+                contentPadding = contentPadding,
+                edgeLayoutStyle = edgeLayoutStyleDemoState.edgeLayoutStyle,
+            ),
+            disabledContentAlpha = disabledContentAlpha,
+        )
+
+    constructor(
+        styleInitial: TextFieldStyle,
+        demoTextFieldState: TextFieldState = TextFieldState(),
+    ) : this(
+        contentPaddingInitial = styleInitial.decorationStyle.contentPadding,
+        cursorColorInitial = styleInitial.cursorBrush.solidColor,
+        disabledContentAlphaInitial = styleInitial.disabledContentAlpha,
+        textStyleDemoState = TextStyleDemoState(
+            textStyleInitial = styleInitial.textStyle,
+            demoTextFieldState = demoTextFieldState,
+        ),
+        borderStyleDemoState = BorderStyleDemoState(
+            borderStyleInitial = BorderStyle(
+                width = styleInitial.decorationStyle.borderStroke.width,
+                color = styleInitial.decorationStyle.borderStroke.brush.solidColor,
+            ),
+        ),
+        edgeLayoutStyleDemoState = EdgeLayoutStyleDemoState(styleInitial.decorationStyle.edgeLayoutStyle),
+    )
+}
+
+private val Brush.solidColor: Color
+    get() = (this as? SolidColor)?.value ?: Color.Unspecified
+
+private const val ContentPaddingKey = "contentPadding"
+private const val CursorColorKey = "cursorColor"
+private const val DisabledContentAlphaKey = "disabledContentAlpha"
+private const val TextStyleDemoStateKey = "textStyleDemoState"
+private const val BorderStyleDemoStateKey = "borderStyleDemoState"
+private const val EdgeLayoutStyleDemoStateKey = "edgeLayoutStyleDemoState"
+
+val TextFieldStyleDemoStateSaver = mapSaverSafe(
+    save = { value ->
+        mapOf(
+            ContentPaddingKey to save(value = value.contentPadding, saver = PaddingValuesSaver, scope = this),
+            CursorColorKey to save(value = value.cursorColor, saver = ColorSaver, scope = this),
+            DisabledContentAlphaKey to value.disabledContentAlpha,
+            TextStyleDemoStateKey to save(
+                value = value.textStyleDemoState,
+                saver = TextStyleDemoStateSaver,
+                scope = this,
+            ),
+            BorderStyleDemoStateKey to save(
+                value = value.borderStyleDemoState,
+                saver = BorderStyleDemoStateSaver,
+                scope = this,
+            ),
+            EdgeLayoutStyleDemoStateKey to save(
+                value = value.edgeLayoutStyleDemoState,
+                saver = EdgeLayoutStyleDemoStateSaver,
+                scope = this,
+            ),
+        )
+    },
+    restore = { map ->
+        TextFieldStyleDemoState(
+            contentPaddingInitial = map.requireRestore(key = ContentPaddingKey, saver = PaddingValuesSaver),
+            cursorColorInitial = map.requireRestore(key = CursorColorKey, saver = ColorSaver),
+            disabledContentAlphaInitial = map[DisabledContentAlphaKey] as Float,
+            textStyleDemoState = map.requireRestore(key = TextStyleDemoStateKey, saver = TextStyleDemoStateSaver),
+            borderStyleDemoState = map.requireRestore(key = BorderStyleDemoStateKey, saver = BorderStyleDemoStateSaver),
+            edgeLayoutStyleDemoState = map.requireRestore(
+                key = EdgeLayoutStyleDemoStateKey,
+                saver = EdgeLayoutStyleDemoStateSaver,
+            ),
         )
     },
 )
@@ -336,16 +439,13 @@ class TextFieldDemoControl(
         includeLabel = false,
     )
 
-    val textStyleControl = TextStyleDemoControl(
-        state = state.textStyleDemoState,
-        includeTextFieldControl = false,
-    )
+    val textFieldStyleDemoControl = TextFieldStyleDemoControl(state = state.textFieldStyleDemoState)
 
-    val textStyleControls = Control.ControlColumn(
-        name = "TextStyle",
-        controls = { textStyleControl.controls },
+    val styleControls = Control.ControlColumn(
+        name = "Style",
         indent = true,
-        expandedInitial = false,
+        expandedInitial = true,
+        controls = { textFieldStyleDemoControl.controls },
     )
 
     val widthControl = Control.Slider(
@@ -442,23 +542,6 @@ class TextFieldDemoControl(
         onValueChange = { state.inputTransformation = it },
     )
 
-    val contentPaddingControl = paddingValuesControls(
-        name = "Content padding",
-        value = { state.contentPadding },
-        onValueChange = { state.contentPadding = it },
-    )
-
-    val styleControls = Control.ControlColumn(
-        name = "Style",
-        indent = true,
-        expandedInitial = true,
-        controls = {
-            persistentListOf(
-                contentPaddingControl,
-            )
-        },
-    )
-
     val keyboardControls = persistentListOf(
         keyboardTypeControl,
         keyboardCapitalizationControl,
@@ -479,20 +562,22 @@ class TextFieldDemoControl(
             )
         }
 
-    val edgeContentControl = EdgeContentDemoControl(state.edgeContentState)
+    val edgeLayoutStyleDemoControl = EdgeLayoutStyleDemoControl(
+        state = state.textFieldStyleDemoState.edgeLayoutStyleDemoState,
+        edgeContentState = state.edgeContentState,
+    )
 
     val edgeContentControls = Control.ControlColumn(
         name = "Edge content",
         indent = true,
         expandedInitial = false,
-        controls = { edgeContentControl.controls },
+        controls = { edgeLayoutStyleDemoControl.controls },
     )
 
     val controls
         get() = buildList<Control> {
             add(textFieldControl)
             add(styleControls)
-            add(textStyleControls)
             add(widthControl)
             add(enabledControl)
             add(edgeContentControls)
@@ -510,6 +595,58 @@ class TextFieldDemoControl(
             state.width = width
         }
     }
+}
+
+/**
+ * Controls for a [TextFieldStyleDemoState], except its edge layout, which a demo with edge content edits with an
+ * [EdgeLayoutStyleDemoControl]. Leave out [includeDecorationControls] when the component draws its own decoration.
+ */
+@Stable
+class TextFieldStyleDemoControl(
+    val state: TextFieldStyleDemoState,
+    includeDecorationControls: Boolean = true,
+) {
+    val contentPaddingControl = paddingValuesControls(
+        name = "Content padding",
+        value = { state.contentPadding },
+        onValueChange = { state.contentPadding = it },
+    )
+
+    val cursorColorControl = Control.Color(
+        name = "Cursor color",
+        color = { state.cursorColor },
+        onColorChange = { state.cursorColor = it },
+    )
+
+    val disabledContentAlphaControl = Control.Slider(
+        name = "Disabled content alpha",
+        value = { state.disabledContentAlpha },
+        onValueChange = { state.disabledContentAlpha = it },
+    )
+
+    val borderStyleDemoControl = BorderStyleDemoControl(state = state.borderStyleDemoState)
+
+    val borderStyleDemoControls = Control.ControlColumn(
+        name = "Border",
+        indent = true,
+        controls = { borderStyleDemoControl.controls },
+    )
+
+    val textStyleDemoControl = TextStyleDemoControl(state = state.textStyleDemoState)
+
+    val textStyleDemoControls = Control.ControlColumn(
+        name = "Text style",
+        indent = true,
+        controls = { textStyleDemoControl.controls },
+    )
+
+    val controls: PersistentList<Control> = buildList {
+        if (includeDecorationControls) add(contentPaddingControl)
+        add(cursorColorControl)
+        add(disabledContentAlphaControl)
+        if (includeDecorationControls) add(borderStyleDemoControls)
+        add(textStyleDemoControls)
+    }.toPersistentList()
 }
 
 @Preview

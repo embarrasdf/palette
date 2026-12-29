@@ -10,7 +10,6 @@ import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -25,6 +24,7 @@ import com.embarrasdf.palette.components.demo.control.paddingValuesControls
 import com.embarrasdf.palette.components.demo.core.SurfaceStyleDemoControl
 import com.embarrasdf.palette.components.demo.core.SurfaceStyleDemoState
 import com.embarrasdf.palette.components.demo.core.SurfaceStyleDemoStateSaver
+import com.embarrasdf.palette.components.demo.util.rememberThemedSaveable
 import com.embarrasdf.palette.components.menu.DropdownMenu
 import com.embarrasdf.palette.components.menu.DropdownMenuAnimationStyle
 import com.embarrasdf.palette.components.menu.DropdownMenuItem
@@ -106,7 +106,7 @@ internal fun DropdownMenuDemoItems(
 @Composable
 fun rememberDropdownMenuDemoState(
     styleInitial: DropdownMenuStyle = PaletteTheme.component.menu.dropdownMenu,
-): DropdownMenuDemoState = rememberSaveable(saver = DropdownMenuDemoStateSaver) {
+): DropdownMenuDemoState = rememberThemedSaveable(saver = DropdownMenuDemoStateSaver) {
     DropdownMenuDemoState(styleInitial = styleInitial)
 }
 

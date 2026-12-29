@@ -9,9 +9,11 @@ import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Stable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.tooling.preview.Preview
@@ -21,9 +23,14 @@ import androidx.compose.ui.unit.dp
 import com.embarrasdf.palette.components.core.Text
 import com.embarrasdf.palette.components.demo.DemoScope
 import com.embarrasdf.palette.components.demo.control.Control
+import com.embarrasdf.palette.components.demo.control.paddingValuesControls
+import com.embarrasdf.palette.components.demo.util.rememberThemedSaveable
 import com.embarrasdf.palette.components.layout.PeekSheetAnchor
 import com.embarrasdf.palette.components.layout.PeekSheetState
+import com.embarrasdf.palette.components.layout.PeekSheetStyle
 import com.embarrasdf.palette.components.media.MediaControlSheet
+import com.embarrasdf.palette.components.media.MediaControlSheetStyle
+import com.embarrasdf.palette.components.util.PaddingValuesSaver
 import com.embarrasdf.palette.components.util.mapSaverSafe
 import com.embarrasdf.palette.components.util.requireRestore
 import com.embarrasdf.palette.components.util.save
@@ -77,7 +84,8 @@ fun DemoScope.MediaControlSheetDemo(
         },
         state = sheetState,
         style = style.copy(
-            controlBarStyle = style.controlBarStyle.copy(contentPadding = barState.contentPadding),
+            controlBarStyle = barState.mediaControlBarStyle(style.controlBarStyle),
+            peekSheetStyle = PeekSheetStyle(contentPadding = state.sheetContentPadding),
         ),
         expandedContentSize = DpSize(width = Dp.Infinity, height = maxHeight / 2f),
         modifier = modifier
@@ -113,26 +121,32 @@ private fun SheetValues(
 
 @Composable
 fun rememberMediaControlSheetDemoState(
-    contentPaddingInitial: PaddingValues =
-        PaletteTheme.component.media.mediaControlSheet.controlBarStyle.contentPadding,
-): MediaControlSheetDemoState = rememberSaveable(saver = MediaControlSheetDemoStateSaver) {
+    styleInitial: MediaControlSheetStyle = PaletteTheme.component.media.mediaControlSheet,
+): MediaControlSheetDemoState = rememberThemedSaveable(saver = MediaControlSheetDemoStateSaver) {
     MediaControlSheetDemoState(
-        mediaControlBarDemoState = MediaControlBarDemoState(contentPaddingInitial = contentPaddingInitial),
+        sheetContentPaddingInitial = styleInitial.peekSheetStyle.contentPadding,
+        mediaControlBarDemoState = MediaControlBarDemoState(styleInitial.controlBarStyle),
     )
 }
 
 @Stable
 class MediaControlSheetDemoState(
+    sheetContentPaddingInitial: PaddingValues = PaddingValues(),
     val mediaControlBarDemoState: MediaControlBarDemoState = MediaControlBarDemoState(),
     val peekSheetState: PeekSheetState = PeekSheetState(initialValue = PeekSheetAnchor.Peek),
-)
+) {
+    var sheetContentPadding by mutableStateOf(sheetContentPaddingInitial)
+        internal set
+}
 
+private const val SheetContentPaddingKey = "sheetContentPadding"
 private const val MediaControlBarDemoStateKey = "mediaControlBarDemoState"
 private const val PeekSheetStateKey = "peekSheetState"
 
 val MediaControlSheetDemoStateSaver = mapSaverSafe(
     save = { value ->
         mapOf(
+            SheetContentPaddingKey to save(value = value.sheetContentPadding, saver = PaddingValuesSaver, scope = this),
             MediaControlBarDemoStateKey to save(
                 value = value.mediaControlBarDemoState,
                 saver = MediaControlBarDemoStateSaver,
@@ -143,6 +157,7 @@ val MediaControlSheetDemoStateSaver = mapSaverSafe(
     },
     restore = { map ->
         MediaControlSheetDemoState(
+            sheetContentPaddingInitial = map.requireRestore(key = SheetContentPaddingKey, saver = PaddingValuesSaver),
             mediaControlBarDemoState = map.requireRestore(
                 key = MediaControlBarDemoStateKey,
                 saver = MediaControlBarDemoStateSaver,
@@ -161,6 +176,19 @@ fun rememberMediaControlSheetDemoControl(
 class MediaControlSheetDemoControl(
     val state: MediaControlSheetDemoState,
 ) {
+    val sheetContentPaddingControl = paddingValuesControls(
+        name = "Sheet content padding",
+        value = { state.sheetContentPadding },
+        onValueChange = { state.sheetContentPadding = it },
+    )
+
+    val styleControls = Control.ControlColumn(
+        name = "Style",
+        indent = true,
+        expandedInitial = true,
+        controls = { persistentListOf(sheetContentPaddingControl) },
+    )
+
     val mediaControlBarDemoControl = MediaControlBarDemoControl(
         state = state.mediaControlBarDemoState,
         includeProgressControl = false,
@@ -175,6 +203,7 @@ class MediaControlSheetDemoControl(
     )
 
     val controls = persistentListOf<Control>(
+        styleControls,
         mediaControlBarDemoControls,
     )
 }

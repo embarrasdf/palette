@@ -3,21 +3,18 @@ package com.embarrasdf.palette.components.demo.core
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Stable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
+import com.embarrasdf.palette.components.core.ButtonStyle
 import com.embarrasdf.palette.components.core.Text
 import com.embarrasdf.palette.components.core.ToggleButton
 import com.embarrasdf.palette.components.core.ToggleButtonStyle
 import com.embarrasdf.palette.components.core.copy
 import com.embarrasdf.palette.components.demo.DemoScope
 import com.embarrasdf.palette.components.demo.control.Control
-import com.embarrasdf.palette.components.demo.control.enumControl
+import com.embarrasdf.palette.components.demo.util.rememberThemedSaveable
 import com.embarrasdf.palette.components.util.mapSaverSafe
 import com.embarrasdf.palette.components.util.requireRestore
 import com.embarrasdf.palette.components.util.save
@@ -51,12 +48,15 @@ fun DemoScope.ToggleButtonDemo(
     modifier: Modifier = Modifier,
     state: ToggleButtonDemoState = rememberToggleButtonDemoState(),
 ) {
-    val contentColor = state.buttonStyle.demoContentColor.toColor()
+    val token = state.buttonStyleTokenDemoState.token
+    val contentColor = token.demoContentColor.toColor()
     val textStyle = PaletteTheme.component.core.text.headline.copy(color = contentColor)
     ToggleButton(
         value = state.toggleDemoState.value,
         onValueChange = { state.toggleDemoState.value = it },
-        style = ToggleButtonStyle(buttonStyle = PaletteTheme.component.core.button[state.buttonStyle]),
+        style = ToggleButtonStyle(
+            buttonStyle = state.buttonStyleTokenDemoState.buttonStyle(PaletteTheme.component.core.button[token]),
+        ),
         enabled = state.toggleDemoState.enabled,
         modifier = modifier,
     ) { isOn ->
@@ -65,32 +65,46 @@ fun DemoScope.ToggleButtonDemo(
 }
 
 @Composable
-fun rememberToggleButtonDemoState(): ToggleButtonDemoState =
-    rememberSaveable(saver = ToggleButtonDemoStateSaver) { ToggleButtonDemoState() }
+fun rememberToggleButtonDemoState(
+    stylesInitial: Map<ButtonStyleToken, ButtonStyle> = buttonStylesByToken(),
+): ToggleButtonDemoState = rememberThemedSaveable(saver = ToggleButtonDemoStateSaver) {
+    ToggleButtonDemoState(
+        buttonStyleTokenDemoState = ButtonStyleTokenDemoState(
+            tokenInitial = ButtonStyleToken.Secondary,
+            buttonStyleDemoStates = stylesInitial.mapValues { (_, style) -> ButtonStyleDemoState(style) },
+        ),
+    )
+}
 
 @Stable
 class ToggleButtonDemoState(
     val toggleDemoState: ToggleDemoState = ToggleDemoState(),
-    buttonStyleInitial: ButtonStyleToken = ButtonStyleToken.Secondary,
-) {
-    var buttonStyle by mutableStateOf(buttonStyleInitial)
-        internal set
-}
+    val buttonStyleTokenDemoState: ButtonStyleTokenDemoState = ButtonStyleTokenDemoState(
+        tokenInitial = ButtonStyleToken.Secondary,
+    ),
+)
 
 private const val ToggleDemoStateKey = "toggleDemoState"
-private const val ButtonStyleKey = "buttonStyle"
+private const val ButtonStyleTokenDemoStateKey = "buttonStyleTokenDemoState"
 
 val ToggleButtonDemoStateSaver = mapSaverSafe(
     save = { value ->
         mapOf(
             ToggleDemoStateKey to save(value = value.toggleDemoState, saver = ToggleDemoStateSaver, scope = this),
-            ButtonStyleKey to value.buttonStyle.name,
+            ButtonStyleTokenDemoStateKey to save(
+                value = value.buttonStyleTokenDemoState,
+                saver = ButtonStyleTokenDemoStateSaver,
+                scope = this,
+            ),
         )
     },
     restore = { map ->
         ToggleButtonDemoState(
             toggleDemoState = map.requireRestore(key = ToggleDemoStateKey, saver = ToggleDemoStateSaver),
-            buttonStyleInitial = ButtonStyleToken.valueOf(map[ButtonStyleKey] as String),
+            buttonStyleTokenDemoState = map.requireRestore(
+                key = ButtonStyleTokenDemoStateKey,
+                saver = ButtonStyleTokenDemoStateSaver,
+            ),
         )
     },
 )
@@ -103,7 +117,7 @@ fun rememberToggleButtonDemoControl(state: ToggleButtonDemoState = rememberToggl
 class ToggleButtonDemoControl(
     val state: ToggleButtonDemoState,
 ) {
-    val toggleDemoControl = ToggleDemoControl(state.toggleDemoState)
+    val toggleDemoControl = ToggleDemoControl(state = state.toggleDemoState, includeStyleControls = false)
 
     val toggleControls = Control.ControlColumn(
         name = "Toggle",
@@ -112,23 +126,18 @@ class ToggleButtonDemoControl(
         controls = { toggleDemoControl.controls },
     )
 
-    val buttonStyleControl = enumControl(
-        name = "Button style",
-        values = { ButtonStyleToken.entries },
-        selectedValue = { state.buttonStyle },
-        onValueChange = { state.buttonStyle = it },
-    )
+    val buttonStyleTokenDemoControl = ButtonStyleTokenDemoControl(state = state.buttonStyleTokenDemoState)
 
-    val styleControls = Control.ControlColumn(
-        name = "Style",
+    val buttonStyleTokenDemoControls = Control.ControlColumn(
+        name = "Button",
         indent = true,
         expandedInitial = true,
-        controls = { persistentListOf(buttonStyleControl) },
+        controls = { buttonStyleTokenDemoControl.controls },
     )
 
     val controls: PersistentList<Control> = persistentListOf(
         toggleControls,
-        styleControls,
+        buttonStyleTokenDemoControls,
     )
 }
 

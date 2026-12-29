@@ -1,18 +1,18 @@
 package com.embarrasdf.palette.components.demo.auth
 
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
+import com.embarrasdf.palette.components.auth.AuthButtonStyle
 import com.embarrasdf.palette.components.auth.AuthState
 import com.embarrasdf.palette.components.auth.LogInButton
 import com.embarrasdf.palette.components.auth.LogInButtonStyle
 import com.embarrasdf.palette.components.demo.DemoScope
+import com.embarrasdf.palette.components.demo.util.rememberThemedSaveable
 import com.embarrasdf.palette.components.util.mapSaverSafe
 import com.embarrasdf.palette.components.util.requireRestore
 import com.embarrasdf.palette.components.util.save
@@ -58,14 +58,13 @@ fun DemoScope.LogInButtonDemo(
 
 @Composable
 fun rememberLogInButtonDemoState(
-    contentPaddingInitial: PaddingValues =
-        PaletteTheme.component.auth.logInButton.authButtonStyle.buttonStyle.contentPadding,
-): LogInButtonDemoState = rememberSaveable(saver = LogInButtonDemoStateSaver) {
+    stylesInitial: Map<AuthButtonStyleToken, AuthButtonStyle> = authButtonStylesByToken(),
+): LogInButtonDemoState = rememberThemedSaveable(saver = LogInButtonDemoStateSaver) {
     LogInButtonDemoState(
         authButtonDemoState = AuthButtonDemoState(
             authStateInitial = AuthState.LoggedOut,
             styleInitial = AuthButtonStyleToken.Primary,
-            contentPaddingInitial = contentPaddingInitial,
+            textButtonStyleDemoStates = stylesInitial.mapValues { (_, style) -> style.toTextButtonStyleDemoState() },
         ),
     )
 }

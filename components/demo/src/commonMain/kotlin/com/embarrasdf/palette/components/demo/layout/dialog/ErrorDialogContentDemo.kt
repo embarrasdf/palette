@@ -6,12 +6,12 @@ import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import com.embarrasdf.palette.components.demo.DemoScope
 import com.embarrasdf.palette.components.demo.control.Control
+import com.embarrasdf.palette.components.demo.util.rememberThemedSaveable
 import com.embarrasdf.palette.components.layout.dialog.ErrorDialogContent
 import com.embarrasdf.palette.components.layout.dialog.ErrorDialogContentStyle
 import com.embarrasdf.palette.components.util.mapSaverSafe
@@ -61,7 +61,7 @@ fun DemoScope.ErrorDialogContentDemo(
 @Composable
 fun rememberErrorDialogContentDemoState(
     styleInitial: ErrorDialogContentStyle = PaletteTheme.component.layout.errorDialogContent,
-): ErrorDialogContentDemoState = rememberSaveable(saver = ErrorDialogContentDemoStateSaver) {
+): ErrorDialogContentDemoState = rememberThemedSaveable(saver = ErrorDialogContentDemoStateSaver) {
     ErrorDialogContentDemoState(
         dialogContentDemoState = DialogContentDemoState(
             styleInitial = styleInitial.dialogContentStyle,

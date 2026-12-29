@@ -1,6 +1,5 @@
 package com.embarrasdf.palette.components.demo.core
 
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
@@ -12,7 +11,6 @@ import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -26,12 +24,11 @@ import com.embarrasdf.palette.components.core.SecureTextFieldStyle
 import com.embarrasdf.palette.components.demo.DemoScope
 import com.embarrasdf.palette.components.demo.control.Control
 import com.embarrasdf.palette.components.demo.control.enumControl
-import com.embarrasdf.palette.components.demo.control.paddingValuesControls
 import com.embarrasdf.palette.components.demo.layout.EdgePlacementDemoControl
 import com.embarrasdf.palette.components.demo.layout.EdgePlacementDemoState
 import com.embarrasdf.palette.components.demo.layout.EdgePlacementDemoStateSaver
 import com.embarrasdf.palette.components.demo.layout.EdgeSlotDemoState
-import com.embarrasdf.palette.components.util.PaddingValuesSaver
+import com.embarrasdf.palette.components.demo.util.rememberThemedSaveable
 import com.embarrasdf.palette.components.util.mapSaverSafe
 import com.embarrasdf.palette.components.util.requireRestore
 import com.embarrasdf.palette.components.util.save
@@ -75,9 +72,8 @@ fun DemoScope.SecureTextFieldDemo(
     SecureTextField(
         state = state.textFieldState,
         style = style.copy(
-            textFieldStyle = style.textFieldStyle.copy(
-                decorationStyle = style.textFieldStyle.decorationStyle.copy(contentPadding = state.contentPadding),
-            ),
+            textFieldStyle = state.textFieldStyleDemoState.textFieldStyle,
+            revealToggleStyle = state.revealToggleDemoState.revealToggleStyle(style.revealToggleStyle),
             revealTogglePlacement = state.revealTogglePlacementState.placement,
             obfuscationCharacter = state.obfuscationCharacter,
         ),
@@ -112,17 +108,15 @@ enum class SecureAutofillContentType(val contentType: ContentType) {
 fun rememberSecureTextFieldDemoState(
     initialText: String = "hunter2",
     style: SecureTextFieldStyle = PaletteTheme.component.core.secureTextField,
-): SecureTextFieldDemoState = rememberSaveable(saver = SecureTextFieldDemoStateSaver) {
+): SecureTextFieldDemoState = rememberThemedSaveable(saver = SecureTextFieldDemoStateSaver) {
     SecureTextFieldDemoState(
         initialText = initialText,
-        contentPaddingInitial = style.textFieldStyle.decorationStyle.contentPadding,
+        textFieldStyleDemoState = TextFieldStyleDemoState(styleInitial = style.textFieldStyle),
+        revealToggleDemoState = RevealToggleDemoState(style.revealToggleStyle),
         obfuscationCharacterInitial = style.obfuscationCharacter,
         revealTogglePlacementState = EdgePlacementDemoState(
             edgeInitial = style.revealTogglePlacement.edge,
-            slot = EdgeSlotDemoState(
-                alignmentInitial = style.revealTogglePlacement.slotStyle.alignment,
-                spacingInitial = style.revealTogglePlacement.slotStyle.spacing,
-            ),
+            slot = EdgeSlotDemoState(style.revealTogglePlacement.slotStyle),
         ),
     )
 }
@@ -138,8 +132,8 @@ class SecureTextFieldDemoState(
     obfuscationModeInitial: ObfuscationMode = ObfuscationMode.System,
     revealToggleInitial: Boolean = true,
     autofillContentTypeInitial: SecureAutofillContentType = SecureAutofillContentType.Password,
-    contentPaddingInitial: PaddingValues = PaddingValues(),
     obfuscationCharacterInitial: Char = SecureTextFieldDefaults.ObfuscationCharacter,
+    val textFieldStyleDemoState: TextFieldStyleDemoState = TextFieldStyleDemoState(),
     val revealToggleDemoState: RevealToggleDemoState = RevealToggleDemoState(),
     val revealTogglePlacementState: EdgePlacementDemoState = EdgePlacementDemoState(),
 ) {
@@ -157,8 +151,6 @@ class SecureTextFieldDemoState(
         internal set
     var autofillContentType by mutableStateOf(autofillContentTypeInitial)
         internal set
-    var contentPadding by mutableStateOf(contentPaddingInitial)
-        internal set
     var obfuscationCharacter by mutableStateOf(obfuscationCharacterInitial)
         internal set
 }
@@ -171,7 +163,7 @@ private const val ReadOnlyKey = "readOnly"
 private const val ObfuscationModeKey = "obfuscationMode"
 private const val RevealToggleKey = "revealToggle"
 private const val AutofillContentTypeKey = "autofillContentType"
-private const val ContentPaddingKey = "contentPadding"
+private const val TextFieldStyleDemoStateKey = "textFieldStyleDemoState"
 private const val ObfuscationCharacterKey = "obfuscationCharacter"
 private const val RevealToggleDemoStateKey = "revealToggleDemoState"
 private const val RevealTogglePlacementKey = "revealTogglePlacement"
@@ -187,7 +179,11 @@ val SecureTextFieldDemoStateSaver = mapSaverSafe(
             ObfuscationModeKey to value.obfuscationMode.name,
             RevealToggleKey to value.revealToggle,
             AutofillContentTypeKey to value.autofillContentType.name,
-            ContentPaddingKey to save(value = value.contentPadding, saver = PaddingValuesSaver, scope = this),
+            TextFieldStyleDemoStateKey to save(
+                value = value.textFieldStyleDemoState,
+                saver = TextFieldStyleDemoStateSaver,
+                scope = this,
+            ),
             ObfuscationCharacterKey to value.obfuscationCharacter.toString(),
             RevealToggleDemoStateKey to save(
                 value = value.revealToggleDemoState,
@@ -211,7 +207,10 @@ val SecureTextFieldDemoStateSaver = mapSaverSafe(
             obfuscationModeInitial = ObfuscationMode.valueOf(map[ObfuscationModeKey] as String),
             revealToggleInitial = map[RevealToggleKey] as Boolean,
             autofillContentTypeInitial = SecureAutofillContentType.valueOf(map[AutofillContentTypeKey] as String),
-            contentPaddingInitial = map.requireRestore(key = ContentPaddingKey, saver = PaddingValuesSaver),
+            textFieldStyleDemoState = map.requireRestore(
+                key = TextFieldStyleDemoStateKey,
+                saver = TextFieldStyleDemoStateSaver,
+            ),
             obfuscationCharacterInitial = (map[ObfuscationCharacterKey] as String).single(),
             revealToggleDemoState = map.requireRestore(
                 key = RevealToggleDemoStateKey,
@@ -272,10 +271,12 @@ class SecureTextFieldDemoControl(
         onValueChange = { state.autofillContentType = it },
     )
 
-    val contentPaddingControl = paddingValuesControls(
-        name = "Content padding",
-        value = { state.contentPadding },
-        onValueChange = { state.contentPadding = it },
+    val textFieldStyleDemoControl = TextFieldStyleDemoControl(state = state.textFieldStyleDemoState)
+
+    val textFieldStyleDemoControls = Control.ControlColumn(
+        name = "Text field",
+        indent = true,
+        controls = { textFieldStyleDemoControl.controls },
     )
 
     val obfuscationCharacterControl = Control.CharField(
@@ -290,7 +291,6 @@ class SecureTextFieldDemoControl(
         expandedInitial = true,
         controls = {
             persistentListOf(
-                contentPaddingControl,
                 obfuscationCharacterControl,
             )
         },
@@ -332,6 +332,7 @@ class SecureTextFieldDemoControl(
     val controls = persistentListOf(
         textFieldControl,
         styleControls,
+        textFieldStyleDemoControls,
         widthControl,
         enabledControl,
         readOnlyControl,

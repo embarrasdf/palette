@@ -6,7 +6,6 @@ import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
@@ -15,6 +14,7 @@ import com.embarrasdf.palette.components.demo.control.Control
 import com.embarrasdf.palette.components.demo.core.TextStyleDemoControl
 import com.embarrasdf.palette.components.demo.core.TextStyleDemoState
 import com.embarrasdf.palette.components.demo.core.TextStyleDemoStateSaver
+import com.embarrasdf.palette.components.demo.util.rememberThemedSaveable
 import com.embarrasdf.palette.components.layout.dialog.IndeterminateProgressDialogContent
 import com.embarrasdf.palette.components.layout.dialog.IndeterminateProgressDialogContentStyle
 import com.embarrasdf.palette.components.util.mapSaverSafe
@@ -67,19 +67,18 @@ fun DemoScope.IndeterminateProgressDialogContentDemo(
 fun rememberIndeterminateProgressDialogContentDemoState(
     styleInitial: IndeterminateProgressDialogContentStyle =
         PaletteTheme.component.layout.indeterminateProgressDialogContent,
-): IndeterminateProgressDialogContentDemoState = rememberSaveable(
-    saver = IndeterminateProgressDialogContentDemoStateSaver,
-) {
-    IndeterminateProgressDialogContentDemoState(
-        dialogContentDemoState = DialogContentDemoState(
-            styleInitial = styleInitial.dialogContentStyle,
-            title = TextFieldState("Doing something"),
-        ),
-        progressIndicatorStyleDemoState = TextStyleDemoState(
-            textStyleInitial = styleInitial.progressIndicatorStyle.textStyle,
-        ),
-    )
-}
+): IndeterminateProgressDialogContentDemoState =
+    rememberThemedSaveable(saver = IndeterminateProgressDialogContentDemoStateSaver) {
+        IndeterminateProgressDialogContentDemoState(
+            dialogContentDemoState = DialogContentDemoState(
+                styleInitial = styleInitial.dialogContentStyle,
+                title = TextFieldState("Doing something"),
+            ),
+            progressIndicatorStyleDemoState = TextStyleDemoState(
+                textStyleInitial = styleInitial.progressIndicatorStyle.textStyle,
+            ),
+        )
+    }
 
 @Stable
 class IndeterminateProgressDialogContentDemoState(

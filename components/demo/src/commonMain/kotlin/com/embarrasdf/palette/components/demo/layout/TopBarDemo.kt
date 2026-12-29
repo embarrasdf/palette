@@ -6,7 +6,6 @@ import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -17,6 +16,7 @@ import com.embarrasdf.palette.components.core.Button
 import com.embarrasdf.palette.components.core.Text
 import com.embarrasdf.palette.components.demo.DemoScope
 import com.embarrasdf.palette.components.demo.control.Control
+import com.embarrasdf.palette.components.demo.util.rememberThemedSaveable
 import com.embarrasdf.palette.components.layout.TopBar
 import com.embarrasdf.palette.components.layout.TopBarStyle
 import com.embarrasdf.palette.components.navigation.BackNavigationButton
@@ -83,7 +83,7 @@ private fun TopBarDemoTitle() {
 
 @Composable
 fun rememberTopBarDemoState(styleInitial: TopBarStyle = PaletteTheme.component.layout.topBar): TopBarDemoState =
-    rememberSaveable(saver = TopBarDemoStateSaver) {
+    rememberThemedSaveable(saver = TopBarDemoStateSaver) {
         TopBarDemoState(
             spacingInitial = styleInitial.spacing,
             minHeightInitial = styleInitial.minHeight,

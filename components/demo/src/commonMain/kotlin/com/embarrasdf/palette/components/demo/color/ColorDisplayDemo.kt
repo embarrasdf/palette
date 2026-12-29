@@ -8,7 +8,6 @@ import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -27,6 +26,7 @@ import com.embarrasdf.palette.components.demo.core.BorderStyleDemoStateSaver
 import com.embarrasdf.palette.components.demo.core.ShapeTypeDemoControl
 import com.embarrasdf.palette.components.demo.core.ShapeTypeDemoState
 import com.embarrasdf.palette.components.demo.core.ShapeTypeDemoStateSaver
+import com.embarrasdf.palette.components.demo.util.rememberThemedSaveable
 import com.embarrasdf.palette.components.util.ColorSaver
 import com.embarrasdf.palette.components.util.mapSaverSafe
 import com.embarrasdf.palette.components.util.requireRestore
@@ -58,13 +58,9 @@ fun DemoScope.ColorDisplayDemo(
     modifier: Modifier = Modifier,
     state: ColorDisplayDemoState = rememberColorDisplayDemoState(),
 ) {
-    val shape = state.shapeTypeDemoState.shape
     ColorDisplay(
         color = state.color,
-        style = ColorDisplayStyle(
-            shape = shape,
-            borderStyle = state.borderStyleDemoState.borderStyle(shape = shape),
-        ),
+        style = state.colorDisplayStyleDemoState.colorDisplayStyle,
         modifier = modifier
             .align(Alignment.Center)
             .size(state.size),
@@ -75,14 +71,10 @@ fun DemoScope.ColorDisplayDemo(
 fun rememberColorDisplayDemoState(
     styleInitial: ColorDisplayStyle = PaletteTheme.component.color.colorDisplay,
     colorInitial: Color = PaletteTheme.semantic.color.primary,
-): ColorDisplayDemoState = rememberSaveable(saver = ColorDisplayDemoStateSaver) {
+): ColorDisplayDemoState = rememberThemedSaveable(saver = ColorDisplayDemoStateSaver) {
     ColorDisplayDemoState(
         colorInitial = colorInitial,
-        shapeTypeDemoState = ShapeTypeDemoState(shapeInitial = styleInitial.shape),
-        borderStyleDemoState = BorderStyleDemoState(
-            borderStyleInitial =
-            styleInitial.borderStyle ?: BorderStyle(width = 1.dp),
-        ),
+        colorDisplayStyleDemoState = ColorDisplayStyleDemoState(styleInitial),
     )
 }
 
@@ -90,8 +82,7 @@ fun rememberColorDisplayDemoState(
 class ColorDisplayDemoState(
     colorInitial: Color = Color.Unspecified,
     sizeInitial: Dp = 128.dp,
-    val shapeTypeDemoState: ShapeTypeDemoState = ShapeTypeDemoState(),
-    val borderStyleDemoState: BorderStyleDemoState = BorderStyleDemoState(),
+    val colorDisplayStyleDemoState: ColorDisplayStyleDemoState = ColorDisplayStyleDemoState(),
 ) {
     var color by mutableStateOf(colorInitial)
         internal set
@@ -101,14 +92,63 @@ class ColorDisplayDemoState(
 
 private const val ColorKey = "color"
 private const val SizeKey = "size"
-private const val ShapeTypeDemoStateKey = "shapeTypeDemoState"
-private const val BorderStyleDemoStateKey = "borderStyleDemoState"
+private const val ColorDisplayStyleDemoStateKey = "colorDisplayStyleDemoState"
 
 val ColorDisplayDemoStateSaver = mapSaverSafe(
     save = { value ->
         mapOf(
             ColorKey to save(value = value.color, saver = ColorSaver, scope = this),
             SizeKey to value.size.value,
+            ColorDisplayStyleDemoStateKey to save(
+                value = value.colorDisplayStyleDemoState,
+                saver = ColorDisplayStyleDemoStateSaver,
+                scope = this,
+            ),
+        )
+    },
+    restore = { map ->
+        ColorDisplayDemoState(
+            colorInitial = map.requireRestore(key = ColorKey, saver = ColorSaver),
+            sizeInitial = (map[SizeKey] as Float).dp,
+            colorDisplayStyleDemoState = map.requireRestore(
+                key = ColorDisplayStyleDemoStateKey,
+                saver = ColorDisplayStyleDemoStateSaver,
+            ),
+        )
+    },
+)
+
+/** The editable values of a [ColorDisplayStyle]. The border follows the display's shape. */
+@Stable
+class ColorDisplayStyleDemoState(
+    val shapeTypeDemoState: ShapeTypeDemoState = ShapeTypeDemoState(),
+    val borderStyleDemoState: BorderStyleDemoState = BorderStyleDemoState(),
+) {
+    val colorDisplayStyle: ColorDisplayStyle
+        get() {
+            val shape = shapeTypeDemoState.shape
+            return ColorDisplayStyle(
+                shape = shape,
+                borderStyle = borderStyleDemoState.borderStyle(shape = shape),
+            )
+        }
+
+    constructor(
+        styleInitial: ColorDisplayStyle,
+    ) : this(
+        shapeTypeDemoState = ShapeTypeDemoState(shapeInitial = styleInitial.shape),
+        borderStyleDemoState = BorderStyleDemoState(
+            borderStyleInitial = styleInitial.borderStyle ?: BorderStyle(width = 1.dp),
+        ),
+    )
+}
+
+private const val ShapeTypeDemoStateKey = "shapeTypeDemoState"
+private const val BorderStyleDemoStateKey = "borderStyleDemoState"
+
+val ColorDisplayStyleDemoStateSaver = mapSaverSafe(
+    save = { value ->
+        mapOf(
             ShapeTypeDemoStateKey to save(
                 value = value.shapeTypeDemoState,
                 saver = ShapeTypeDemoStateSaver,
@@ -122,9 +162,7 @@ val ColorDisplayDemoStateSaver = mapSaverSafe(
         )
     },
     restore = { map ->
-        ColorDisplayDemoState(
-            colorInitial = map.requireRestore(key = ColorKey, saver = ColorSaver),
-            sizeInitial = (map[SizeKey] as Float).dp,
+        ColorDisplayStyleDemoState(
             shapeTypeDemoState = map.requireRestore(key = ShapeTypeDemoStateKey, saver = ShapeTypeDemoStateSaver),
             borderStyleDemoState = map.requireRestore(key = BorderStyleDemoStateKey, saver = BorderStyleDemoStateSaver),
         )
@@ -153,6 +191,26 @@ class ColorDisplayDemoControl(
         valueRange = { 16f..256f },
     )
 
+    val colorDisplayStyleDemoControl = ColorDisplayStyleDemoControl(state = state.colorDisplayStyleDemoState)
+
+    val styleControls = Control.ControlColumn(
+        name = "Style",
+        indent = true,
+        expandedInitial = true,
+        controls = { colorDisplayStyleDemoControl.controls },
+    )
+
+    val controls: PersistentList<Control> = persistentListOf(
+        colorControl,
+        sizeControl,
+        styleControls,
+    )
+}
+
+@Stable
+class ColorDisplayStyleDemoControl(
+    val state: ColorDisplayStyleDemoState,
+) {
     val shapeTypeDemoControl = ShapeTypeDemoControl(state = state.shapeTypeDemoState)
 
     val shapeTypeDemoControls = Control.ControlColumn(
@@ -169,22 +227,9 @@ class ColorDisplayDemoControl(
         controls = { borderStyleDemoControl.controls },
     )
 
-    val styleControls = Control.ControlColumn(
-        name = "Style",
-        indent = true,
-        expandedInitial = true,
-        controls = {
-            persistentListOf(
-                shapeTypeDemoControls,
-                borderStyleDemoControls,
-            )
-        },
-    )
-
     val controls: PersistentList<Control> = persistentListOf(
-        colorControl,
-        sizeControl,
-        styleControls,
+        shapeTypeDemoControls,
+        borderStyleDemoControls,
     )
 }
 

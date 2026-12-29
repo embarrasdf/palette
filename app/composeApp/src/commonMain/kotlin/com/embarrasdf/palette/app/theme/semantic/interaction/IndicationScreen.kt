@@ -4,11 +4,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Stable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import com.embarrasdf.palette.app.demo.DemoTopBar
 import com.embarrasdf.palette.components.demo.control.Control
@@ -16,10 +12,7 @@ import com.embarrasdf.palette.components.demo.control.enumControl
 import com.embarrasdf.palette.components.demo.core.ButtonDemo
 import com.embarrasdf.palette.components.demo.core.ButtonDemoControl
 import com.embarrasdf.palette.components.demo.core.ButtonDemoState
-import com.embarrasdf.palette.components.demo.core.ButtonDemoStateSaver
-import com.embarrasdf.palette.components.util.mapSaverSafe
-import com.embarrasdf.palette.components.util.requireRestore
-import com.embarrasdf.palette.components.util.save
+import com.embarrasdf.palette.components.demo.core.rememberButtonDemoState
 import com.embarrasdf.palette.theme.components.demo.Demo
 import com.embarrasdf.palette.theme.components.layout.Scaffold
 import com.embarrasdf.palette.theme.control.ThemeController
@@ -67,49 +60,21 @@ fun IndicationScreen(
 }
 
 @Composable
-fun rememberIndicationScreenState(themeState: ThemeState): IndicationScreenState {
-    return rememberSaveable(
-        themeState,
-        saver = indicationScreenStateSaver(themeState),
-    ) {
-        IndicationScreenState(
-            themeState = themeState,
-            buttonDemoStateInitial = ButtonDemoState(),
-        )
-    }
+fun rememberIndicationScreenState(
+    themeState: ThemeState,
+    buttonDemoState: ButtonDemoState = rememberButtonDemoState(),
+): IndicationScreenState = remember(themeState, buttonDemoState) {
+    IndicationScreenState(themeState = themeState, buttonDemoState = buttonDemoState)
 }
 
 @Stable
 class IndicationScreenState(
     val themeState: ThemeState,
-    buttonDemoStateInitial: ButtonDemoState,
+    val buttonDemoState: ButtonDemoState,
 ) {
     val interactionScheme: InteractionScheme
         get() = themeState.semantic.interaction
-
-    var buttonDemoState by mutableStateOf(buttonDemoStateInitial)
-        internal set
 }
-
-private const val ButtonDemoStateKey = "buttonDemoState"
-
-fun indicationScreenStateSaver(themeState: ThemeState) = mapSaverSafe(
-    save = { state ->
-        mapOf(
-            ButtonDemoStateKey to save(
-                value = state.buttonDemoState,
-                saver = ButtonDemoStateSaver,
-                scope = this,
-            ),
-        )
-    },
-    restore = { map ->
-        IndicationScreenState(
-            themeState = themeState,
-            buttonDemoStateInitial = map.requireRestore(key = ButtonDemoStateKey, saver = ButtonDemoStateSaver),
-        )
-    },
-)
 
 @Composable
 fun rememberIndicationScreenControl(

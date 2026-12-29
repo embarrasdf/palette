@@ -1,6 +1,5 @@
 package com.embarrasdf.palette.components.demo.navigation
 
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
@@ -8,7 +7,6 @@ import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -19,13 +17,15 @@ import com.embarrasdf.palette.components.core.ChevronIconStyle
 import com.embarrasdf.palette.components.core.Sizing
 import com.embarrasdf.palette.components.demo.DemoScope
 import com.embarrasdf.palette.components.demo.control.Control
-import com.embarrasdf.palette.components.demo.control.paddingValuesControls
+import com.embarrasdf.palette.components.demo.core.ButtonStyleDemoControl
+import com.embarrasdf.palette.components.demo.core.ButtonStyleDemoState
+import com.embarrasdf.palette.components.demo.core.ButtonStyleDemoStateSaver
 import com.embarrasdf.palette.components.demo.core.IconDemoControl
 import com.embarrasdf.palette.components.demo.core.IconDemoState
 import com.embarrasdf.palette.components.demo.core.IconDemoStateSaver
+import com.embarrasdf.palette.components.demo.util.rememberThemedSaveable
 import com.embarrasdf.palette.components.navigation.BackNavigationButton
 import com.embarrasdf.palette.components.navigation.BackNavigationButtonStyle
-import com.embarrasdf.palette.components.util.PaddingValuesSaver
 import com.embarrasdf.palette.components.util.mapSaverSafe
 import com.embarrasdf.palette.components.util.requireRestore
 import com.embarrasdf.palette.components.util.save
@@ -60,7 +60,7 @@ fun DemoScope.BackNavigationButtonDemo(
     BackNavigationButton(
         onClick = {},
         style = style.copy(
-            buttonStyle = style.buttonStyle.copy(contentPadding = state.contentPadding),
+            buttonStyle = state.buttonStyleDemoState.buttonStyle(style.buttonStyle),
             chevronIconStyle = ChevronIconStyle(iconStyle = state.iconDemoState.iconStyle),
             size = Sizing.Fixed(state.size),
         ),
@@ -73,13 +73,10 @@ fun DemoScope.BackNavigationButtonDemo(
 @Composable
 fun rememberBackNavigationButtonDemoState(
     styleInitial: BackNavigationButtonStyle = PaletteTheme.component.navigation.backNavigationButton,
-): BackNavigationButtonDemoState = rememberSaveable(saver = BackNavigationButtonDemoStateSaver) {
+): BackNavigationButtonDemoState = rememberThemedSaveable(saver = BackNavigationButtonDemoStateSaver) {
     BackNavigationButtonDemoState(
-        contentPaddingInitial = styleInitial.buttonStyle.contentPadding,
-        iconDemoState = IconDemoState(
-            fixedSizeInitial = 16.dp,
-            colorInitial = styleInitial.chevronIconStyle.iconStyle.color,
-        ),
+        buttonStyleDemoState = ButtonStyleDemoState(styleInitial.buttonStyle),
+        iconDemoState = IconDemoState(styleInitial = styleInitial.chevronIconStyle.iconStyle),
     )
 }
 
@@ -87,20 +84,18 @@ fun rememberBackNavigationButtonDemoState(
 class BackNavigationButtonDemoState(
     enabledInitial: Boolean = true,
     sizeInitial: Dp = 48.dp,
-    contentPaddingInitial: PaddingValues = PaddingValues(),
+    val buttonStyleDemoState: ButtonStyleDemoState = ButtonStyleDemoState(),
     val iconDemoState: IconDemoState = IconDemoState(),
 ) {
     var enabled by mutableStateOf(enabledInitial)
         internal set
     var size by mutableStateOf(sizeInitial)
         internal set
-    var contentPadding by mutableStateOf(contentPaddingInitial)
-        internal set
 }
 
 private const val EnabledKey = "enabled"
 private const val SizeKey = "size"
-private const val ContentPaddingKey = "contentPadding"
+private const val ButtonStyleDemoStateKey = "buttonStyleDemoState"
 private const val IconDemoStateKey = "iconDemoState"
 
 val BackNavigationButtonDemoStateSaver = mapSaverSafe(
@@ -108,7 +103,11 @@ val BackNavigationButtonDemoStateSaver = mapSaverSafe(
         mapOf(
             EnabledKey to value.enabled,
             SizeKey to value.size.value,
-            ContentPaddingKey to save(value = value.contentPadding, saver = PaddingValuesSaver, scope = this),
+            ButtonStyleDemoStateKey to save(
+                value = value.buttonStyleDemoState,
+                saver = ButtonStyleDemoStateSaver,
+                scope = this,
+            ),
             IconDemoStateKey to save(
                 value = value.iconDemoState,
                 saver = IconDemoStateSaver,
@@ -120,7 +119,7 @@ val BackNavigationButtonDemoStateSaver = mapSaverSafe(
         BackNavigationButtonDemoState(
             enabledInitial = map[EnabledKey] as Boolean,
             sizeInitial = (map[SizeKey] as Float).dp,
-            contentPaddingInitial = map.requireRestore(key = ContentPaddingKey, saver = PaddingValuesSaver),
+            buttonStyleDemoState = map.requireRestore(key = ButtonStyleDemoStateKey, saver = ButtonStyleDemoStateSaver),
             iconDemoState = map.requireRestore(key = IconDemoStateKey, saver = IconDemoStateSaver),
         )
     },
@@ -148,10 +147,16 @@ class BackNavigationButtonDemoControl(
         valueRange = { 16f..128f },
     )
 
-    val contentPaddingControl = paddingValuesControls(
-        name = "Content padding",
-        value = { state.contentPadding },
-        onValueChange = { state.contentPadding = it },
+    val buttonStyleDemoControl = ButtonStyleDemoControl(
+        state = state.buttonStyleDemoState,
+        includeMinWidthControl = false,
+        includeMinHeightControl = false,
+    )
+
+    val buttonStyleDemoControls = Control.ControlColumn(
+        name = "Button",
+        indent = true,
+        controls = { buttonStyleDemoControl.controls },
     )
 
     val iconDemoControl = IconDemoControl(state = state.iconDemoState)
@@ -169,7 +174,6 @@ class BackNavigationButtonDemoControl(
         controls = {
             persistentListOf(
                 sizeControl,
-                contentPaddingControl,
             )
         },
     )
@@ -177,6 +181,7 @@ class BackNavigationButtonDemoControl(
     val controls: PersistentList<Control> = persistentListOf(
         enabledControl,
         styleControls,
+        buttonStyleDemoControls,
         iconDemoControls,
     )
 }

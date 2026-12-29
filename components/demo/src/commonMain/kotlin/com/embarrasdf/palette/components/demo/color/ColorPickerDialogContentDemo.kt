@@ -8,7 +8,6 @@ import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -24,6 +23,7 @@ import com.embarrasdf.palette.components.demo.control.paddingValuesControls
 import com.embarrasdf.palette.components.demo.layout.dialog.ConfirmCancelButtonRowDemoControl
 import com.embarrasdf.palette.components.demo.layout.dialog.ConfirmCancelButtonRowDemoState
 import com.embarrasdf.palette.components.demo.layout.dialog.ConfirmCancelButtonRowDemoStateSaver
+import com.embarrasdf.palette.components.demo.util.rememberThemedSaveable
 import com.embarrasdf.palette.components.util.PaddingValuesSaver
 import com.embarrasdf.palette.components.util.mapSaverSafe
 import com.embarrasdf.palette.components.util.requireRestore
@@ -63,9 +63,9 @@ fun DemoScope.ColorPickerDialogContentDemo(
         onConfirm = {},
         onDismissRequest = {},
         style = style.copy(
-            colorPickerStyle = style.colorPickerStyle.copy(spacing = pickerState.spacing),
-            confirmCancelButtonRowStyle = style.confirmCancelButtonRowStyle.copy(
-                spacing = state.confirmCancelButtonRowDemoState.spacing,
+            colorPickerStyle = pickerState.colorPickerStyle,
+            confirmCancelButtonRowStyle = state.confirmCancelButtonRowDemoState.confirmCancelButtonRowStyle(
+                style.confirmCancelButtonRowStyle,
             ),
             spacing = state.spacing,
             padding = state.padding,
@@ -80,18 +80,16 @@ fun DemoScope.ColorPickerDialogContentDemo(
 fun rememberColorPickerDialogContentDemoState(
     styleInitial: ColorPickerDialogContentStyle = PaletteTheme.component.color.colorPickerDialogContent,
     colorInitial: Color = PaletteTheme.semantic.color.primary,
-): ColorPickerDialogContentDemoState = rememberSaveable(saver = ColorPickerDialogContentDemoStateSaver) {
+): ColorPickerDialogContentDemoState = rememberThemedSaveable(saver = ColorPickerDialogContentDemoStateSaver) {
     ColorPickerDialogContentDemoState(
         spacingInitial = styleInitial.spacing,
         paddingInitial = styleInitial.padding,
         buttonRowSpacingInitial = styleInitial.buttonRowSpacing,
         colorPickerDemoState = ColorPickerDemoState(
             colorInitial = colorInitial,
-            spacingInitial = styleInitial.colorPickerStyle.spacing,
+            styleInitial = styleInitial.colorPickerStyle,
         ),
-        confirmCancelButtonRowDemoState = ConfirmCancelButtonRowDemoState(
-            spacingInitial = styleInitial.confirmCancelButtonRowStyle.spacing,
-        ),
+        confirmCancelButtonRowDemoState = ConfirmCancelButtonRowDemoState(styleInitial.confirmCancelButtonRowStyle),
     )
 }
 

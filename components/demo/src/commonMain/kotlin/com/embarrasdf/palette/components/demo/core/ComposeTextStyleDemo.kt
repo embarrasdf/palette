@@ -11,6 +11,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.TextUnitType
 import androidx.compose.ui.unit.sp
+import com.embarrasdf.palette.components.core.Text
 import com.embarrasdf.palette.components.demo.control.Control
 import com.embarrasdf.palette.components.demo.control.enumControl
 import com.embarrasdf.palette.components.util.mapSaverSafe
@@ -150,7 +151,8 @@ class ComposeTextStyleDemoControl(
         name = "Letter spacing",
         value = { state.letterSpacing ?: 0f },
         onValueChange = { state.letterSpacing = it },
-        valueRange = { -10f..10f },
+        // Text fields crash when the spacing is wider than a character at the smallest font size.
+        valueRange = { -4f..10f },
     )
 
     val controls = persistentListOf(

@@ -1,6 +1,5 @@
 package com.embarrasdf.palette.components.demo.auth
 
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
@@ -8,19 +7,21 @@ import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import com.embarrasdf.palette.components.auth.AuthButton
 import com.embarrasdf.palette.components.auth.AuthButtonStyle
+import com.embarrasdf.palette.components.auth.AuthButtonTextStyle
 import com.embarrasdf.palette.components.auth.AuthState
 import com.embarrasdf.palette.components.demo.DemoScope
 import com.embarrasdf.palette.components.demo.control.Control
 import com.embarrasdf.palette.components.demo.control.enumControl
-import com.embarrasdf.palette.components.demo.control.paddingValuesControls
-import com.embarrasdf.palette.components.util.PaddingValuesSaver
+import com.embarrasdf.palette.components.demo.core.TextButtonStyleDemoControl
+import com.embarrasdf.palette.components.demo.core.TextButtonStyleDemoState
+import com.embarrasdf.palette.components.demo.core.TextButtonStyleDemoStateSaver
+import com.embarrasdf.palette.components.demo.util.rememberThemedSaveable
 import com.embarrasdf.palette.components.util.mapSaverSafe
 import com.embarrasdf.palette.components.util.requireRestore
 import com.embarrasdf.palette.components.util.save
@@ -67,25 +68,35 @@ fun DemoScope.AuthButtonDemo(
 @Composable
 fun rememberAuthButtonDemoState(
     authStateInitial: AuthState = AuthState.LoggedOut,
-    styleInitial: AuthButtonStyleToken = AuthButtonStyleToken.Secondary,
-    contentPaddingInitial: PaddingValues =
-        PaletteTheme.component.auth.authButton[styleInitial].buttonStyle.contentPadding,
-): AuthButtonDemoState = rememberSaveable(
-    saver = AuthButtonDemoStateSaver,
-) {
+    styleTokenInitial: AuthButtonStyleToken = AuthButtonStyleToken.Secondary,
+    stylesInitial: Map<AuthButtonStyleToken, AuthButtonStyle> = authButtonStylesByToken(),
+): AuthButtonDemoState = rememberThemedSaveable(saver = AuthButtonDemoStateSaver) {
     AuthButtonDemoState(
         authStateInitial = authStateInitial,
-        styleInitial = styleInitial,
-        contentPaddingInitial = contentPaddingInitial,
+        styleInitial = styleTokenInitial,
+        textButtonStyleDemoStates = stylesInitial.mapValues { (_, style) -> style.toTextButtonStyleDemoState() },
     )
 }
 
+/** The theme's [AuthButtonStyle] for each token. */
+@Suppress("UnnecessaryComposable") // The rule misses the composable index operator.
+@Composable
+fun authButtonStylesByToken(): Map<AuthButtonStyleToken, AuthButtonStyle> =
+    AuthButtonStyleToken.entries.associateWith { PaletteTheme.component.auth.authButton[it] }
+
+internal fun AuthButtonStyle.toTextButtonStyleDemoState() = TextButtonStyleDemoState(
+    buttonStyleInitial = buttonStyle,
+    textStyleInitial = authButtonTextStyle.textStyle,
+)
+
+/** Each style token keeps its own edited values. */
 @Stable
 class AuthButtonDemoState(
     authStateInitial: AuthState,
     styleInitial: AuthButtonStyleToken,
     enabledInitial: Boolean = true,
-    contentPaddingInitial: PaddingValues = PaddingValues(),
+    val textButtonStyleDemoStates: Map<AuthButtonStyleToken, TextButtonStyleDemoState> =
+        AuthButtonStyleToken.entries.associateWith { TextButtonStyleDemoState() },
 ) {
     var authState by mutableStateOf(authStateInitial)
         internal set
@@ -96,19 +107,19 @@ class AuthButtonDemoState(
     var enabled by mutableStateOf(enabledInitial)
         internal set
 
-    var contentPadding by mutableStateOf(contentPaddingInitial)
-        internal set
-
-    /** [style] with the values edited in this demo. */
-    fun authButtonStyle(style: AuthButtonStyle): AuthButtonStyle = style.copy(
-        buttonStyle = style.buttonStyle.copy(contentPadding = contentPadding),
-    )
+    /** [style] with the values edited for the selected token. */
+    fun authButtonStyle(style: AuthButtonStyle): AuthButtonStyle {
+        val state = textButtonStyleDemoStates.getValue(this.style)
+        return style.copy(
+            buttonStyle = state.buttonStyleDemoState.buttonStyle(style.buttonStyle),
+            authButtonTextStyle = AuthButtonTextStyle(textStyle = state.textStyleDemoState.textStyle),
+        )
+    }
 }
 
 private const val AuthStateKey = "authState"
 private const val StyleKey = "style"
 private const val EnabledKey = "enabled"
-private const val ContentPaddingKey = "contentPadding"
 
 val AuthButtonDemoStateSaver = mapSaverSafe(
     save = { value ->
@@ -116,15 +127,18 @@ val AuthButtonDemoStateSaver = mapSaverSafe(
             AuthStateKey to value.authState,
             StyleKey to value.style,
             EnabledKey to value.enabled,
-            ContentPaddingKey to save(value = value.contentPadding, saver = PaddingValuesSaver, scope = this),
-        )
+        ) + value.textButtonStyleDemoStates.map { (token, state) ->
+            token.name to save(value = state, saver = TextButtonStyleDemoStateSaver, scope = this)
+        }
     },
     restore = { map ->
         AuthButtonDemoState(
             authStateInitial = map[AuthStateKey] as AuthState,
             styleInitial = map[StyleKey] as AuthButtonStyleToken,
             enabledInitial = map[EnabledKey] as Boolean,
-            contentPaddingInitial = map.requireRestore(key = ContentPaddingKey, saver = PaddingValuesSaver),
+            textButtonStyleDemoStates = AuthButtonStyleToken.entries.associateWith { token ->
+                map.requireRestore(key = token.name, saver = TextButtonStyleDemoStateSaver)
+            },
         )
     },
 )
@@ -158,11 +172,9 @@ class AuthButtonDemoControl(
         onValueChange = { state.style = it },
     )
 
-    val contentPaddingControl = paddingValuesControls(
-        name = "Content padding",
-        value = { state.contentPadding },
-        onValueChange = { state.contentPadding = it },
-    )
+    val textButtonStyleDemoControls = state.textButtonStyleDemoStates.mapValues { (_, state) ->
+        TextButtonStyleDemoControl(state = state)
+    }
 
     val styleControls = Control.ControlColumn(
         name = "Style",
@@ -171,7 +183,10 @@ class AuthButtonDemoControl(
         controls = {
             persistentListOf(
                 styleTokenControl,
-                contentPaddingControl,
+                Control.ControlColumn(
+                    indent = false,
+                    controls = { textButtonStyleDemoControls.getValue(state.style).controls },
+                ),
             )
         },
     )

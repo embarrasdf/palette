@@ -7,7 +7,6 @@ import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -17,6 +16,7 @@ import com.embarrasdf.palette.components.core.CheckboxStyle
 import com.embarrasdf.palette.components.demo.DemoScope
 import com.embarrasdf.palette.components.demo.control.Control
 import com.embarrasdf.palette.components.demo.control.paddingValuesControls
+import com.embarrasdf.palette.components.demo.util.rememberThemedSaveable
 import com.embarrasdf.palette.components.util.PaddingValuesSaver
 import com.embarrasdf.palette.components.util.mapSaverSafe
 import com.embarrasdf.palette.components.util.requireRestore
@@ -48,11 +48,13 @@ fun DemoScope.CheckboxDemo(
     modifier: Modifier = Modifier,
     state: CheckboxDemoState = rememberCheckboxDemoState(),
 ) {
+    val style = PaletteTheme.component.core.checkbox
     val toggleState = state.toggleDemoState
     Checkbox(
         isChecked = toggleState.value,
         onCheckedChange = { toggleState.value = it },
-        style = PaletteTheme.component.core.checkbox.copy(
+        style = style.copy(
+            toggleStyle = toggleState.toggleStyle(style.toggleStyle),
             textStyle = state.textStyleDemoState.textStyle,
             contentPadding = state.contentPadding,
         ),
@@ -64,9 +66,10 @@ fun DemoScope.CheckboxDemo(
 
 @Composable
 fun rememberCheckboxDemoState(styleInitial: CheckboxStyle = PaletteTheme.component.core.checkbox): CheckboxDemoState =
-    rememberSaveable(saver = CheckboxDemoStateSaver) {
+    rememberThemedSaveable(saver = CheckboxDemoStateSaver) {
         CheckboxDemoState(
             contentPaddingInitial = styleInitial.contentPadding,
+            toggleDemoState = ToggleDemoState(styleInitial = styleInitial.toggleStyle),
             textStyleDemoState = TextStyleDemoState(textStyleInitial = styleInitial.textStyle),
         )
     }
