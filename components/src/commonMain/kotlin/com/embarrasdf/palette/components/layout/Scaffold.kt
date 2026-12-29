@@ -86,6 +86,6 @@ private fun ScaffoldPreview() {
     Scaffold(
         topBar = { TopBar(title = { Text("Title") }) },
     ) { contentPadding ->
-        Text("Content", modifier = Modifier.padding(contentPadding))
+        Text(text = "Content", modifier = Modifier.padding(contentPadding))
     }
 }

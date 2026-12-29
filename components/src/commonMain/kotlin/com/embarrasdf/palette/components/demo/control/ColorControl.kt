@@ -104,7 +104,7 @@ private fun ColorPickerDialog(
         Surface(style = style.surfaceStyle) {
             ColorPickerDialogContent(
                 color = currentColor,
-                onColorChange = { currentColor = it },
+                onColorChange = { newColor -> currentColor = newColor },
                 onConfirm = {
                     onColorSelect(currentColor)
                     onDismissRequest()

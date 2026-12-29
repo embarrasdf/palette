@@ -33,7 +33,7 @@ fun ColorPickerDialog(
         ) {
             ColorPickerDialogContent(
                 color = currentColor,
-                onColorChange = { currentColor = it },
+                onColorChange = { newColor -> currentColor = newColor },
                 onConfirm = {
                     onColorSelect(currentColor)
                     onDismissRequest()
