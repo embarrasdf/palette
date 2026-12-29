@@ -15,6 +15,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.isSpecified
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
@@ -30,9 +32,11 @@ import com.embarrasdf.palette.components.demo.control.Control
 import com.embarrasdf.palette.components.demo.control.enumControl
 import com.embarrasdf.palette.components.demo.control.paddingValuesControls
 import com.embarrasdf.palette.components.demo.util.rememberThemedSaveable
+import com.embarrasdf.palette.components.util.ColorSaver
 import com.embarrasdf.palette.components.util.PaddingValuesSaver
 import com.embarrasdf.palette.components.util.mapSaverSafe
 import com.embarrasdf.palette.components.util.requireRestore
+import com.embarrasdf.palette.components.util.restore
 import com.embarrasdf.palette.components.util.save
 import com.embarrasdf.palette.theme.PaletteTheme
 import com.embarrasdf.palette.theme.component.core.ButtonStyleToken
@@ -75,8 +79,8 @@ fun DemoScope.ButtonDemo(
     // per variant — the same way content on a Surface is colored by whoever places it.
     val token = state.buttonStyleTokenDemoState.token
     val contentColor = token.demoContentColor.toColor()
-    SideEffect(key1 = token, key2 = contentColor) {
-        state.textDemoState.textStyleDemoState.color = contentColor
+    SideEffect(key1 = state, key2 = token, key3 = contentColor) {
+        state.onContentColorChanged(token = token, contentColor = contentColor)
     }
     val style = state.buttonStyleTokenDemoState.buttonStyle(PaletteTheme.component.core.button[token])
     Button(
@@ -128,13 +132,34 @@ class ButtonDemoState(
         initialText = "Button",
         textAlignInitial = TextAlign.Center,
     ),
+    contentColorTokenInitial: ButtonStyleToken? = null,
+    contentColorInitial: Color = Color.Unspecified,
 ) {
+    /** The token whose content color the text got last, and that color. */
+    internal var contentColorToken: ButtonStyleToken? = contentColorTokenInitial
+        private set
+    internal var contentColor: Color = contentColorInitial
+        private set
+
     var enabled by mutableStateOf(enabledInitial)
         internal set
     var maxWidth by mutableStateOf(maxWidthInitial)
         internal set
     var width by mutableStateOf(widthInitial)
         internal set
+
+    /** Gives the text [token]'s [contentColor], unless the text color was edited for the same token. */
+    internal fun onContentColorChanged(
+        token: ButtonStyleToken,
+        contentColor: Color,
+    ) {
+        val textStyleDemoState = textDemoState.textStyleDemoState
+        if (token != contentColorToken || textStyleDemoState.color == this.contentColor) {
+            textStyleDemoState.color = contentColor
+        }
+        contentColorToken = token
+        this.contentColor = contentColor
+    }
 }
 
 private const val EnabledKey = "enabled"
@@ -142,6 +167,8 @@ private const val MaxWidthKey = "maxWidth"
 private const val WidthKey = "width"
 private const val ButtonStyleTokenDemoStateKey = "buttonStyleTokenDemoState"
 private const val TextDemoStateKey = "textDemoState"
+private const val ContentColorTokenKey = "contentColorToken"
+private const val ContentColorKey = "contentColor"
 
 val ButtonDemoStateSaver = mapSaverSafe(
     save = { value ->
@@ -155,6 +182,12 @@ val ButtonDemoStateSaver = mapSaverSafe(
                 scope = this,
             ),
             TextDemoStateKey to save(value = value.textDemoState, saver = TextDemoStateSaver, scope = this),
+            ContentColorTokenKey to value.contentColorToken?.name,
+            ContentColorKey to save(
+                value = value.contentColor.takeIf { it.isSpecified },
+                saver = ColorSaver,
+                scope = this,
+            ),
         )
     },
     restore = { map ->
@@ -167,6 +200,8 @@ val ButtonDemoStateSaver = mapSaverSafe(
                 saver = ButtonStyleTokenDemoStateSaver,
             ),
             textDemoState = map.requireRestore(key = TextDemoStateKey, saver = TextDemoStateSaver),
+            contentColorTokenInitial = map[ContentColorTokenKey]?.let { ButtonStyleToken.valueOf(it as String) },
+            contentColorInitial = restore(value = map[ContentColorKey], saver = ColorSaver) ?: Color.Unspecified,
         )
     },
 )

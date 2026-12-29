@@ -73,7 +73,7 @@ reuse that demo's State and Control rather than redeclaring their properties and
   `save(value = …, saver = TheSaver, scope = this)` / `map.requireRestore(key = …, saver = TheSaver)`, rather
   than hand-serialising it field-by-field.
 - A State whose initial values come from the theme MUST be remembered with `rememberThemedSaveable` instead of
-  `rememberSaveable`, so that a theme change resets it rather than leaving values from the old theme.
+  `rememberSaveable`, so that a theme change keeps edited values and moves the others to the new theme.
 - If a needed saver does not exist, add it next to the others in `components/util` and reuse it.
 - Each `*DemoState` MUST have a `<Name>DemoStateSaver` beside it, built with `mapSaverSafe`, so its own
   demo can `rememberSaveable` it and parent demos can nest it the same way. A Saver that takes an argument

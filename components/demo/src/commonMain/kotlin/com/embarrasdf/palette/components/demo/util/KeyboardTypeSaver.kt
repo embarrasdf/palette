@@ -7,6 +7,7 @@ import androidx.compose.ui.text.input.KeyboardType
 private enum class KeyboardTypeEnum(
     val keyboardType: KeyboardType,
 ) {
+    Unspecified(KeyboardType.Unspecified),
     Text(KeyboardType.Text),
     Ascii(KeyboardType.Ascii),
     Number(KeyboardType.Number),
@@ -15,10 +16,11 @@ private enum class KeyboardTypeEnum(
     Email(KeyboardType.Email),
     Password(KeyboardType.Password),
     NumberPassword(KeyboardType.NumberPassword),
+    Decimal(KeyboardType.Decimal),
 }
 
 private fun KeyboardType.toEnum() = KeyboardTypeEnum.entries
-    .find { it.keyboardType == this } ?: KeyboardTypeEnum.Text
+    .find { it.keyboardType == this } ?: KeyboardTypeEnum.Unspecified
 
 val KeyboardTypeSaver = object : Saver<KeyboardType, Any> {
     override fun SaverScope.save(value: KeyboardType): Any? {
