@@ -9,6 +9,7 @@ import com.embarrasdf.palette.theme.semantic.format.Formats
 import com.embarrasdf.palette.theme.semantic.format.PaletteFormats
 import com.embarrasdf.palette.theme.semantic.interaction.InteractionScheme
 import com.embarrasdf.palette.theme.semantic.interaction.PaletteInteractionScheme
+import com.embarrasdf.palette.theme.semantic.layout.SemanticLayout
 import com.embarrasdf.palette.theme.semantic.motion.MotionScheme
 import com.embarrasdf.palette.theme.semantic.motion.PaletteMotionScheme
 import com.embarrasdf.palette.theme.semantic.shape.PaletteShapeScheme
@@ -21,6 +22,7 @@ data class SemanticTokens(
     val dimension: Dimension = PaletteDimension,
     val formats: Formats = PaletteFormats,
     val interaction: InteractionScheme = PaletteInteractionScheme,
+    val layout: SemanticLayout = SemanticLayout(),
     val motion: MotionScheme = PaletteMotionScheme,
     val shapeScheme: ShapeScheme = PaletteShapeScheme,
     val typography: SemanticTypography = SemanticTypography(),

@@ -13,6 +13,8 @@ import com.embarrasdf.palette.theme.semantic.format.Formats
 import com.embarrasdf.palette.theme.semantic.interaction.IndicationToken
 import com.embarrasdf.palette.theme.semantic.interaction.InteractionScheme
 import com.embarrasdf.palette.theme.semantic.interaction.toIndication
+import com.embarrasdf.palette.theme.semantic.layout.Layout
+import com.embarrasdf.palette.theme.semantic.layout.resolve
 import com.embarrasdf.palette.theme.semantic.motion.MotionScheme
 import com.embarrasdf.palette.theme.semantic.shape.ShapeScheme
 import com.embarrasdf.palette.theme.semantic.typography.Typography
@@ -50,6 +52,14 @@ object Semantic {
         @Composable
         @ReadOnlyComposable
         get() = LocalSemanticTokens.current.interaction
+
+    val layout: Layout
+        @Composable
+        @ReadOnlyComposable
+        get() {
+            val semantic = LocalSemanticTokens.current
+            return semantic.layout.resolve(semantic.dimension.spacing)
+        }
 
     val motion: MotionScheme
         @Composable

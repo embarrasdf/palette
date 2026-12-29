@@ -8,6 +8,7 @@ enum class SemanticItem : CatalogItem {
     Dimension,
     Format,
     Interaction,
+    Layout,
     Motion,
     Shape,
     Typography,

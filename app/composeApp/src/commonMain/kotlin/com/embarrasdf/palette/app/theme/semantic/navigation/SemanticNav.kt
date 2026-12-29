@@ -16,6 +16,9 @@ import com.embarrasdf.palette.app.theme.semantic.format.navigation.formatsEntryP
 import com.embarrasdf.palette.app.theme.semantic.interaction.navigation.InteractionGraph
 import com.embarrasdf.palette.app.theme.semantic.interaction.navigation.interactionEntryProvider
 import com.embarrasdf.palette.app.theme.semantic.interaction.navigation.interactionNavGraph
+import com.embarrasdf.palette.app.theme.semantic.layout.navigation.LayoutGraph
+import com.embarrasdf.palette.app.theme.semantic.layout.navigation.layoutEntryProvider
+import com.embarrasdf.palette.app.theme.semantic.layout.navigation.layoutNavGraph
 import com.embarrasdf.palette.app.theme.semantic.motion.navigation.MotionGraph
 import com.embarrasdf.palette.app.theme.semantic.motion.navigation.motionEntryProvider
 import com.embarrasdf.palette.app.theme.semantic.motion.navigation.motionNavGraph
@@ -36,6 +39,7 @@ fun NavGraphBuilder.semanticNavGraph() = navGraph(
     dimensionNavGraph()
     formatNavGraph()
     interactionNavGraph()
+    layoutNavGraph()
     motionNavGraph()
     route(ShapeRoute)
     route(TypographyRoute)
@@ -53,6 +57,7 @@ fun EntryProviderScope<NavKey>.semanticEntryProvider(
                 SemanticItem.Dimension -> navController.navigate(DimensionGraph)
                 SemanticItem.Format -> navController.navigate(FormatsGraph)
                 SemanticItem.Interaction -> navController.navigate(InteractionGraph)
+                SemanticItem.Layout -> navController.navigate(LayoutGraph)
                 SemanticItem.Motion -> navController.navigate(MotionGraph)
                 SemanticItem.Shape -> navController.navigate(ShapeRoute)
                 SemanticItem.Typography -> navController.navigate(TypographyRoute)
@@ -76,6 +81,8 @@ fun EntryProviderScope<NavKey>.semanticEntryProvider(
     formatsEntryProvider(navController, themeController)
 
     interactionEntryProvider(navController, themeController)
+
+    layoutEntryProvider(navController, themeController)
 
     motionEntryProvider(navController, themeController)
 

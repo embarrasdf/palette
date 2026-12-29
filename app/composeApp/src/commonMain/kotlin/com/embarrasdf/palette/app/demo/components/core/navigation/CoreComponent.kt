@@ -7,9 +7,13 @@ import kotlinx.serialization.Serializable
 enum class CoreComponent : CatalogItem {
     Button,
     Icon,
+    RevealToggle,
+    SecureTextField,
     Slider,
     Text,
     TextField,
+    Toggle,
+    ToggleButton,
     ;
 
     override val title = this.name
