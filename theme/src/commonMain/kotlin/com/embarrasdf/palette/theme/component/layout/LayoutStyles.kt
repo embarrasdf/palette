@@ -5,7 +5,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.text.style.TextAlign
 import com.embarrasdf.palette.components.core.copy
 import com.embarrasdf.palette.components.layout.BoxWithLabelStyle
+import com.embarrasdf.palette.components.layout.EdgeLayoutStyle
 import com.embarrasdf.palette.components.layout.FloatingActionStyle
+import com.embarrasdf.palette.components.layout.PeekSheetStyle
 import com.embarrasdf.palette.components.layout.ScaffoldStyle
 import com.embarrasdf.palette.components.layout.TopBarStyle
 import com.embarrasdf.palette.components.layout.catalog.CatalogStyle
@@ -30,6 +32,14 @@ object LayoutStyles {
     val scaffold: ScaffoldStyle
         @Composable get() = ScaffoldStyle(
             surfaceStyle = CoreStyles.surface.default,
+        )
+
+    val edgeLayout: EdgeLayoutStyle
+        @Composable get() = EdgeLayoutStyleTokenSet().toEdgeLayoutStyle()
+
+    val peekSheet: PeekSheetStyle
+        @Composable get() = PeekSheetStyle(
+            contentPadding = PaddingValues(PaletteTheme.semantic.dimension.spacing.none),
         )
 
     val floatingAction: FloatingActionStyle

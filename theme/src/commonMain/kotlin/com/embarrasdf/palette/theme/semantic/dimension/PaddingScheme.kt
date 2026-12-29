@@ -1,27 +1,17 @@
 package com.embarrasdf.palette.theme.semantic.dimension
 
-import com.embarrasdf.palette.theme.semantic.spacing.SpacingToken
-
 data class PaddingScheme(
-    val wide: PaddingValuesTokenSet,
-)
+    val tokens: Map<PaddingValuesToken, PaddingValuesTokenSet> =
+        PaddingValuesToken.entries.associateWith { it.default },
+) {
+    val wide: PaddingValuesTokenSet get() = tokenSet(PaddingValuesToken.Wide)
+}
 
-val PalettePaddingScheme = PaddingScheme(
-    wide = PaddingValuesTokenSet(
-        start = SpacingToken.Large,
-        top = SpacingToken.Small,
-        end = SpacingToken.Large,
-        bottom = SpacingToken.Small,
-    ),
-)
+val PalettePaddingScheme = PaddingScheme()
 
 fun PaddingScheme.copy(
     token: PaddingValuesToken,
     tokenSet: PaddingValuesTokenSet,
-) = this.copy(
-    wide = if (token == PaddingValuesToken.Wide) tokenSet else this.wide,
-)
+) = this.copy(tokens = tokens + (token to tokenSet))
 
-fun PaddingScheme.tokenSet(token: PaddingValuesToken): PaddingValuesTokenSet = when (token) {
-    PaddingValuesToken.Wide -> wide
-}
+fun PaddingScheme.tokenSet(token: PaddingValuesToken): PaddingValuesTokenSet = tokens.getValue(token)

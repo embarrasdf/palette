@@ -20,6 +20,7 @@ import com.embarrasdf.palette.components.media.SkipIconStyle
 import com.embarrasdf.palette.theme.PaletteTheme
 import com.embarrasdf.palette.theme.component.core.CoreStyles
 import com.embarrasdf.palette.theme.component.core.TextStyles
+import com.embarrasdf.palette.theme.component.layout.LayoutStyles
 import com.embarrasdf.palette.theme.semantic.color.ColorToken
 import com.embarrasdf.palette.theme.semantic.color.toColor
 import com.embarrasdf.palette.theme.semantic.shape.ShapeToken
@@ -105,5 +106,6 @@ object MediaStyles {
     val mediaControlSheet: MediaControlSheetStyle
         @Composable get() = MediaControlSheetStyle(
             controlBarStyle = mediaControlBar,
+            peekSheetStyle = LayoutStyles.peekSheet,
         )
 }

@@ -19,6 +19,7 @@ import com.embarrasdf.palette.components.core.Sizing
 import com.embarrasdf.palette.components.core.SliderColors
 import com.embarrasdf.palette.components.core.SliderStyle
 import com.embarrasdf.palette.components.core.SurfaceStyle
+import com.embarrasdf.palette.components.core.TextFieldDecorationStyle
 import com.embarrasdf.palette.components.core.TextFieldStyle
 import com.embarrasdf.palette.components.core.ToggleButtonStyle
 import com.embarrasdf.palette.components.core.ToggleStyle
@@ -125,4 +126,7 @@ object CoreStyles {
 
     val textField: TextFieldStyle
         @Composable get() = TextFieldStyleToken.Default.resolve()
+
+    val textFieldDecoration: TextFieldDecorationStyle
+        @Composable get() = textField.decorationStyle
 }
