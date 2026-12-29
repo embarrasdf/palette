@@ -6,12 +6,12 @@ import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import com.embarrasdf.palette.components.demo.DemoScope
 import com.embarrasdf.palette.components.demo.control.Control
+import com.embarrasdf.palette.components.demo.util.rememberThemedSaveable
 import com.embarrasdf.palette.components.layout.dialog.DeleteConfirmationDialogContent
 import com.embarrasdf.palette.components.layout.dialog.DeleteConfirmationDialogContentStyle
 import com.embarrasdf.palette.components.util.mapSaverSafe
@@ -61,13 +61,14 @@ fun DemoScope.DeleteConfirmationDialogContentDemo(
 @Composable
 fun rememberDeleteConfirmationDialogContentDemoState(
     styleInitial: DeleteConfirmationDialogContentStyle = PaletteTheme.component.layout.deleteConfirmationDialogContent,
-): DeleteConfirmationDialogContentDemoState = rememberSaveable(saver = DeleteConfirmationDialogContentDemoStateSaver) {
-    DeleteConfirmationDialogContentDemoState(
-        dialogContentDemoState = DialogContentDemoState(
-            styleInitial = styleInitial.dialogContentStyle,
-        ),
-    )
-}
+): DeleteConfirmationDialogContentDemoState =
+    rememberThemedSaveable(saver = DeleteConfirmationDialogContentDemoStateSaver) {
+        DeleteConfirmationDialogContentDemoState(
+            dialogContentDemoState = DialogContentDemoState(
+                styleInitial = styleInitial.dialogContentStyle,
+            ),
+        )
+    }
 
 @Stable
 class DeleteConfirmationDialogContentDemoState(

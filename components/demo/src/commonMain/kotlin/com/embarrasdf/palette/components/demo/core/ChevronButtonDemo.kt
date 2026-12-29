@@ -1,25 +1,21 @@
 package com.embarrasdf.palette.components.demo.core
 
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
 import com.embarrasdf.palette.components.core.ChevronButton
 import com.embarrasdf.palette.components.core.ChevronButtonStyle
 import com.embarrasdf.palette.components.core.ChevronIconStyle
 import com.embarrasdf.palette.components.demo.DemoScope
 import com.embarrasdf.palette.components.demo.control.Control
-import com.embarrasdf.palette.components.demo.control.paddingValuesControls
-import com.embarrasdf.palette.components.util.PaddingValuesSaver
+import com.embarrasdf.palette.components.demo.util.rememberThemedSaveable
 import com.embarrasdf.palette.components.util.mapSaverSafe
 import com.embarrasdf.palette.components.util.requireRestore
 import com.embarrasdf.palette.components.util.save
@@ -56,7 +52,7 @@ fun DemoScope.ChevronButtonDemo(
         direction = iconState.direction,
         onClick = {},
         style = style.copy(
-            buttonStyle = style.buttonStyle.copy(contentPadding = state.contentPadding),
+            buttonStyle = state.buttonStyleDemoState.buttonStyle(style.buttonStyle),
             chevronIconStyle = ChevronIconStyle(iconStyle = iconState.iconDemoState.iconStyle),
         ),
         enabled = state.enabled,
@@ -68,14 +64,11 @@ fun DemoScope.ChevronButtonDemo(
 @Composable
 fun rememberChevronButtonDemoState(
     styleInitial: ChevronButtonStyle = PaletteTheme.component.core.chevronButton,
-): ChevronButtonDemoState = rememberSaveable(saver = ChevronButtonDemoStateSaver) {
+): ChevronButtonDemoState = rememberThemedSaveable(saver = ChevronButtonDemoStateSaver) {
     ChevronButtonDemoState(
-        contentPaddingInitial = styleInitial.buttonStyle.contentPadding,
+        buttonStyleDemoState = ButtonStyleDemoState(styleInitial.buttonStyle),
         chevronIconDemoState = ChevronIconDemoState(
-            iconDemoState = IconDemoState(
-                fixedSizeInitial = 16.dp,
-                colorInitial = styleInitial.chevronIconStyle.iconStyle.color,
-            ),
+            iconDemoState = IconDemoState(styleInitial = styleInitial.chevronIconStyle.iconStyle),
         ),
     )
 }
@@ -83,24 +76,26 @@ fun rememberChevronButtonDemoState(
 @Stable
 class ChevronButtonDemoState(
     enabledInitial: Boolean = true,
-    contentPaddingInitial: PaddingValues = PaddingValues(),
+    val buttonStyleDemoState: ButtonStyleDemoState = ButtonStyleDemoState(),
     val chevronIconDemoState: ChevronIconDemoState = ChevronIconDemoState(),
 ) {
     var enabled by mutableStateOf(enabledInitial)
         internal set
-    var contentPadding by mutableStateOf(contentPaddingInitial)
-        internal set
 }
 
 private const val EnabledKey = "enabled"
-private const val ContentPaddingKey = "contentPadding"
+private const val ButtonStyleDemoStateKey = "buttonStyleDemoState"
 private const val ChevronIconDemoStateKey = "chevronIconDemoState"
 
 val ChevronButtonDemoStateSaver = mapSaverSafe(
     save = { value ->
         mapOf(
             EnabledKey to value.enabled,
-            ContentPaddingKey to save(value = value.contentPadding, saver = PaddingValuesSaver, scope = this),
+            ButtonStyleDemoStateKey to save(
+                value = value.buttonStyleDemoState,
+                saver = ButtonStyleDemoStateSaver,
+                scope = this,
+            ),
             ChevronIconDemoStateKey to save(
                 value = value.chevronIconDemoState,
                 saver = ChevronIconDemoStateSaver,
@@ -111,7 +106,7 @@ val ChevronButtonDemoStateSaver = mapSaverSafe(
     restore = { map ->
         ChevronButtonDemoState(
             enabledInitial = map[EnabledKey] as Boolean,
-            contentPaddingInitial = map.requireRestore(key = ContentPaddingKey, saver = PaddingValuesSaver),
+            buttonStyleDemoState = map.requireRestore(key = ButtonStyleDemoStateKey, saver = ButtonStyleDemoStateSaver),
             chevronIconDemoState = map.requireRestore(key = ChevronIconDemoStateKey, saver = ChevronIconDemoStateSaver),
         )
     },
@@ -132,10 +127,12 @@ class ChevronButtonDemoControl(
         onValueChange = { state.enabled = it },
     )
 
-    val contentPaddingControl = paddingValuesControls(
-        name = "Content padding",
-        value = { state.contentPadding },
-        onValueChange = { state.contentPadding = it },
+    val buttonStyleDemoControl = ButtonStyleDemoControl(state = state.buttonStyleDemoState)
+
+    val buttonStyleDemoControls = Control.ControlColumn(
+        name = "Button",
+        indent = true,
+        controls = { buttonStyleDemoControl.controls },
     )
 
     val chevronIconDemoControl = ChevronIconDemoControl(state = state.chevronIconDemoState)
@@ -147,20 +144,9 @@ class ChevronButtonDemoControl(
         controls = { chevronIconDemoControl.controls },
     )
 
-    val styleControls = Control.ControlColumn(
-        name = "Style",
-        indent = true,
-        expandedInitial = true,
-        controls = {
-            persistentListOf(
-                contentPaddingControl,
-            )
-        },
-    )
-
     val controls: PersistentList<Control> = persistentListOf(
         enabledControl,
-        styleControls,
+        buttonStyleDemoControls,
         chevronIconDemoControls,
     )
 }

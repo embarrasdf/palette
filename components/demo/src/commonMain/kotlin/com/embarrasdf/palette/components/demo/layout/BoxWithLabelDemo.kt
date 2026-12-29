@@ -8,7 +8,6 @@ import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -23,6 +22,7 @@ import com.embarrasdf.palette.components.demo.control.paddingValuesControls
 import com.embarrasdf.palette.components.demo.core.TextStyleDemoControl
 import com.embarrasdf.palette.components.demo.core.TextStyleDemoState
 import com.embarrasdf.palette.components.demo.core.TextStyleDemoStateSaver
+import com.embarrasdf.palette.components.demo.util.rememberThemedSaveable
 import com.embarrasdf.palette.components.layout.BoxWithLabel
 import com.embarrasdf.palette.components.layout.BoxWithLabelStyle
 import com.embarrasdf.palette.components.util.ColorSaver
@@ -76,7 +76,7 @@ fun DemoScope.BoxWithLabelDemo(
 @Composable
 fun rememberBoxWithLabelDemoState(
     styleInitial: BoxWithLabelStyle = PaletteTheme.component.layout.boxWithLabel,
-): BoxWithLabelDemoState = rememberSaveable(saver = BoxWithLabelDemoStateSaver) {
+): BoxWithLabelDemoState = rememberThemedSaveable(saver = BoxWithLabelDemoStateSaver) {
     BoxWithLabelDemoState(
         spacingInitial = styleInitial.spacing,
         labelPaddingInitial = styleInitial.labelPadding,

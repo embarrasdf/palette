@@ -9,7 +9,6 @@ import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -27,6 +26,7 @@ import com.embarrasdf.palette.components.demo.core.SurfaceStyleDemoStateSaver
 import com.embarrasdf.palette.components.demo.core.TextStyleDemoControl
 import com.embarrasdf.palette.components.demo.core.TextStyleDemoState
 import com.embarrasdf.palette.components.demo.core.TextStyleDemoStateSaver
+import com.embarrasdf.palette.components.demo.util.rememberThemedSaveable
 import com.embarrasdf.palette.components.layout.dialog.DialogContent
 import com.embarrasdf.palette.components.layout.dialog.DialogContentStyle
 import com.embarrasdf.palette.components.util.PaddingValuesSaver
@@ -75,7 +75,7 @@ fun DemoScope.DialogContentDemo(
 @Composable
 fun rememberDialogContentDemoState(
     styleInitial: DialogContentStyle = PaletteTheme.component.layout.dialogContent,
-): DialogContentDemoState = rememberSaveable(saver = DialogContentDemoStateSaver) {
+): DialogContentDemoState = rememberThemedSaveable(saver = DialogContentDemoStateSaver) {
     DialogContentDemoState(styleInitial = styleInitial)
 }
 
@@ -117,9 +117,7 @@ class DialogContentDemoState(
         ),
         titleStyleDemoState = TextStyleDemoState(textStyleInitial = styleInitial.titleStyle),
         messageStyleDemoState = TextStyleDemoState(textStyleInitial = styleInitial.messageStyle),
-        confirmCancelButtonRowDemoState = ConfirmCancelButtonRowDemoState(
-            spacingInitial = styleInitial.confirmCancelButtonRowStyle.spacing,
-        ),
+        confirmCancelButtonRowDemoState = ConfirmCancelButtonRowDemoState(styleInitial.confirmCancelButtonRowStyle),
     )
 
     /** [style] with the values edited in this demo. */
@@ -131,8 +129,9 @@ class DialogContentDemoState(
             textAlign = style.messageStyle.composeTextStyle.textAlign,
         ),
         surfaceStyle = surfaceStyleDemoState.surfaceStyle(indication = style.surfaceStyle.indication),
-        confirmCancelButtonRowStyle = style.confirmCancelButtonRowStyle.copy(
-            spacing = confirmCancelButtonRowDemoState.spacing,
+        confirmButtonRowStyle = confirmCancelButtonRowDemoState.confirmButtonRowStyle(style.confirmButtonRowStyle),
+        confirmCancelButtonRowStyle = confirmCancelButtonRowDemoState.confirmCancelButtonRowStyle(
+            style.confirmCancelButtonRowStyle,
         ),
         spacing = spacing,
         padding = padding,

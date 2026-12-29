@@ -11,11 +11,11 @@ import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.Fill
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -25,6 +25,7 @@ import com.embarrasdf.palette.components.core.Sizing
 import com.embarrasdf.palette.components.demo.DemoScope
 import com.embarrasdf.palette.components.demo.control.Control
 import com.embarrasdf.palette.components.demo.control.enumControl
+import com.embarrasdf.palette.components.demo.util.rememberThemedSaveable
 import com.embarrasdf.palette.components.util.ColorSaver
 import com.embarrasdf.palette.components.util.mapSaverSafe
 import com.embarrasdf.palette.components.util.requireRestore
@@ -85,7 +86,7 @@ fun DemoScope.IconDemo(
 
 @Composable
 fun rememberIconDemoState(colorInitial: Color = PaletteTheme.semantic.color.primary): IconDemoState =
-    rememberSaveable(saver = IconDemoStateSaver) {
+    rememberThemedSaveable(saver = IconDemoStateSaver) {
         IconDemoState(colorInitial = colorInitial)
     }
 
@@ -104,6 +105,19 @@ class IconDemoState(
         internal set
     var color by mutableStateOf(colorInitial)
         internal set
+
+    constructor(
+        styleInitial: IconStyle,
+    ) : this(
+        sizeTypeInitial = when (styleInitial.size) {
+            is Sizing.Fixed -> SizingType.Fixed
+            is Sizing.Scale -> SizingType.Scale
+            Sizing.Fill -> SizingType.Fill
+        },
+        fixedSizeInitial = (styleInitial.size as? Sizing.Fixed)?.size ?: 48.dp,
+        scaleInitial = (styleInitial.size as? Sizing.Scale)?.fraction ?: 0.75f,
+        colorInitial = styleInitial.color,
+    )
 
     val sizing: Sizing
         get() = when (sizeType) {

@@ -8,12 +8,12 @@ import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.size
+import androidx.compose.material.icons.filled.Star
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -29,6 +29,7 @@ import com.embarrasdf.palette.components.demo.DemoScope
 import com.embarrasdf.palette.components.demo.control.Control
 import com.embarrasdf.palette.components.demo.control.enumControl
 import com.embarrasdf.palette.components.demo.util.OffsetSaver
+import com.embarrasdf.palette.components.demo.util.rememberThemedSaveable
 import com.embarrasdf.palette.components.geometry.CurveStitch
 import com.embarrasdf.palette.components.geometry.CurveStitchShape
 import com.embarrasdf.palette.components.geometry.CurveStitchStar
@@ -200,10 +201,7 @@ enum class CurveStitchDemo {
 
 @Composable
 fun rememberCurveStitchDemoState(colorInitial: Color = PaletteTheme.semantic.color.primary): CurveStitchDemoState =
-    rememberSaveable(
-        colorInitial,
-        saver = CurveStitchDemoStateSaver,
-    ) {
+    rememberThemedSaveable(saver = CurveStitchDemoStateSaver) {
         CurveStitchDemoState(colorInitial = colorInitial)
     }
 

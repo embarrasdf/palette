@@ -14,7 +14,6 @@ import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -28,6 +27,7 @@ import com.embarrasdf.palette.components.demo.control.Control
 import com.embarrasdf.palette.components.demo.core.SurfaceStyleDemoControl
 import com.embarrasdf.palette.components.demo.core.SurfaceStyleDemoState
 import com.embarrasdf.palette.components.demo.core.SurfaceStyleDemoStateSaver
+import com.embarrasdf.palette.components.demo.util.rememberThemedSaveable
 import com.embarrasdf.palette.components.layout.FloatingAction
 import com.embarrasdf.palette.components.layout.Scaffold
 import com.embarrasdf.palette.components.layout.ScaffoldStyle
@@ -119,7 +119,7 @@ private fun ScaffoldDemoNavigationBar() {
 fun rememberScaffoldDemoState(
     styleInitial: ScaffoldStyle = PaletteTheme.component.layout.scaffold,
     borderStyleInitial: BorderStyle = PaletteTheme.component.core.border.surface,
-): ScaffoldDemoState = rememberSaveable(saver = ScaffoldDemoStateSaver) {
+): ScaffoldDemoState = rememberThemedSaveable(saver = ScaffoldDemoStateSaver) {
     ScaffoldDemoState(
         surfaceStyleDemoState = SurfaceStyleDemoState(
             surfaceStyleInitial = styleInitial.surfaceStyle,

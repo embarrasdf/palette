@@ -1,12 +1,12 @@
 package com.embarrasdf.palette.components.demo
 
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -14,6 +14,9 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
+import com.embarrasdf.palette.components.core.Text
+import com.embarrasdf.palette.components.core.TextField
+import com.embarrasdf.palette.components.core.TextFieldStyle
 import com.embarrasdf.palette.components.demo.control.Control
 import com.embarrasdf.palette.components.demo.control.enumControl
 import com.embarrasdf.palette.components.demo.core.TextDemo
@@ -24,6 +27,8 @@ import com.embarrasdf.palette.components.demo.core.TextFieldDemo
 import com.embarrasdf.palette.components.demo.core.TextFieldDemoControl
 import com.embarrasdf.palette.components.demo.core.TextFieldDemoState
 import com.embarrasdf.palette.components.demo.core.TextFieldDemoStateSaver
+import com.embarrasdf.palette.components.demo.core.TextFieldStyleDemoState
+import com.embarrasdf.palette.components.demo.core.textFieldDemoStyle
 import com.embarrasdf.palette.components.demo.geometry.CartesianGridScaleState
 import com.embarrasdf.palette.components.demo.geometry.CircleDemo
 import com.embarrasdf.palette.components.demo.geometry.CircleDemoControl
@@ -41,6 +46,10 @@ import com.embarrasdf.palette.components.demo.geometry.SphereDemoControl
 import com.embarrasdf.palette.components.demo.geometry.SphereDemoState
 import com.embarrasdf.palette.components.demo.geometry.SphereDemoStateSaver
 import com.embarrasdf.palette.components.demo.geometry.circleDemoStateSaver
+import com.embarrasdf.palette.components.demo.util.rememberThemedSaveable
+import com.embarrasdf.palette.components.geometry.CurveStitch
+import com.embarrasdf.palette.components.geometry.Grid
+import com.embarrasdf.palette.components.geometry.Sphere
 import com.embarrasdf.palette.components.util.mapSaverSafe
 import com.embarrasdf.palette.components.util.requireRestore
 import com.embarrasdf.palette.components.util.save
@@ -122,9 +131,9 @@ fun rememberComponentDemoState(
 ): ComponentDemoState {
     val density = LocalDensity.current
     val color = PaletteTheme.semantic.color.primary
-    return rememberSaveable(
+    val textFieldStyle = textFieldDemoStyle()
+    return rememberThemedSaveable(
         density,
-        color,
         saver = componentDemoStateSaver(
             density = density,
             color = color,
@@ -134,6 +143,7 @@ fun rememberComponentDemoState(
             density = density,
             color = color,
             componentDemoTypeInitial = componentDemoTypeInitial,
+            textFieldStyle = textFieldStyle,
         )
     }
 }
@@ -143,6 +153,7 @@ class ComponentDemoState(
     density: Density,
     color: Color,
     componentDemoTypeInitial: ComponentDemoType = ComponentDemoType.Circle,
+    textFieldStyle: TextFieldStyle = TextFieldStyle(),
     circleDemoStateInitial: CircleDemoState = CircleDemoState(
         density = density,
         colorInitial = color,
@@ -165,7 +176,10 @@ class ComponentDemoState(
     ),
     textDemoStateInitial: TextDemoState = TextDemoState(),
     textFieldDemoStateInitial: TextFieldDemoState = TextFieldDemoState(
-        initialText = "Hello world",
+        textFieldStyleDemoState = TextFieldStyleDemoState(
+            styleInitial = textFieldStyle,
+            demoTextFieldState = TextFieldState("Hello world"),
+        ),
     ),
 ) {
     var demoType by mutableStateOf(componentDemoTypeInitial)

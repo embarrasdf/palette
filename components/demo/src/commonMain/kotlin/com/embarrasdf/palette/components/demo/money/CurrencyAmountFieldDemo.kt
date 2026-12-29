@@ -14,7 +14,6 @@ import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -25,7 +24,15 @@ import com.embarrasdf.palette.components.core.Text
 import com.embarrasdf.palette.components.demo.DemoScope
 import com.embarrasdf.palette.components.demo.control.Control
 import com.embarrasdf.palette.components.demo.control.paddingValuesControls
+import com.embarrasdf.palette.components.demo.core.TextFieldStyleDemoControl
+import com.embarrasdf.palette.components.demo.core.TextFieldStyleDemoState
+import com.embarrasdf.palette.components.demo.core.TextFieldStyleDemoStateSaver
+import com.embarrasdf.palette.components.demo.core.TextStyleDemoControl
+import com.embarrasdf.palette.components.demo.core.TextStyleDemoState
+import com.embarrasdf.palette.components.demo.core.TextStyleDemoStateSaver
+import com.embarrasdf.palette.components.demo.util.rememberThemedSaveable
 import com.embarrasdf.palette.components.money.CurrencyAmountField
+import com.embarrasdf.palette.components.money.CurrencyAmountFieldStyle
 import com.embarrasdf.palette.components.util.PaddingValuesSaver
 import com.embarrasdf.palette.components.util.mapSaverSafe
 import com.embarrasdf.palette.components.util.requireRestore
@@ -94,7 +101,9 @@ fun DemoScope.CurrencyAmountFieldDemo(
             )
         }
         CurrencyAmountField(
-            style = PaletteTheme.component.money.currencyAmountField.copy(
+            style = CurrencyAmountFieldStyle(
+                textFieldStyle = state.textFieldStyleDemoState.textFieldStyle,
+                placeholderStyle = state.placeholderStyleDemoState.textStyle,
                 padding = state.padding,
                 spacing = state.spacing,
             ),
@@ -108,13 +117,14 @@ fun DemoScope.CurrencyAmountFieldDemo(
 @Composable
 fun rememberCurrencyAmountFieldDemoState(
     initialText: String = "",
-    paddingInitial: PaddingValues = PaletteTheme.component.money.currencyAmountField.padding,
-    spacingInitial: Dp = PaletteTheme.component.money.currencyAmountField.spacing,
-): CurrencyAmountFieldDemoState = rememberSaveable(saver = CurrencyAmountFieldDemoStateSaver) {
+    styleInitial: CurrencyAmountFieldStyle = PaletteTheme.component.money.currencyAmountField,
+): CurrencyAmountFieldDemoState = rememberThemedSaveable(saver = CurrencyAmountFieldDemoStateSaver) {
     CurrencyAmountFieldDemoState(
         textFieldState = TextFieldState(initialText = initialText),
-        paddingInitial = paddingInitial,
-        spacingInitial = spacingInitial,
+        paddingInitial = styleInitial.padding,
+        spacingInitial = styleInitial.spacing,
+        textFieldStyleDemoState = TextFieldStyleDemoState(styleInitial = styleInitial.textFieldStyle),
+        placeholderStyleDemoState = TextStyleDemoState(textStyleInitial = styleInitial.placeholderStyle),
     )
 }
 
@@ -124,6 +134,8 @@ class CurrencyAmountFieldDemoState(
     enabledInitial: Boolean = true,
     paddingInitial: PaddingValues = PaddingValues(),
     spacingInitial: Dp = 8.dp,
+    val textFieldStyleDemoState: TextFieldStyleDemoState = TextFieldStyleDemoState(),
+    val placeholderStyleDemoState: TextStyleDemoState = TextStyleDemoState(),
 ) {
     val text: String
         get() = textFieldState.text.toString()
@@ -140,6 +152,8 @@ private const val TextFieldStateKey = "textFieldState"
 private const val EnabledKey = "enabled"
 private const val PaddingKey = "padding"
 private const val SpacingKey = "spacing"
+private const val TextFieldStyleDemoStateKey = "textFieldStyleDemoState"
+private const val PlaceholderStyleDemoStateKey = "placeholderStyleDemoState"
 
 val CurrencyAmountFieldDemoStateSaver = mapSaverSafe(
     save = { value ->
@@ -148,6 +162,16 @@ val CurrencyAmountFieldDemoStateSaver = mapSaverSafe(
             EnabledKey to value.enabled,
             PaddingKey to save(value = value.padding, saver = PaddingValuesSaver, scope = this),
             SpacingKey to value.spacing.value,
+            TextFieldStyleDemoStateKey to save(
+                value = value.textFieldStyleDemoState,
+                saver = TextFieldStyleDemoStateSaver,
+                scope = this,
+            ),
+            PlaceholderStyleDemoStateKey to save(
+                value = value.placeholderStyleDemoState,
+                saver = TextStyleDemoStateSaver,
+                scope = this,
+            ),
         )
     },
     restore = { map ->
@@ -156,6 +180,14 @@ val CurrencyAmountFieldDemoStateSaver = mapSaverSafe(
             enabledInitial = map[EnabledKey] as Boolean,
             paddingInitial = map.requireRestore(key = PaddingKey, saver = PaddingValuesSaver),
             spacingInitial = (map[SpacingKey] as Float).dp,
+            textFieldStyleDemoState = map.requireRestore(
+                key = TextFieldStyleDemoStateKey,
+                saver = TextFieldStyleDemoStateSaver,
+            ),
+            placeholderStyleDemoState = map.requireRestore(
+                key = PlaceholderStyleDemoStateKey,
+                saver = TextStyleDemoStateSaver,
+            ),
         )
     },
 )
@@ -200,9 +232,30 @@ class CurrencyAmountFieldDemoControl(
         },
     )
 
+    val textFieldStyleDemoControl = TextFieldStyleDemoControl(
+        state = state.textFieldStyleDemoState,
+        includeDecorationControls = false,
+    )
+
+    val textFieldStyleDemoControls = Control.ControlColumn(
+        name = "Text field",
+        indent = true,
+        controls = { textFieldStyleDemoControl.controls },
+    )
+
+    val placeholderStyleDemoControl = TextStyleDemoControl(state = state.placeholderStyleDemoState)
+
+    val placeholderStyleDemoControls = Control.ControlColumn(
+        name = "Placeholder style",
+        indent = true,
+        controls = { placeholderStyleDemoControl.controls },
+    )
+
     val controls = persistentListOf(
         enabledControl,
         styleControls,
+        textFieldStyleDemoControls,
+        placeholderStyleDemoControls,
     )
 }
 

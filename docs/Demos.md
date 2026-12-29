@@ -47,21 +47,24 @@ reuse that demo's State and Control rather than redeclaring their properties and
 
 - The parent State holds the child State as a constructor `val`
   (`val textDemoState: TextDemoState = TextDemoState()`). The parent's `remember…State` seeds it, from the
-  theme where relevant.
+  parent's theme style where the child has a style.
 - The parent Saver nests the child's Saver (see [Savers](#savers)).
 - The parent Control creates the child Control from the child State and puts its `controls` in an indented
   `Control.ControlColumn` named after the child ("Text", "Reveal toggle", "Placement"). Columns can nest.
 - The parent renders the child through its `DemoScope.<Child>Demo(...)` where it has one.
 - When the parent drives one of the child's inputs (a `SecureTextField`'s enabled state drives its reveal
-  toggle's), the child Control takes an `include<Name>Control: Boolean = true` flag and the parent passes
+  toggle's), or a control has no effect inside the parent (a disabled alpha in a dialog that can't be
+  disabled), the child Control takes an `include<Name>Control: Boolean = true` flag and the parent passes
   `false`, rather than showing a control that does nothing. Likewise, a child Control MAY take a label for
   a control whose meaning changes in the parent (`ToggleDemoControl(valueName = "Revealed")`).
 - A thin wrapper whose component adds nothing a demo can change beyond the component it wraps
-  (`RevealToggle` over `Toggle`) MAY expose the wrapped demo's controls directly instead of nesting them in
+  (`LogInButton` over `AuthButton`) MAY expose the wrapped demo's controls directly instead of nesting them in
   a column that would hold every control.
-- A value type that several demos edit (a `TextStyle`, an `EdgePlacement`) gets its own
+- A value type that several demos edit (a `TextStyle`, a `ButtonStyle`, an `EdgePlacement`) gets its own
   `<Type>DemoState` / `<Type>DemoControl` / `<Type>DemoStateSaver`, in the demo file of the component that
   owns the type (`EdgePlacementDemoState` lives in `EdgeLayoutDemo.kt`).
+- A demo with a style token control keeps a separate child State for each token's style, so that switching
+  tokens shows the selected token's style (`ButtonStyleTokenDemoState`).
 
 ## Savers
 
@@ -69,6 +72,8 @@ reuse that demo's State and Control rather than redeclaring their properties and
   `components/util` (`ColorSaver`, `DpSizeSaver`, `PaddingValuesSaver`, …) via
   `save(value = …, saver = TheSaver, scope = this)` / `map.requireRestore(key = …, saver = TheSaver)`, rather
   than hand-serialising it field-by-field.
+- A State whose initial values come from the theme MUST be remembered with `rememberThemedSaveable` instead of
+  `rememberSaveable`, so that a theme change resets it rather than leaving values from the old theme.
 - If a needed saver does not exist, add it next to the others in `components/util` and reuse it.
 - Each `*DemoState` MUST have a `<Name>DemoStateSaver` beside it, built with `mapSaverSafe`, so its own
   demo can `rememberSaveable` it and parent demos can nest it the same way. A Saver that takes an argument
@@ -82,5 +87,7 @@ reuse that demo's State and Control rather than redeclaring their properties and
 - A child demo's controls stay in the child's column even when they edit the parent's style (a
   `SecureTextField`'s reveal toggle placement lives under "Reveal toggle", not "Style"). The "Style"
   column is for the component's own style properties.
+- A demo SHOULD have a control for every property of its component's style, its own or through a child demo,
+  except an `Indication`, which comes from the theme.
 - Reusable control helpers (e.g. `paddingValuesControls`, `enumControl`) SHOULD be used instead of
   re-building the same control shape inline.

@@ -23,6 +23,7 @@ import com.embarrasdf.palette.components.core.Text
 import com.embarrasdf.palette.components.core.copy
 import com.embarrasdf.palette.components.demo.DemoScope
 import com.embarrasdf.palette.components.demo.control.Control
+import com.embarrasdf.palette.components.demo.control.Controls
 import com.embarrasdf.palette.components.demo.control.enumControl
 import com.embarrasdf.palette.components.layout.Edge
 import com.embarrasdf.palette.components.layout.EdgeAlignment
@@ -89,7 +90,7 @@ fun DemoScope.EdgeLayoutDemo(
     }
 
     EdgeLayout(
-        style = state.style,
+        style = state.edgeLayoutStyleDemoState.edgeLayoutStyle,
         leading = slot(Edge.Leading),
         trailing = slot(Edge.Trailing),
         top = slot(Edge.Top),
@@ -120,39 +121,18 @@ class EdgeLayoutDemoState(
     maxWidthInitial: Dp = 0.dp,
     widthInitial: Dp = 320.dp,
     val edgeContentState: EdgeContentDemoState = EdgeContentDemoState(),
-    val leading: EdgeSlotDemoState = EdgeSlotDemoState(),
-    val trailing: EdgeSlotDemoState = EdgeSlotDemoState(),
-    val top: EdgeSlotDemoState = EdgeSlotDemoState(),
-    val bottom: EdgeSlotDemoState = EdgeSlotDemoState(),
+    val edgeLayoutStyleDemoState: EdgeLayoutStyleDemoState = EdgeLayoutStyleDemoState(),
 ) {
     var maxWidth by mutableStateOf(maxWidthInitial)
         internal set
     var width by mutableStateOf(widthInitial)
         internal set
-
-    val style: EdgeLayoutStyle
-        get() = EdgeLayoutStyle(
-            leading = leading.slotStyle,
-            trailing = trailing.slotStyle,
-            top = top.slotStyle,
-            bottom = bottom.slotStyle,
-        )
-
-    fun slot(edge: Edge): EdgeSlotDemoState = when (edge) {
-        Edge.Leading -> leading
-        Edge.Trailing -> trailing
-        Edge.Top -> top
-        Edge.Bottom -> bottom
-    }
 }
 
 private const val MaxWidthKey = "maxWidth"
 private const val WidthKey = "width"
 private const val EdgeContentStateKey = "edgeContentState"
-private const val LeadingKey = "leading"
-private const val TrailingKey = "trailing"
-private const val TopKey = "top"
-private const val BottomKey = "bottom"
+private const val EdgeLayoutStyleDemoStateKey = "edgeLayoutStyleDemoState"
 
 val EdgeLayoutDemoStateSaver = mapSaverSafe(
     save = { value ->
@@ -164,10 +144,11 @@ val EdgeLayoutDemoStateSaver = mapSaverSafe(
                 saver = EdgeContentDemoStateSaver,
                 scope = this,
             ),
-            LeadingKey to save(value = value.leading, saver = EdgeSlotDemoStateSaver, scope = this),
-            TrailingKey to save(value = value.trailing, saver = EdgeSlotDemoStateSaver, scope = this),
-            TopKey to save(value = value.top, saver = EdgeSlotDemoStateSaver, scope = this),
-            BottomKey to save(value = value.bottom, saver = EdgeSlotDemoStateSaver, scope = this),
+            EdgeLayoutStyleDemoStateKey to save(
+                value = value.edgeLayoutStyleDemoState,
+                saver = EdgeLayoutStyleDemoStateSaver,
+                scope = this,
+            ),
         )
     },
     restore = { map ->
@@ -175,6 +156,63 @@ val EdgeLayoutDemoStateSaver = mapSaverSafe(
             maxWidthInitial = (map[MaxWidthKey] as Float).dp,
             widthInitial = (map[WidthKey] as Float).dp,
             edgeContentState = map.requireRestore(key = EdgeContentStateKey, saver = EdgeContentDemoStateSaver),
+            edgeLayoutStyleDemoState = map.requireRestore(
+                key = EdgeLayoutStyleDemoStateKey,
+                saver = EdgeLayoutStyleDemoStateSaver,
+            ),
+        )
+    },
+)
+
+/** The slot style of each edge of an [EdgeLayoutStyle]. Reusable by demos of components that lay out edge content. */
+@Stable
+class EdgeLayoutStyleDemoState(
+    val leading: EdgeSlotDemoState = EdgeSlotDemoState(),
+    val trailing: EdgeSlotDemoState = EdgeSlotDemoState(),
+    val top: EdgeSlotDemoState = EdgeSlotDemoState(),
+    val bottom: EdgeSlotDemoState = EdgeSlotDemoState(),
+) {
+    val edgeLayoutStyle: EdgeLayoutStyle
+        get() = EdgeLayoutStyle(
+            leading = leading.slotStyle,
+            trailing = trailing.slotStyle,
+            top = top.slotStyle,
+            bottom = bottom.slotStyle,
+        )
+
+    constructor(
+        styleInitial: EdgeLayoutStyle,
+    ) : this(
+        leading = EdgeSlotDemoState(styleInitial.leading),
+        trailing = EdgeSlotDemoState(styleInitial.trailing),
+        top = EdgeSlotDemoState(styleInitial.top),
+        bottom = EdgeSlotDemoState(styleInitial.bottom),
+    )
+
+    fun slot(edge: Edge): EdgeSlotDemoState = when (edge) {
+        Edge.Leading -> leading
+        Edge.Trailing -> trailing
+        Edge.Top -> top
+        Edge.Bottom -> bottom
+    }
+}
+
+private const val LeadingKey = "leading"
+private const val TrailingKey = "trailing"
+private const val TopKey = "top"
+private const val BottomKey = "bottom"
+
+val EdgeLayoutStyleDemoStateSaver = mapSaverSafe(
+    save = { value ->
+        mapOf(
+            LeadingKey to save(value = value.leading, saver = EdgeSlotDemoStateSaver, scope = this),
+            TrailingKey to save(value = value.trailing, saver = EdgeSlotDemoStateSaver, scope = this),
+            TopKey to save(value = value.top, saver = EdgeSlotDemoStateSaver, scope = this),
+            BottomKey to save(value = value.bottom, saver = EdgeSlotDemoStateSaver, scope = this),
+        )
+    },
+    restore = { map ->
+        EdgeLayoutStyleDemoState(
             leading = map.requireRestore(key = LeadingKey, saver = EdgeSlotDemoStateSaver),
             trailing = map.requireRestore(key = TrailingKey, saver = EdgeSlotDemoStateSaver),
             top = map.requireRestore(key = TopKey, saver = EdgeSlotDemoStateSaver),
@@ -225,6 +263,13 @@ class EdgeSlotDemoState(
 
     val slotStyle: EdgeSlotStyle
         get() = EdgeSlotStyle(alignment = alignment, spacing = spacing)
+
+    constructor(
+        styleInitial: EdgeSlotStyle,
+    ) : this(
+        alignmentInitial = styleInitial.alignment,
+        spacingInitial = styleInitial.spacing,
+    )
 }
 
 private const val AlignmentKey = "alignment"
@@ -291,24 +336,13 @@ class EdgeLayoutDemoControl(
         valueRange = { 0f..state.maxWidth.value },
     )
 
-    val edgeContentControl = EdgeContentDemoControl(state.edgeContentState)
+    val edgeLayoutStyleDemoControl = EdgeLayoutStyleDemoControl(
+        state = state.edgeLayoutStyleDemoState,
+        edgeContentState = state.edgeContentState,
+        expandedEdgeInitial = Edge.Leading,
+    )
 
-    val slotControls = Edge.entries.map { edge ->
-        val slotControl = EdgeSlotDemoControl(state.slot(edge))
-        Control.ControlColumn(
-            name = edge.name,
-            indent = true,
-            expandedInitial = edge == Edge.Leading,
-            controls = {
-                buildList {
-                    add(edgeContentControl.shownControl(edge = edge, name = "Shown"))
-                    addAll(slotControl.controls)
-                }.toPersistentList()
-            },
-        )
-    }
-
-    val controls = (listOf<Control>(widthControl) + slotControls).toPersistentList()
+    val controls = (listOf<Control>(widthControl) + edgeLayoutStyleDemoControl.controls).toPersistentList()
 
     fun onSizeChanged(width: Dp) {
         state.maxWidth = width
@@ -316,6 +350,31 @@ class EdgeLayoutDemoControl(
             state.width = width
         }
     }
+}
+
+/** A column per edge of an [EdgeLayoutStyleDemoState], each with a toggle for whether that edge shows content. */
+@Stable
+class EdgeLayoutStyleDemoControl(
+    val state: EdgeLayoutStyleDemoState,
+    edgeContentState: EdgeContentDemoState,
+    expandedEdgeInitial: Edge? = null,
+) {
+    val edgeContentControl = EdgeContentDemoControl(edgeContentState)
+
+    val controls: PersistentList<Control> = Edge.entries.map { edge ->
+        val slotControl = EdgeSlotDemoControl(state.slot(edge))
+        Control.ControlColumn(
+            name = edge.name,
+            indent = true,
+            expandedInitial = edge == expandedEdgeInitial,
+            controls = {
+                buildList {
+                    add(edgeContentControl.shownControl(edge = edge, name = "Shown"))
+                    addAll(slotControl.controls)
+                }.toPersistentList()
+            },
+        )
+    }.toPersistentList()
 }
 
 /** A show/hide toggle per edge for an [EdgeContentDemoState]. */

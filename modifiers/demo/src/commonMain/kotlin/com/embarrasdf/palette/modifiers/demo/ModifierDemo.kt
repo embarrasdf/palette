@@ -1,11 +1,9 @@
 package com.embarrasdf.palette.modifiers.demo
 
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -18,6 +16,8 @@ import com.embarrasdf.palette.components.demo.ComponentDemoState
 import com.embarrasdf.palette.components.demo.ComponentDemoType
 import com.embarrasdf.palette.components.demo.componentDemoStateSaver
 import com.embarrasdf.palette.components.demo.control.Control
+import com.embarrasdf.palette.components.demo.core.textFieldDemoStyle
+import com.embarrasdf.palette.components.demo.util.rememberThemedSaveable
 import com.embarrasdf.palette.components.util.mapSaverSafe
 import com.embarrasdf.palette.components.util.requireRestore
 import com.embarrasdf.palette.components.util.save
@@ -55,9 +55,9 @@ fun rememberModifierDemoState(
 ): ModifierDemoState {
     val density = LocalDensity.current
     val color = PaletteTheme.semantic.color.primary
-    return rememberSaveable(
+    val textFieldStyle = textFieldDemoStyle()
+    return rememberThemedSaveable(
         density,
-        color,
         saver = modifierDemoStateSaver(
             density = density,
             color = color,
@@ -67,6 +67,7 @@ fun rememberModifierDemoState(
             componentDemoState = ComponentDemoState(
                 density = density,
                 color = color,
+                textFieldStyle = textFieldStyle,
                 componentDemoTypeInitial = componentDemoTypeInitial,
             ),
         )

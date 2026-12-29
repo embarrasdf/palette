@@ -1,21 +1,17 @@
 package com.embarrasdf.palette.app.theme.primitive.interaction
 
-import androidx.compose.foundation.Indication
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import com.embarrasdf.palette.app.demo.DemoTopBar
-import com.embarrasdf.palette.components.core.ButtonStyle
 import com.embarrasdf.palette.components.demo.control.Control
 import com.embarrasdf.palette.components.demo.control.enumControl
 import com.embarrasdf.palette.components.demo.core.ButtonDemo
@@ -41,11 +37,7 @@ fun IndicationScreen(
     modifier: Modifier = Modifier,
 ) {
     val state = rememberPrimitiveIndicationScreenState(themeState = themeController)
-    val buttonDemoState = rememberButtonDemoState(
-        buttonStyleInitial = PaletteTheme.component.core.button.primary.withIndication(
-            themeController.primitive.indication.getValue(state.subject).toIndication(),
-        ),
-    )
+    val buttonDemoState = rememberButtonDemoState()
     val buttonDemoControl = rememberButtonDemoControl(buttonDemoState)
     val control = rememberPrimitiveIndicationScreenControl(
         state = state,
@@ -53,16 +45,8 @@ fun IndicationScreen(
         buttonDemoControl = buttonDemoControl,
     )
 
-    // Preview the selected primitive on the demo button: keep the themed style for the chosen button
-    // variant and swap in the selected primitive's indication. Keyed on the token set (a stable data
-    // class) and the button variant, so it re-syncs when either changes.
-    val baseButtonStyle by rememberUpdatedState(
-        PaletteTheme.component.core.button[buttonDemoState.style],
-    )
     val tokenSet = state.tokenSet(state.subject)
-    SideEffect(key1 = tokenSet, key2 = buttonDemoState.style) {
-        buttonDemoControl.updateStyle(baseButtonStyle.withIndication(tokenSet.toIndication()))
-    }
+    val indication = remember(tokenSet) { tokenSet.toIndication() }
 
     Scaffold(
         topBar = {
@@ -84,13 +68,11 @@ fun IndicationScreen(
             this@Demo.ButtonDemo(
                 state = buttonDemoState,
                 control = buttonDemoControl,
+                indication = indication,
             )
         }
     }
 }
-
-private fun ButtonStyle.withIndication(indication: Indication) =
-    copy(surfaceStyle = surfaceStyle.copy(indication = indication))
 
 @Composable
 fun rememberPrimitiveIndicationScreenState(themeState: ThemeState): PrimitiveIndicationScreenState {

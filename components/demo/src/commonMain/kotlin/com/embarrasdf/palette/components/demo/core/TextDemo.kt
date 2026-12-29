@@ -13,7 +13,6 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
@@ -30,6 +29,7 @@ import com.embarrasdf.palette.components.core.copy
 import com.embarrasdf.palette.components.demo.DemoScope
 import com.embarrasdf.palette.components.demo.control.Control
 import com.embarrasdf.palette.components.demo.control.enumControl
+import com.embarrasdf.palette.components.demo.util.rememberThemedSaveable
 import com.embarrasdf.palette.components.util.mapSaverSafe
 import com.embarrasdf.palette.components.util.requireRestore
 import com.embarrasdf.palette.components.util.save
@@ -146,7 +146,7 @@ enum class LineHeightMode {
 fun rememberTextDemoState(
     initialText: String = "Hello world",
     textStyleInitial: TextStyle = TextStyleDemoDefault.copy(color = PaletteTheme.semantic.color.onSurface),
-) = rememberSaveable(saver = TextDemoStateSaver) {
+) = rememberThemedSaveable(saver = TextDemoStateSaver) {
     TextDemoState(initialText, textStyleInitial = textStyleInitial)
 }
 

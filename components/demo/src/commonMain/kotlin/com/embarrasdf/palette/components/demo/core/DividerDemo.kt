@@ -7,7 +7,6 @@ import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -22,6 +21,7 @@ import com.embarrasdf.palette.components.core.VerticalDividerStyle
 import com.embarrasdf.palette.components.demo.DemoScope
 import com.embarrasdf.palette.components.demo.control.Control
 import com.embarrasdf.palette.components.demo.control.enumControl
+import com.embarrasdf.palette.components.demo.util.rememberThemedSaveable
 import com.embarrasdf.palette.components.util.ColorSaver
 import com.embarrasdf.palette.components.util.mapSaverSafe
 import com.embarrasdf.palette.components.util.requireRestore
@@ -76,7 +76,7 @@ enum class DividerOrientation {
 @Composable
 fun rememberDividerDemoState(
     styleInitial: HorizontalDividerStyle = PaletteTheme.component.core.horizontalDivider,
-): DividerDemoState = rememberSaveable(saver = DividerDemoStateSaver) {
+): DividerDemoState = rememberThemedSaveable(saver = DividerDemoStateSaver) {
     DividerDemoState(
         thicknessInitial = styleInitial.thickness,
         colorInitial = styleInitial.color,

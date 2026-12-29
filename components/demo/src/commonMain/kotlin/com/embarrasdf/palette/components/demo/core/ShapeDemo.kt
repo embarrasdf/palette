@@ -122,10 +122,11 @@ val ShapeDemoStateSaver = mapSaverSafe(
 @Stable
 class ShapeTypeDemoState(
     shapeInitial: Shape = Shape.Rectangle(),
+    cornerRadiusInitial: Dp = shapeInitial.cornerRadius,
 ) {
     var type by mutableStateOf(shapeInitial.type)
         internal set
-    var cornerRadius by mutableStateOf(shapeInitial.cornerRadius)
+    var cornerRadius by mutableStateOf(cornerRadiusInitial)
         internal set
 
     val shape: Shape get() = type.toShape(cornerRadius = cornerRadius)
@@ -142,8 +143,10 @@ val ShapeTypeDemoStateSaver = mapSaverSafe(
         )
     },
     restore = { map ->
+        val cornerRadius = (map[CornerRadiusKey] as Float).dp
         ShapeTypeDemoState(
-            shapeInitial = (map[TypeKey] as ShapeType).toShape(cornerRadius = (map[CornerRadiusKey] as Float).dp),
+            shapeInitial = (map[TypeKey] as ShapeType).toShape(cornerRadius = cornerRadius),
+            cornerRadiusInitial = cornerRadius,
         )
     },
 )
