@@ -20,8 +20,6 @@ import com.embarrasdf.palette.components.core.IconStyle
 import com.embarrasdf.palette.components.core.Sizing
 import com.embarrasdf.palette.components.preview.BoolPreviewParameterProvider
 
-private const val DefaultIconScale = 0.9f
-
 data class PlayPauseButtonStyle(
     val buttonStyle: ButtonStyle = ButtonStyle(contentPadding = PaddingValues(0.dp)),
     val iconStyle: IconStyle = IconStyle(size = Sizing.Scale(DefaultIconScale)),
@@ -29,18 +27,18 @@ data class PlayPauseButtonStyle(
 
 @Composable
 fun PlayPauseButton(
+    isPlaying: Boolean,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     style: PlayPauseButtonStyle = PlayPauseButtonStyle(),
+    enabled: Boolean = true,
     onLongClick: (() -> Unit)? = null,
-    isPlaying: Boolean = false,
-    isEnabled: Boolean = true,
 ) {
     Button(
         onClick = onClick,
         onLongClick = onLongClick,
         style = style.buttonStyle,
-        enabled = isEnabled,
+        enabled = enabled,
         modifier = modifier
             .aspectRatio(1f),
     ) { shapePadding ->
@@ -58,11 +56,13 @@ fun PlayPauseButton(
     }
 }
 
+private const val DefaultIconScale = 0.9f
+
 @Preview
 @Composable
-private fun PlayPreview(@PreviewParameter(BoolPreviewParameterProvider::class) isEnabled: Boolean) {
+private fun PlayPreview(@PreviewParameter(BoolPreviewParameterProvider::class) enabled: Boolean) {
     PlayPauseButton(
-        isEnabled = isEnabled,
+        enabled = enabled,
         isPlaying = false,
         onClick = {},
     )
@@ -70,9 +70,9 @@ private fun PlayPreview(@PreviewParameter(BoolPreviewParameterProvider::class) i
 
 @Preview
 @Composable
-private fun PausePreview(@PreviewParameter(BoolPreviewParameterProvider::class) isEnabled: Boolean) {
+private fun PausePreview(@PreviewParameter(BoolPreviewParameterProvider::class) enabled: Boolean) {
     PlayPauseButton(
-        isEnabled = isEnabled,
+        enabled = enabled,
         isPlaying = true,
         onClick = {},
     )

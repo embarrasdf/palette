@@ -2,6 +2,10 @@ package com.embarrasdf.palette.app.theme.semantic.color
 
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.tooling.preview.Preview
@@ -18,6 +22,9 @@ fun ColorPickerDialog(
     onColorSelect: (Color) -> Unit,
     onDismissRequest: () -> Unit,
 ) {
+    val initialColor = colorToken.toColor()
+    var currentColor by remember { mutableStateOf(initialColor) }
+
     Dialog(
         onDismissRequest = onDismissRequest,
     ) {
@@ -25,8 +32,12 @@ fun ColorPickerDialog(
             style = PaletteTheme.component.core.surface.container,
         ) {
             ColorPickerDialogContent(
-                color = colorToken.toColor(),
-                onColorSelect = onColorSelect,
+                color = currentColor,
+                onColorChange = { newColor -> currentColor = newColor },
+                onConfirm = {
+                    onColorSelect(currentColor)
+                    onDismissRequest()
+                },
                 onDismissRequest = onDismissRequest,
                 style = PaletteTheme.component.color.colorPickerDialogContent,
                 modifier = Modifier
@@ -42,7 +53,8 @@ private fun ColorPickerDialogPreview() {
     PaletteTheme {
         ColorPickerDialogContent(
             color = ColorToken.Primary.toColor(),
-            onColorSelect = {},
+            onColorChange = {},
+            onConfirm = {},
             onDismissRequest = {},
             style = PaletteTheme.component.color.colorPickerDialogContent,
         )

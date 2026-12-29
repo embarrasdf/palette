@@ -83,10 +83,24 @@ object MediaStyles {
             artistStyle = TextStyles.bodyMedium,
             contentSpacing = PaletteTheme.semantic.dimension.spacing.small,
             artworkStyle = mediaItemArtwork,
-            playPauseButtonStyle = playPauseButton,
+            playPauseButtonStyle = mediaControlBarPlayPauseButton,
             surfaceStyle = CoreStyles.surface.default,
             maxContentSize = DpSize(width = Dp.Infinity, height = 600.dp),
         )
+
+    // The bar's surface already dims everything in it when disabled.
+    private val mediaControlBarPlayPauseButton: PlayPauseButtonStyle
+        @Composable get() {
+            val base = playPauseButton
+            return base.copy(
+                buttonStyle = base.buttonStyle.copy(
+                    surfaceStyle = base.buttonStyle.surfaceStyle.copy(
+                        disabledContentAlpha = 1f,
+                        disabledContainerAlpha = 1f,
+                    ),
+                ),
+            )
+        }
 
     val mediaControlSheet: MediaControlSheetStyle
         @Composable get() = MediaControlSheetStyle(

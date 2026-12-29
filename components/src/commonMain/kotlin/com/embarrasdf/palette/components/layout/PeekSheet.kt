@@ -24,15 +24,20 @@ import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.Velocity
 import androidx.compose.ui.unit.dp
+import com.embarrasdf.palette.components.core.Surface
+import com.embarrasdf.palette.components.core.Text
 import com.embarrasdf.palette.components.util.Spacer
 import com.embarrasdf.trace.trace
 import kotlin.math.max
 
-private const val TraceName = "PeekSheet"
+data class PeekSheetStyle(
+    val contentPadding: PaddingValues = PaddingValues(0.dp),
+)
 
 enum class PeekSheetAnchor {
     Peek,
@@ -150,8 +155,8 @@ fun PeekSheet(
     peekHeight: Dp,
     bar: @Composable (progress: () -> Float) -> Unit,
     modifier: Modifier = Modifier,
+    style: PeekSheetStyle = PeekSheetStyle(),
     state: PeekSheetState = rememberPeekSheetState(),
-    contentPadding: PaddingValues = PaddingValues(0.dp),
     above: @Composable () -> Unit = {},
     content: @Composable () -> Unit = {},
 ) {
@@ -174,15 +179,17 @@ fun PeekSheet(
                         fullHeight = expandedHeightPx.toFloat(),
                     ),
             ) {
-                Spacer(height = contentPadding.calculateTopPadding())
+                Spacer(height = style.contentPadding.calculateTopPadding())
                 above()
                 bar { state.partialToFullProgress }
                 content()
-                Spacer(height = contentPadding.calculateBottomPadding())
+                Spacer(height = style.contentPadding.calculateBottomPadding())
             }
         }
     }
 }
+
+private const val TraceName = "PeekSheet"
 
 @ExperimentalFoundationApi
 private fun Modifier.modalBottomSheetAnchors(
@@ -199,4 +206,18 @@ private fun Modifier.modalBottomSheetAnchors(
         }
     }
     state.anchoredDraggableState.updateAnchors(newAnchors = newAnchors, newTarget = state.targetValue)
+}
+
+@Preview
+@Composable
+private fun PeekSheetPreview() {
+    Surface {
+        PeekSheet(
+            peekHeight = 48.dp,
+            bar = { Text("Bar") },
+            state = rememberPeekSheetState(initialValue = PeekSheetAnchor.Expanded),
+        ) {
+            Text("Content")
+        }
+    }
 }

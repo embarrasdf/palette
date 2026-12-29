@@ -20,7 +20,6 @@ import androidx.compose.foundation.layout.requiredSizeIn
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.progressSemantics
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
@@ -43,6 +42,7 @@ import androidx.compose.ui.semantics.disabled
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.setProgress
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.coroutineScope
 import kotlin.math.max
@@ -53,12 +53,29 @@ import kotlin.math.roundToInt
 
 data class SliderStyle(
     val colors: SliderColors = SliderColors(),
+    val sizes: SliderSizes = SliderSizes(),
     val disabledContentAlpha: Float = 1f,
 )
 
 data class RangeSliderStyle(
     val colors: SliderColors = SliderColors(),
+    val sizes: SliderSizes = SliderSizes(),
     val disabledContentAlpha: Float = 1f,
+)
+
+data class SliderColors(
+    val trackColor: Color = Color.Unspecified,
+    val thumbColor: Color = Color.Unspecified,
+    val thumbPointColor: Color = Color.Unspecified,
+    val thumbBackgroundColor: Color = Color.Unspecified,
+)
+
+data class SliderSizes(
+    val trackHeight: Dp = 1.dp,
+    val tickRadius: Dp = 2.dp,
+    val thumbSize: Dp = 20.dp,
+    val thumbBorderWidth: Dp = 1.dp,
+    val thumbPointSize: Dp = 4.dp,
 )
 
 @Composable
@@ -180,14 +197,14 @@ fun Slider(
 ) {
     Layout(
         content = {
-            SliderDefaults.Track(tickFractions = state.tickFractions, colors = style.colors)
-            SliderDefaults.Thumb(colors = style.colors)
+            SliderDefaults.Track(tickFractions = state.tickFractions, colors = style.colors, sizes = style.sizes)
+            SliderDefaults.Thumb(colors = style.colors, sizes = style.sizes)
         },
         modifier = modifier
             .graphicsLayer { alpha = if (enabled) 1f else style.disabledContentAlpha }
             .requiredSizeIn(
-                minWidth = SliderDefaults.ThumbSize,
-                minHeight = SliderDefaults.ThumbSize,
+                minWidth = style.sizes.thumbSize,
+                minHeight = style.sizes.thumbSize,
             )
             .sliderSemantics(state, enabled)
             .focusable(enabled, interactionSource)
@@ -357,7 +374,7 @@ fun RangeSlider(
 ) {
     Layout(
         content = {
-            SliderDefaults.Track(tickFractions = state.tickFractions, colors = style.colors)
+            SliderDefaults.Track(tickFractions = state.tickFractions, colors = style.colors, sizes = style.sizes)
             Box(
                 modifier = Modifier.then(
                     if (enabled) {
@@ -373,7 +390,7 @@ fun RangeSlider(
                     },
                 ),
             ) {
-                SliderDefaults.Thumb(colors = style.colors)
+                SliderDefaults.Thumb(colors = style.colors, sizes = style.sizes)
             }
             Box(
                 modifier = Modifier.then(
@@ -390,14 +407,14 @@ fun RangeSlider(
                     },
                 ),
             ) {
-                SliderDefaults.Thumb(colors = style.colors)
+                SliderDefaults.Thumb(colors = style.colors, sizes = style.sizes)
             }
         },
         modifier = modifier
             .graphicsLayer { alpha = if (enabled) 1f else style.disabledContentAlpha }
             .requiredSizeIn(
-                minWidth = SliderDefaults.ThumbSize * 2,
-                minHeight = SliderDefaults.ThumbSize,
+                minWidth = style.sizes.thumbSize * 2,
+                minHeight = style.sizes.thumbSize,
             ),
     ) { measurables, constraints ->
         val thumbConstraints = constraints.copy(minWidth = 0, minHeight = 0)
@@ -509,45 +526,26 @@ private fun Modifier.sliderSemantics(
     steps = state.steps,
 )
 
-data class SliderColors(
-    val trackColor: Color = Color.Unspecified,
-    val thumbColor: Color = Color.Unspecified,
-    val thumbPointColor: Color = Color.Unspecified,
-    val thumbBackgroundColor: Color = Color.Unspecified,
-)
-
 object SliderDefaults {
-    val TrackHeight = 1.dp
-    val TickSize = 2.dp
-
-    val ThumbSize = 20.dp
-    val ThumbBorderWidth = 1.dp
-    val ThumbPointSizeDp = 4.dp
-    val ThumbPointSize: Size
-        @Composable
-        @ReadOnlyComposable
-        get() = with(LocalDensity.current) {
-            Size(ThumbPointSizeDp.toPx(), ThumbPointSizeDp.toPx())
-        }
-
     @Composable
     fun Track(
         modifier: Modifier = Modifier,
         tickFractions: FloatArray = floatArrayOf(),
         colors: SliderColors = SliderColors(),
+        sizes: SliderSizes = SliderSizes(),
     ) {
         val brush = remember(colors.trackColor) { SolidColor(colors.trackColor) }
-        val tickRadius = with(LocalDensity.current) { TickSize.toPx() }
+        val tickRadius = with(LocalDensity.current) { sizes.tickRadius.toPx() }
         Canvas(
             modifier = modifier
                 .fillMaxWidth()
-                .height(TrackHeight),
+                .height(sizes.trackHeight),
         ) {
             drawLine(
                 brush = brush,
                 start = Offset(0f, center.y),
                 end = Offset(this.size.width, center.y),
-                strokeWidth = TrackHeight.toPx(),
+                strokeWidth = sizes.trackHeight.toPx(),
             )
             for (fraction in tickFractions) {
                 drawCircle(
@@ -563,20 +561,22 @@ object SliderDefaults {
     fun Thumb(
         modifier: Modifier = Modifier,
         colors: SliderColors = SliderColors(),
+        sizes: SliderSizes = SliderSizes(),
     ) {
-        val borderStroke = remember(colors.thumbColor) {
-            BorderStroke(width = ThumbBorderWidth, color = colors.thumbColor)
+        val borderStroke = remember(colors.thumbColor, sizes.thumbBorderWidth) {
+            BorderStroke(width = sizes.thumbBorderWidth, color = colors.thumbColor)
         }
         Box(
             contentAlignment = Alignment.Center,
             modifier = modifier
-                .size(ThumbSize)
+                .size(sizes.thumbSize)
                 .border(borderStroke),
         ) {
             val pointBrush = remember(colors.thumbPointColor) { SolidColor(colors.thumbPointColor) }
-            val pointSize = ThumbPointSize
             val backgroundBrush = remember(colors.thumbBackgroundColor) { SolidColor(colors.thumbBackgroundColor) }
             Canvas(modifier = Modifier.fillMaxSize()) {
+                val pointSizePx = sizes.thumbPointSize.toPx()
+                val pointSize = Size(width = pointSizePx, height = pointSizePx)
                 drawRect(
                     brush = backgroundBrush,
                     topLeft = Offset(center.x, 0f),

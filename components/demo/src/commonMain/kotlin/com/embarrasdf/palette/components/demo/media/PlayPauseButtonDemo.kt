@@ -78,7 +78,7 @@ fun DemoScope.PlayPauseButtonDemo(
     PlayPauseButton(
         onClick = onPlayPauseClick,
         isPlaying = isPlaying,
-        isEnabled = isEnabled,
+        enabled = isEnabled,
         style = style,
         modifier = modifier
             .size(52.dp)

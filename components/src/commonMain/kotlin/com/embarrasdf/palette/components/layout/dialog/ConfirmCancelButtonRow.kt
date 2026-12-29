@@ -18,6 +18,7 @@ fun ConfirmCancelButtonRow(
     onDismiss: () -> Unit,
     modifier: Modifier = Modifier,
     style: ConfirmCancelButtonRowStyle = ConfirmCancelButtonRowStyle(),
+    enabled: Boolean = true,
 ) {
     DialogContentButtonRow(
         modifier = modifier,
@@ -25,10 +26,12 @@ fun ConfirmCancelButtonRow(
         CancelButton(
             onDismiss = onDismiss,
             style = style.cancelButtonStyle,
+            enabled = enabled,
         )
         ConfirmButton(
             onConfirm = onConfirm,
             style = style.confirmButtonStyle,
+            enabled = enabled,
             modifier = Modifier
                 .padding(start = style.spacing),
         )

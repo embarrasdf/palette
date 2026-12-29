@@ -23,10 +23,12 @@ fun ConfirmButton(
     onConfirm: () -> Unit,
     modifier: Modifier = Modifier,
     style: ConfirmButtonStyle = ConfirmButtonStyle(),
+    enabled: Boolean = true,
 ) {
     Button(
         style = style.buttonStyle,
         onClick = onConfirm,
+        enabled = enabled,
         modifier = modifier,
     ) {
         Text(text = "OK", style = style.textStyle)
@@ -38,10 +40,12 @@ fun CancelButton(
     onDismiss: () -> Unit,
     modifier: Modifier = Modifier,
     style: CancelButtonStyle = CancelButtonStyle(),
+    enabled: Boolean = true,
 ) {
     Button(
         style = style.buttonStyle,
         onClick = onDismiss,
+        enabled = enabled,
         modifier = modifier,
     ) {
         Text(text = "Cancel", style = style.textStyle)

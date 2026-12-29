@@ -27,10 +27,12 @@ fun BackNavigationButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     style: BackNavigationButtonStyle = BackNavigationButtonStyle(),
+    enabled: Boolean = true,
 ) {
     Button(
         onClick = onClick,
         style = style.buttonStyle,
+        enabled = enabled,
         modifier = modifier
             .height(style.size)
             .aspectRatio(1f),

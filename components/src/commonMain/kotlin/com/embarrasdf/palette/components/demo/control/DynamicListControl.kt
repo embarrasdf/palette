@@ -14,6 +14,7 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import kotlinx.collections.immutable.toPersistentList
@@ -124,7 +125,7 @@ private fun <T> DynamicListItem(
         modifier = modifier
             .fillMaxWidth(),
     ) {
-        Controls(
+        ControlsColumn(
             controls = listOf(itemControl).toPersistentList(),
             style = style.controlsStyle,
             contentPadding = PaddingValues(0.dp),
@@ -159,7 +160,7 @@ private fun <T> DynamicListAddItem(
         modifier = modifier
             .fillMaxWidth(),
     ) {
-        Controls(
+        ControlsColumn(
             controls = listOf(addItemControl).toPersistentList(),
             style = style.controlsStyle,
             contentPadding = PaddingValues(0.dp),
@@ -216,5 +217,22 @@ private fun DynamicListAddButton(
         ),
         style = style,
         modifier = modifier,
+    )
+}
+
+@Preview
+@Composable
+private fun DynamicListControlPreview() {
+    var items by remember { mutableStateOf(listOf(true, false)) }
+    DynamicListControl(
+        control = Control.DynamicList(
+            name = "Items",
+            items = { items },
+            onItemsChange = { items = it },
+            newItemDefault = { false },
+            createControl = { item, onChange ->
+                Control.Toggle(name = "Item", value = { item }, onValueChange = onChange)
+            },
+        ),
     )
 }

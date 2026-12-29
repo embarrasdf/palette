@@ -35,10 +35,12 @@ fun ChevronButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     style: ChevronButtonStyle = ChevronButtonStyle(),
+    enabled: Boolean = true,
 ) {
     Button(
         onClick = onClick,
         style = style.buttonStyle,
+        enabled = enabled,
         modifier = modifier,
     ) {
         ChevronIcon(

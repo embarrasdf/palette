@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.runtime.Composable
 import com.embarrasdf.palette.components.core.ChevronIconStyle
 import com.embarrasdf.palette.components.core.Sizing
+import com.embarrasdf.palette.components.core.SurfaceStyle
 import com.embarrasdf.palette.components.demo.DemoListStyle
 import com.embarrasdf.palette.components.demo.DemoStyle
 import com.embarrasdf.palette.components.demo.control.ButtonControlStyle
@@ -59,7 +60,11 @@ object DemoStyles {
                         chevronPadding = PaddingValues(all = PaletteTheme.semantic.dimension.spacing.none),
                         spacing = PaletteTheme.semantic.dimension.spacing.small,
                         labelPadding = PaddingValues(PaletteTheme.semantic.dimension.spacing.xs),
-                        indication = PaletteTheme.semantic.indication,
+                        surfaceStyle = SurfaceStyle(
+                            indication = PaletteTheme.semantic.indication,
+                            disabledContentAlpha = PaletteTheme.semantic.color.disabledContentAlpha,
+                            disabledContainerAlpha = PaletteTheme.semantic.color.disabledContainerAlpha,
+                        ),
                     ),
                     button = ButtonControlStyle(
                         labelStyle = label,

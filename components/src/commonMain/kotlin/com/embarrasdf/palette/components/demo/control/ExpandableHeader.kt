@@ -1,6 +1,5 @@
 package com.embarrasdf.palette.components.demo.control
 
-import androidx.compose.foundation.Indication
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.IntrinsicSize
@@ -12,6 +11,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.embarrasdf.palette.components.core.ChevronDirection
@@ -21,6 +22,7 @@ import com.embarrasdf.palette.components.core.Surface
 import com.embarrasdf.palette.components.core.SurfaceStyle
 import com.embarrasdf.palette.components.core.Text
 import com.embarrasdf.palette.components.core.TextStyle
+import com.embarrasdf.palette.components.preview.BoolPreviewParameterProvider
 
 data class ExpandableHeaderStyle(
     val headerStyle: TextStyle = TextStyle(),
@@ -30,7 +32,7 @@ data class ExpandableHeaderStyle(
     val labelPadding: PaddingValues = PaddingValues(4.dp),
     val chevronIconStyle: ChevronIconStyle = ChevronIconStyle(),
     val chevronPadding: PaddingValues = PaddingValues(0.dp),
-    val indication: Indication? = null,
+    val surfaceStyle: SurfaceStyle = SurfaceStyle(),
 )
 
 @Composable
@@ -40,10 +42,12 @@ fun ExpandableHeader(
     onExpandedChange: (Boolean) -> Unit,
     modifier: Modifier = Modifier,
     style: ExpandableHeaderStyle = ExpandableHeaderStyle(),
+    enabled: Boolean = true,
 ) {
     Surface(
         onClick = { onExpandedChange(!expanded) },
-        style = SurfaceStyle(indication = style.indication),
+        style = style.surfaceStyle,
+        enabled = enabled,
         modifier = modifier,
     ) {
         Row(
@@ -67,4 +71,14 @@ fun ExpandableHeader(
             )
         }
     }
+}
+
+@Preview
+@Composable
+private fun ExpandableHeaderPreview(@PreviewParameter(BoolPreviewParameterProvider::class) expanded: Boolean) {
+    ExpandableHeader(
+        name = "Header",
+        expanded = expanded,
+        onExpandedChange = {},
+    )
 }

@@ -13,6 +13,7 @@ fun ConfirmButtonRow(
     onConfirm: () -> Unit,
     modifier: Modifier = Modifier,
     style: ConfirmButtonRowStyle = ConfirmButtonRowStyle(),
+    enabled: Boolean = true,
 ) {
     DialogContentSingleButtonRow(
         modifier = modifier,
@@ -20,6 +21,7 @@ fun ConfirmButtonRow(
         ConfirmButton(
             onConfirm = onConfirm,
             style = style.confirmButtonStyle,
+            enabled = enabled,
         )
     }
 }

@@ -9,7 +9,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.window.PopupProperties
+import com.embarrasdf.palette.components.core.Text
 
 data class ContextMenuStyle(
     val dropdownMenuStyle: DropdownMenuStyle = DropdownMenuStyle(),
@@ -20,9 +22,9 @@ fun ContextMenu(
     expanded: Boolean,
     onDismissRequest: () -> Unit,
     modifier: Modifier = Modifier,
+    style: ContextMenuStyle = ContextMenuStyle(),
     offset: Offset = Offset.Zero,
     scrollState: ScrollState = rememberScrollState(),
-    style: ContextMenuStyle = ContextMenuStyle(),
     properties: PopupProperties = PopupProperties(focusable = true),
     content: @Composable ColumnScope.() -> Unit,
 ) {
@@ -41,5 +43,17 @@ fun ContextMenu(
             properties = properties,
             content = content,
         )
+    }
+}
+
+@Preview
+@Composable
+private fun ContextMenuPreview() {
+    ContextMenu(
+        expanded = true,
+        onDismissRequest = {},
+    ) {
+        DropdownMenuItem(text = { Text("Copy") }, onClick = {})
+        DropdownMenuItem(text = { Text("Paste") }, onClick = {})
     }
 }

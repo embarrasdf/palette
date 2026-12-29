@@ -15,6 +15,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
@@ -95,13 +96,19 @@ private fun ColorPickerDialog(
     onDismissRequest: () -> Unit,
     style: ColorControlStyle,
 ) {
+    var currentColor by remember { mutableStateOf(color) }
+
     Dialog(
         onDismissRequest = onDismissRequest,
     ) {
         Surface(style = style.surfaceStyle) {
             ColorPickerDialogContent(
-                color = color,
-                onColorSelect = onColorSelect,
+                color = currentColor,
+                onColorChange = { newColor -> currentColor = newColor },
+                onConfirm = {
+                    onColorSelect(currentColor)
+                    onDismissRequest()
+                },
                 onDismissRequest = onDismissRequest,
                 style = style.colorPickerDialogContentStyle,
                 modifier = Modifier
@@ -109,4 +116,17 @@ private fun ColorPickerDialog(
             )
         }
     }
+}
+
+@Preview
+@Composable
+private fun ColorControlPreview() {
+    var color by remember { mutableStateOf(Color.Red) }
+    ColorControl(
+        control = Control.Color(
+            name = "Color",
+            color = { color },
+            onColorChange = { color = it },
+        ),
+    )
 }

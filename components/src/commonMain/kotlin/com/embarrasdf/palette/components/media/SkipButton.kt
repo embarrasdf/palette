@@ -17,8 +17,6 @@ import com.embarrasdf.palette.components.core.IconStyle
 import com.embarrasdf.palette.components.core.Sizing
 import com.embarrasdf.palette.components.core.size
 
-internal const val DefaultSkipIconScale = 0.7f
-
 data class SkipIconStyle(
     val iconStyle: IconStyle = IconStyle(),
 )
@@ -73,6 +71,8 @@ fun SkipIcon(
         drawPath(path, color = style.iconStyle.color)
     }
 }
+
+internal const val DefaultSkipIconScale = 0.7f
 
 @Preview
 @Composable

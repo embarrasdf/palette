@@ -24,7 +24,7 @@ class MediaItemArtworkTest {
                 MediaItemArtwork(
                     imageUrl = null,
                     style = PaletteTheme.component.media.mediaItemArtwork,
-                    isEnabled = isEnabled,
+                    enabled = isEnabled,
                     modifier = Modifier.size(64.dp),
                 )
             }

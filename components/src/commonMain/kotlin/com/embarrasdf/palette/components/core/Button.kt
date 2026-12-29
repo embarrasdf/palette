@@ -18,12 +18,15 @@ import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewParameter
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.embarrasdf.palette.components.preview.BoolPreviewParameterProvider
 
 data class ButtonStyle(
     val surfaceStyle: SurfaceStyle = SurfaceStyle(),
     val contentPadding: PaddingValues = ButtonDefaults.ContentPadding,
+    val minWidth: Dp = ButtonDefaults.MinWidth,
+    val minHeight: Dp = ButtonDefaults.MinHeight,
 )
 
 @Composable
@@ -53,8 +56,8 @@ fun Button(
         Row(
             modifier = Modifier
                 .defaultMinSize(
-                    minWidth = ButtonDefaults.MinWidth,
-                    minHeight = ButtonDefaults.MinHeight,
+                    minWidth = style.minWidth,
+                    minHeight = style.minHeight,
                 )
                 .padding(style.contentPadding),
             horizontalArrangement = Arrangement.Center,

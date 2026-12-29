@@ -2,7 +2,6 @@ package com.embarrasdf.palette.components.media
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
@@ -15,7 +14,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.DpSize
-import androidx.compose.ui.unit.dp
 import com.embarrasdf.palette.components.MediaControlBarStateDescriptionExpanded
 import com.embarrasdf.palette.components.MediaControlBarStateDescriptionPartiallyExpanded
 import com.embarrasdf.palette.components.core.Surface
@@ -23,6 +21,7 @@ import com.embarrasdf.palette.components.core.Text
 import com.embarrasdf.palette.components.layout.PeekSheet
 import com.embarrasdf.palette.components.layout.PeekSheetAnchor
 import com.embarrasdf.palette.components.layout.PeekSheetState
+import com.embarrasdf.palette.components.layout.PeekSheetStyle
 import com.embarrasdf.palette.components.layout.rememberPeekSheetState
 import com.embarrasdf.palette.components.media.model.Artist
 import com.embarrasdf.palette.components.media.model.MediaItem
@@ -30,7 +29,7 @@ import kotlinx.coroutines.launch
 
 data class MediaControlSheetStyle(
     val controlBarStyle: MediaControlBarStyle = MediaControlBarStyle(),
-    val contentPadding: PaddingValues = PaddingValues(0.dp),
+    val peekSheetStyle: PeekSheetStyle = PeekSheetStyle(),
 )
 
 /**
@@ -54,8 +53,8 @@ fun MediaControlSheet(
     PeekSheet(
         peekHeight = style.controlBarStyle.minContentSize.height,
         modifier = modifier,
+        style = style.peekSheetStyle,
         state = state,
-        contentPadding = style.contentPadding,
         above = aboveControlBar,
         bar = { progress ->
             MediaControlBar(

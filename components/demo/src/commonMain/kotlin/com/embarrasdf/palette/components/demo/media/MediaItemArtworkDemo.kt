@@ -44,7 +44,7 @@ fun DemoScope.MediaItemArtworkDemo(
 ) {
     MediaItemArtwork(
         imageUrl = null,
-        isEnabled = isEnabled,
+        enabled = isEnabled,
         style = PaletteTheme.component.media.mediaItemArtwork,
         modifier = modifier
             .size(200.dp)

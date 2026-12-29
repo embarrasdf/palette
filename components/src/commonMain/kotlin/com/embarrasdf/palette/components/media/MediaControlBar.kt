@@ -46,9 +46,6 @@ import com.embarrasdf.palette.components.util.toPx
 import com.embarrasdf.trace.trace
 import kotlin.math.roundToInt
 
-private const val TraceName = "MediaControlBar"
-private const val ArtworkTraceName = "$TraceName:MediaItemArtwork"
-
 data class MediaControlBarStyle(
     val titleStyle: TextStyle = TextStyle(),
     val artistStyle: TextStyle = TextStyle(),
@@ -60,17 +57,6 @@ data class MediaControlBarStyle(
     val artworkStyle: MediaItemArtworkStyle = MediaItemArtworkStyle(),
     val playPauseButtonStyle: PlayPauseButtonStyle = PlayPauseButtonStyle(),
     val surfaceStyle: SurfaceStyle = SurfaceStyle(),
-)
-
-private data class CachedSizes(
-    val minContentWidth: Float,
-    val minContentHeight: Float,
-    val contentWidthPaddedDelta: Float,
-    val contentHeightPaddedDelta: Float,
-    val contentStartX: Float,
-    val contentStartY: Float,
-    val xDelta: Float,
-    val yDelta: Float,
 )
 
 /**
@@ -86,6 +72,7 @@ fun MediaControlBar(
     onPlayPauseClick: () -> Unit,
     modifier: Modifier = Modifier,
     style: MediaControlBarStyle = MediaControlBarStyle(),
+    enabled: Boolean = true,
     expandedContentSize: DpSize = DpSize.Unspecified,
     progress: () -> Float = { 0f },
     onClick: () -> Unit = {},
@@ -153,7 +140,7 @@ fun MediaControlBar(
                 )
             }
 
-            Surface(onClick = onClick, style = style.surfaceStyle) {
+            Surface(onClick = onClick, style = style.surfaceStyle, enabled = enabled) {
                 Row(
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically,
@@ -232,6 +219,7 @@ fun MediaControlBar(
                         onClick = onPlayPauseClick,
                         isPlaying = isPlaying,
                         style = style.playPauseButtonStyle,
+                        enabled = enabled,
                         modifier = Modifier
                             .size(style.playPauseButtonSize)
                             .padding(style.contentSpacing)
@@ -246,6 +234,20 @@ fun MediaControlBar(
         }
     }
 }
+
+private const val TraceName = "MediaControlBar"
+private const val ArtworkTraceName = "$TraceName:MediaItemArtwork"
+
+private data class CachedSizes(
+    val minContentWidth: Float,
+    val minContentHeight: Float,
+    val contentWidthPaddedDelta: Float,
+    val contentHeightPaddedDelta: Float,
+    val contentStartX: Float,
+    val contentStartY: Float,
+    val xDelta: Float,
+    val yDelta: Float,
+)
 
 private class ProgressPreviewParameterProvider : PreviewParameterProvider<Float> {
     override val values = sequenceOf(0f, 0.5f, 1f)
