@@ -1,5 +1,6 @@
 package com.embarrasdf.palette.app.theme.primitive.animation
 
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
@@ -18,12 +19,10 @@ import com.embarrasdf.palette.theme.components.demo.Demo
 import com.embarrasdf.palette.theme.components.layout.Scaffold
 import com.embarrasdf.palette.theme.control.ThemeController
 import com.embarrasdf.palette.theme.control.ThemeState
-import com.embarrasdf.palette.theme.primitive.DurationPrimitiveToken
 import com.embarrasdf.palette.theme.primitive.EasingCurve
 import com.embarrasdf.palette.theme.primitive.EasingPrimitiveToken
-import com.embarrasdf.palette.theme.primitive.EasingValue
 import com.embarrasdf.palette.theme.primitive.toCubic
-import com.embarrasdf.palette.theme.semantic.animation.AnimationSpec
+import com.embarrasdf.palette.theme.primitive.toEasing
 import kotlinx.collections.immutable.PersistentList
 import kotlinx.collections.immutable.toPersistentList
 
@@ -57,20 +56,22 @@ fun EasingScreen(
         ) {
             AnimationDemoSubject(
                 subject = AnimationDemoSubject.Ball,
-                spec = AnimationSpec.Tween(
-                    duration = DurationPrimitiveToken.ExtraLong,
-                    easing = EasingValue.Preset(state.token),
-                ),
+                spec = tween(durationMillis = PreviewMillis, easing = state.active.toEasing()),
                 modifier = Modifier.fillMaxSize(),
             )
         }
     }
 }
 
-/** The editable control points per token, seeded from the current theme easing curves. */
+private const val PreviewMillis = 1000
+
+/**
+ * The editable control points per curve, seeded from the current theme easing curves. The demo plays
+ * the raw curve directly: which curve a role such as "standard" selects is a semantic choice.
+ */
 @Stable
 class EasingScreenState(themeState: ThemeState) {
-    var token by mutableStateOf(EasingPrimitiveToken.Standard)
+    var token by mutableStateOf(EasingPrimitiveToken.EaseInOut)
         internal set
 
     val curves = mutableStateMapOf<EasingPrimitiveToken, EasingCurve>().apply {

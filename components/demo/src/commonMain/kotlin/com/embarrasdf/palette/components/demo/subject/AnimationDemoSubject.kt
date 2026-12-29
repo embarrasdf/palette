@@ -1,6 +1,7 @@
 package com.embarrasdf.palette.components.demo.subject
 
 import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.FiniteAnimationSpec
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.fillMaxSize
@@ -114,18 +115,38 @@ fun AnimationDemoSubject(
     modifier: Modifier = Modifier,
     holdMillis: Long = AnimationDemoSubjectState.DefaultHoldMillis,
 ) {
-    val primitives = LocalPrimitiveTokens.current
+    AnimationDemoSubject(
+        subject = subject,
+        spec = spec.toComposeSpec<Float>(
+            animationScheme = PaletteTheme.semantic.animation,
+            primitives = LocalPrimitiveTokens.current,
+        ),
+        modifier = modifier,
+        holdMillis = holdMillis,
+    )
+}
+
+/**
+ * An [AnimationDemoSubject] driven by an already-resolved Compose spec, for previewing values that
+ * are not themselves an [AnimationSpec], such as a single primitive.
+ */
+@Composable
+fun AnimationDemoSubject(
+    subject: AnimationDemoSubject,
+    spec: FiniteAnimationSpec<Float>,
+    modifier: Modifier = Modifier,
+    holdMillis: Long = AnimationDemoSubjectState.DefaultHoldMillis,
+) {
     val progress = remember { Animatable(0f) }
 
-    // Keyed on the spec value (data-class equality), the primitives it selects and the hold, so
-    // edits restart the loop but recompositions that leave them unchanged do not.
-    LaunchedEffect(subject, spec, primitives, holdMillis) {
-        val composeSpec = spec.toComposeSpec<Float>(primitives = primitives)
+    // Keyed on the resolved spec (Compose specs implement value equality), so an edit at any layer it
+    // resolves through restarts the loop but recompositions that leave it unchanged do not.
+    LaunchedEffect(subject, spec, holdMillis) {
         progress.snapTo(0f)
         while (isActive) {
-            progress.animateTo(targetValue = 1f, animationSpec = composeSpec)
+            progress.animateTo(targetValue = 1f, animationSpec = spec)
             delay(holdMillis)
-            progress.animateTo(targetValue = 0f, animationSpec = composeSpec)
+            progress.animateTo(targetValue = 0f, animationSpec = spec)
             delay(holdMillis)
         }
     }

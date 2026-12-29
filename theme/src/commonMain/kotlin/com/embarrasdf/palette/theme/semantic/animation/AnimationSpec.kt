@@ -10,14 +10,16 @@ import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
+import com.embarrasdf.palette.theme.PaletteTheme
 import com.embarrasdf.palette.theme.primitive.DampingRatioPrimitiveToken
-import com.embarrasdf.palette.theme.primitive.DurationPrimitiveToken
-import com.embarrasdf.palette.theme.primitive.EasingPrimitiveToken
-import com.embarrasdf.palette.theme.primitive.EasingValue
 import com.embarrasdf.palette.theme.primitive.LocalPrimitiveTokens
 import com.embarrasdf.palette.theme.primitive.PrimitiveTokens
 import com.embarrasdf.palette.theme.primitive.StiffnessPrimitiveToken
-import com.embarrasdf.palette.theme.primitive.toEasing
+import com.embarrasdf.palette.theme.semantic.animation.duration.DurationToken
+import com.embarrasdf.palette.theme.semantic.animation.duration.toMillis
+import com.embarrasdf.palette.theme.semantic.animation.easing.EasingToken
+import com.embarrasdf.palette.theme.semantic.animation.easing.EasingValue
+import com.embarrasdf.palette.theme.semantic.animation.easing.toEasing
 import androidx.compose.animation.core.RepeatMode as ComposeRepeatMode
 
 /**
@@ -30,8 +32,10 @@ import androidx.compose.animation.core.RepeatMode as ComposeRepeatMode
  *   wrapped by a [Repeat], since repeating wraps time around a known cycle length.
  * - [PhysicsBased] — a simulation that settles on thresholds ([Spring]), with no fixed duration.
  *
- * A mechanism holds no raw values: each parameter selects a primitive token (a duration, an easing
- * curve, a damping ratio, a stiffness), so editing a primitive retimes every spec that selects it.
+ * A mechanism holds no raw values. Durations and easings select semantic roles ([DurationToken],
+ * [EasingToken]) that the [AnimationScheme] maps onto primitive ramps and curves; a spring selects
+ * its damping ratio and stiffness primitives directly. Editing either layer retimes every spec that
+ * selects through it.
  *
  * [Finite] crosscuts the mechanisms as the "settles" marker that one-shot consumers (transitions)
  * require; both mechanism families are [Finite]. [Repeat] is a combinator that loops a
@@ -50,13 +54,13 @@ sealed interface AnimationSpec {
     sealed interface PhysicsBased : Finite
 
     data class Tween(
-        val duration: DurationPrimitiveToken = DurationPrimitiveToken.Medium,
-        val delay: DurationPrimitiveToken = DurationPrimitiveToken.None,
-        val easing: EasingValue = EasingValue.Preset(EasingPrimitiveToken.Standard),
+        val duration: DurationToken = DurationToken.Medium,
+        val delay: DurationToken = DurationToken.None,
+        val easing: EasingValue = EasingValue.Preset(token = EasingToken.Standard),
     ) : DurationBased
 
     data class Snap(
-        val delay: DurationPrimitiveToken = DurationPrimitiveToken.None,
+        val delay: DurationToken = DurationToken.None,
     ) : DurationBased
 
     data class Spring(
@@ -129,18 +133,21 @@ fun AnimationSpec.Finite.type(): FiniteAnimationSpecType = when (this) {
 }
 
 /**
- * Resolves this finite spec to a Compose [FiniteAnimationSpec], looking each selected primitive up
- * through [primitives].
+ * Resolves this finite spec to a Compose [FiniteAnimationSpec]. Durations and easings resolve through
+ * [animationScheme]'s semantic scales to [primitives]; springs resolve directly to [primitives].
  */
-fun <T> AnimationSpec.Finite.toComposeSpec(primitives: PrimitiveTokens): FiniteAnimationSpec<T> = when (this) {
+fun <T> AnimationSpec.Finite.toComposeSpec(
+    animationScheme: AnimationScheme,
+    primitives: PrimitiveTokens,
+): FiniteAnimationSpec<T> = when (this) {
     is AnimationSpec.Spring -> spring(
         dampingRatio = primitives.dampingRatio.getValue(dampingRatio),
         stiffness = primitives.stiffness.getValue(stiffness),
     )
-    is AnimationSpec.DurationBased -> toComposeSpec(primitives = primitives)
+    is AnimationSpec.DurationBased -> toComposeSpec(animationScheme = animationScheme, primitives = primitives)
     is AnimationSpec.Repeat.Finite -> repeatable(
         iterations = iterations,
-        animation = animation.toRepeatDriver(primitives = primitives),
+        animation = animation.toRepeatDriver(animationScheme = animationScheme, primitives = primitives),
         repeatMode = repeatMode.toCompose(),
     )
 }
@@ -148,48 +155,71 @@ fun <T> AnimationSpec.Finite.toComposeSpec(primitives: PrimitiveTokens): FiniteA
 @Composable
 @ReadOnlyComposable
 fun <T> AnimationSpec.Finite.toComposeSpec(): FiniteAnimationSpec<T> {
-    return toComposeSpec(primitives = LocalPrimitiveTokens.current)
+    return toComposeSpec(
+        animationScheme = PaletteTheme.semantic.animation,
+        primitives = LocalPrimitiveTokens.current,
+    )
 }
 
 /** Resolves this duration-based spec to a Compose [DurationBasedAnimationSpec]. */
-fun <T> AnimationSpec.DurationBased.toComposeSpec(primitives: PrimitiveTokens): DurationBasedAnimationSpec<T> =
-    when (this) {
-        is AnimationSpec.Tween -> tween(
-            durationMillis = primitives.duration.getValue(duration),
-            delayMillis = primitives.duration.getValue(delay),
-            easing = easing.toEasing(curves = primitives.easing),
-        )
-        is AnimationSpec.Snap -> snap(delayMillis = primitives.duration.getValue(delay))
-    }
+fun <T> AnimationSpec.DurationBased.toComposeSpec(
+    animationScheme: AnimationScheme,
+    primitives: PrimitiveTokens,
+): DurationBasedAnimationSpec<T> = when (this) {
+    is AnimationSpec.Tween -> tween(
+        durationMillis = duration.toMillis(animationScheme = animationScheme, primitives = primitives),
+        delayMillis = delay.toMillis(animationScheme = animationScheme, primitives = primitives),
+        easing = easing.toEasing(easingScheme = animationScheme.easing, easingPrimitives = primitives.easing),
+    )
+    is AnimationSpec.Snap -> snap(
+        delayMillis = delay.toMillis(animationScheme = animationScheme, primitives = primitives),
+    )
+}
 
 /** Resolves this forever-repeating spec to a Compose [InfiniteRepeatableSpec]. */
-fun <T> AnimationSpec.Repeat.Infinite.toComposeSpec(primitives: PrimitiveTokens): InfiniteRepeatableSpec<T> =
-    infiniteRepeatable(
-        animation = animation.toRepeatDriver(primitives = primitives),
-        repeatMode = repeatMode.toCompose(),
-    )
+fun <T> AnimationSpec.Repeat.Infinite.toComposeSpec(
+    animationScheme: AnimationScheme,
+    primitives: PrimitiveTokens,
+): InfiniteRepeatableSpec<T> = infiniteRepeatable(
+    animation = animation.toRepeatDriver(animationScheme = animationScheme, primitives = primitives),
+    repeatMode = repeatMode.toCompose(),
+)
 
 @Composable
 @ReadOnlyComposable
 fun <T> AnimationSpec.Repeat.Infinite.toComposeSpec(): InfiniteRepeatableSpec<T> {
-    return toComposeSpec(primitives = LocalPrimitiveTokens.current)
+    return toComposeSpec(
+        animationScheme = PaletteTheme.semantic.animation,
+        primitives = LocalPrimitiveTokens.current,
+    )
 }
+
+private fun DurationToken.toMillis(
+    animationScheme: AnimationScheme,
+    primitives: PrimitiveTokens,
+): Int = toMillis(durationScheme = animationScheme.duration, durationPrimitives = primitives.duration)
 
 private const val MinRepeatCycleMillis = 1
 
 /**
  * Resolves the driver of a repeat, guaranteeing a positive cycle. Compose's repeatable specs divide
  * by the driver's duration, so a driver whose resolved duration and delay are both zero — a default
- * [AnimationSpec.Snap], or anything selecting [DurationPrimitiveToken.None] — would divide by zero.
- * A driver that already spans positive time, including a delayed snap (a periodic strobe), is kept.
+ * [AnimationSpec.Snap], or anything whose durations resolve to zero milliseconds — would divide by
+ * zero. A driver that already spans positive time, including a delayed snap (a periodic strobe), is
+ * kept.
  */
-private fun <T> AnimationSpec.DurationBased.toRepeatDriver(primitives: PrimitiveTokens): DurationBasedAnimationSpec<T> {
+private fun <T> AnimationSpec.DurationBased.toRepeatDriver(
+    animationScheme: AnimationScheme,
+    primitives: PrimitiveTokens,
+): DurationBasedAnimationSpec<T> {
     val cycleMillis = when (this) {
-        is AnimationSpec.Tween -> primitives.duration.getValue(duration) + primitives.duration.getValue(delay)
-        is AnimationSpec.Snap -> primitives.duration.getValue(delay)
+        is AnimationSpec.Tween ->
+            duration.toMillis(animationScheme = animationScheme, primitives = primitives) +
+                delay.toMillis(animationScheme = animationScheme, primitives = primitives)
+        is AnimationSpec.Snap -> delay.toMillis(animationScheme = animationScheme, primitives = primitives)
     }
     return if (cycleMillis > 0) {
-        toComposeSpec(primitives = primitives)
+        toComposeSpec(animationScheme = animationScheme, primitives = primitives)
     } else {
         tween(durationMillis = MinRepeatCycleMillis)
     }

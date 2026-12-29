@@ -23,15 +23,18 @@ fun InfiniteAnimationDemoSubject(
     spec: AnimationSpec.Repeat.Infinite,
     modifier: Modifier = Modifier,
 ) {
-    val primitives = LocalPrimitiveTokens.current
-    // Key on the spec and the primitives it selects so edits restart the transition;
+    val composeSpec = spec.toComposeSpec<Float>(
+        animationScheme = PaletteTheme.semantic.animation,
+        primitives = LocalPrimitiveTokens.current,
+    )
+    // Key on the resolved spec so an edit at any layer it resolves through restarts the transition;
     // InfiniteTransition.animateFloat otherwise ignores later animationSpec changes.
-    val progress = key(spec, primitives) {
+    val progress = key(composeSpec) {
         val transition = rememberInfiniteTransition(label = "InfiniteAnimationDemo")
         transition.animateFloat(
             initialValue = 0f,
             targetValue = 1f,
-            animationSpec = spec.toComposeSpec<Float>(primitives = primitives),
+            animationSpec = composeSpec,
             label = "progress",
         )
     }

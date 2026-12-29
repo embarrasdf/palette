@@ -120,6 +120,14 @@ resolves that selection through the tier below. A few families carry extra behav
     resolves to a `Dp` in the theme (`SizeToken.IconSmall.toSize()`) and is fed into the component's
     style, exactly like `ColorToken.toColor()`.
 
+- **Animation** holds two scales alongside its spec presets. `PaletteTheme.semantic.animation.duration`
+  is a magnitude scale (`DurationToken`: `None`/`Short`/`Medium`/`Long`/`ExtraLong`/`ExtraExtraLong`)
+  whose steps each select a step on the primitive duration ramp; `.easing` is a role scale
+  (`EasingToken`: `Linear`/`Standard`/`Decelerate`/`Accelerate`/`Emphasized`) whose roles each select a
+  primitive curve. Specs select from these scales, never from the primitives, so re-pointing `Medium`
+  at a longer ramp step slows every animation that uses medium. Springs are the exception: a spring's
+  damping ratio and stiffness select primitives directly, because no role layer has been needed yet.
+
 - **Layout** holds how content is placed relative to other content. `PaletteTheme.semantic.layout.edgeSlot`
   resolves edge slot tokens to the `EdgeSlotStyle` an `EdgeLayout` slot uses: an alignment along the edge plus
   a `SpacingToken` gap. Edge slot tokens are named by **role**, not magnitude, because a magnitude ramp would
@@ -191,33 +199,46 @@ together, and is now decomposed into layers that each own one decision.
 | --- | --- | --- | --- |
 | Motion | Semantic | `TransitionToken.Enter` → `[Fade, Translate(X, 0.2)]` | Which properties move, in what order |
 | Animation | Semantic | `FiniteAnimationToken.Default` → `Tween(duration = Medium, easing = Standard)` | Which tempo drives a motion |
-| Duration, easing, spring | Primitive | `DurationPrimitiveToken.Medium` → 300 ms; `EasingPrimitiveToken.Standard` → cubic (0.4, 0, 0.2, 1) | The raw time, curve and physics values |
+| Duration and easing scales | Semantic | `DurationToken.Medium` → `Duration300`; `EasingToken.Standard` → `EaseInOut` | What "medium" and "standard" mean for this theme |
+| Duration, easing, spring | Primitive | `DurationPrimitiveToken.Duration300` → 300 ms; `EasingPrimitiveToken.EaseInOut` → cubic (0.4, 0, 0.2, 1) | The menu of available time, curve and physics values |
 
-Each layer changes independently: retuning `Medium` to 280 ms retimes every animation that selects
-it; switching the `Default` tempo to a spring re-drives every motion effect that references it; adding
-a `Scale` to the enter transition touches nothing below it.
+Each layer changes independently: retuning the `Duration300` step to 280 ms retimes every role that
+selects it; pointing `Medium` at `Duration500` slows every animation that uses medium; switching the
+`Default` tempo to a spring re-drives every motion effect that references it; adding a `Scale` to the
+enter transition touches nothing below it.
 
 - **One decision per token.** A token that bundles independent decisions MUST be split so each can be
   themed on its own. The test: could a theme reasonably want to change one of them without the
   others? *Animation:* a transition's choreography (fade + translate) and its tempo are independent,
   so motion and animation are separate families.
-- **Push values without design intent down to the primitive tier.** A raw value that carries no
-  intent of its own — a duration, an easing curve, a spring's damping ratio or stiffness, a shape, a
-  font — MUST be a primitive token that the semantic tier selects rather than embeds. Prefer one
-  primitive family per kind of value over a bundled preset, so each can be retuned independently.
-  *Animation:* `Tween` and `Spring` hold no milliseconds or physics constants; they select
-  `DurationPrimitiveToken`, `EasingPrimitiveToken`, `DampingRatioPrimitiveToken` and
-  `StiffnessPrimitiveToken`, and damping ratio and stiffness are separate scales rather than one
-  "spring preset".
+- **Primitives are the options; semantic tokens are the decisions.** The primitive tier is a curated
+  menu of available values. Curating it (which blues, which durations) is itself a choice, and that
+  is fine: what a primitive MUST NOT encode is *what a value is for*. The test: can you describe the
+  token without saying where, when or how much it is used? "300 ms" and "ease in-out" pass; "medium"
+  and "standard" don't, because they only mean something relative to how the theme uses them, so
+  they belong in the semantic tier.
+  - A raw value — a duration, an easing curve, a spring's damping ratio or stiffness, a shape, a font
+    — MUST be a primitive token that the semantic tier selects rather than embeds. Prefer one
+    primitive family per kind of value over a bundled preset, so each can be retuned independently.
+  - A primitive name MUST describe the value, not its use: a value on a numeric ramp is named by
+    its default (`Duration300`, like a color ramp's `Blue100`), a curve by its shape (`EaseInOut`),
+    and a value the platform standardizes by the platform's name for it (`FontWeight.Bold`, and the
+    spring constants `StiffnessPrimitiveToken.Medium`, which mirror Compose's `Spring.Stiffness*`).
+  - A semantic name describes the magnitude or role it plays (`DurationToken.Medium`,
+    `EasingToken.Decelerate`), so re-pointing it changes what the theme means by that word.
+  - *Animation:* `Tween` holds no milliseconds and no control points; it selects `DurationToken` and
+    `EasingToken`, which the theme maps onto `DurationPrimitiveToken` and `EasingPrimitiveToken`.
+    `Spring` selects `DampingRatioPrimitiveToken` and `StiffnessPrimitiveToken` directly, and those
+    are separate scales rather than one "spring preset".
 - **Reference by token, not by value.** A token that composes others SHOULD hold references
-  (`EasingValue.Preset(Standard)`, `FiniteAnimationToken.Default`), so an edit to the referenced token
+  (`EasingValue.Preset(EasingToken.Standard)`, `FiniteAnimationToken.Default`), so an edit to the referenced token
   propagates. An inline value is a deliberate escape hatch (`EasingValue.Custom` for a one-off
   curve), not the default. A parameter that is not a decision worth theming on its own — a repeat's
   iteration count, an effect's scale factor — MAY stay literal, like a `*TokenSet`'s literals.
 - **Layer families within a tier toward the more primitive.** [Tiers](#tiers) only allows references
   downward across tiers; within a tier, a family MAY reference another family that is more
-  primitive than itself, and references MUST NOT form a cycle. *Animation:* motion → animation →
-  (primitive) duration, easing and spring. Padding → spacing in the dimension family has the same
+  primitive than itself, and references MUST NOT form a cycle. *Animation:* motion → animation tempos →
+  duration and easing scales → (primitive) duration ramp, curves and spring constants. Padding → spacing in the dimension family has the same
   shape.
 - **Split along what consumers need guaranteed.** When consumers need different guarantees from a
   family, split it along that line and express the guarantee as a type the consumer can demand.

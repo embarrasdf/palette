@@ -21,6 +21,18 @@ data object AnimationCatalogRoute : AnimationRoute {
 }
 
 @Serializable
+@SerialName("animation-duration")
+data object DurationRoute : AnimationRoute {
+    override val pathSegment = "duration".toPathSegment()
+}
+
+@Serializable
+@SerialName("animation-easing")
+data object EasingRoute : AnimationRoute {
+    override val pathSegment = "easing".toPathSegment()
+}
+
+@Serializable
 @SerialName("animation-finite")
 data object FiniteRoute : AnimationRoute {
     override val pathSegment = "finite".toPathSegment()

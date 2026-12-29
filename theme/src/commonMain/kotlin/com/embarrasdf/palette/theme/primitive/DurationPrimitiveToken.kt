@@ -1,15 +1,19 @@
 package com.embarrasdf.palette.theme.primitive
 
 /**
- * The duration scale, in milliseconds: how long a timed animation, or the delay before one, takes.
- * The steps carry no design intent; a semantic animation token chooses which step a tempo uses.
- * [None] is a real step, so a zero delay is a token rather than a literal.
+ * The duration ramp, in milliseconds: the set of durations the theme offers. Each step is named by
+ * its default value rather than by what it is for; deciding which step counts as "short" or "long"
+ * is a semantic choice. A step can still be retuned — its name is a label on the ramp, as `Blue100`
+ * is on a color ramp.
  */
 enum class DurationPrimitiveToken(val default: Int) {
-    None(default = 0),
-    Short(default = 150),
-    Medium(default = 300),
-    Long(default = 500),
-    ExtraLong(default = 1000),
-    ExtraExtraLong(default = 2000),
+    Duration0(default = 0),
+    Duration50(default = 50),
+    Duration100(default = 100),
+    Duration150(default = 150),
+    Duration200(default = 200),
+    Duration300(default = 300),
+    Duration500(default = 500),
+    Duration1000(default = 1000),
+    Duration2000(default = 2000),
 }

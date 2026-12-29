@@ -7,10 +7,10 @@ import androidx.compose.runtime.setValue
 import com.embarrasdf.palette.components.demo.control.Control
 import com.embarrasdf.palette.components.demo.control.enumControl
 import com.embarrasdf.palette.components.util.mapSaverSafe
-import com.embarrasdf.palette.theme.primitive.DurationPrimitiveToken
-import com.embarrasdf.palette.theme.primitive.EasingPrimitiveToken
-import com.embarrasdf.palette.theme.primitive.EasingValue
 import com.embarrasdf.palette.theme.semantic.animation.AnimationSpec
+import com.embarrasdf.palette.theme.semantic.animation.duration.DurationToken
+import com.embarrasdf.palette.theme.semantic.animation.easing.EasingToken
+import com.embarrasdf.palette.theme.semantic.animation.easing.EasingValue
 import kotlinx.collections.immutable.PersistentList
 import kotlinx.collections.immutable.persistentListOf
 
@@ -22,16 +22,16 @@ enum class DurationBasedSpecType {
 
 /**
  * Editable state for an [AnimationSpec.DurationBased] — a [AnimationSpec.Tween] or
- * [AnimationSpec.Snap]. Each parameter selects a primitive token. Every selection is retained across
+ * [AnimationSpec.Snap]. Each parameter selects a semantic role. Every selection is retained across
  * type switches so toggling between the two does not lose values. Reused both as a stand-alone
  * duration-based editor and as the driver of a repeating spec.
  */
 @Stable
 class DurationBasedSpecState(
     typeInitial: DurationBasedSpecType = DurationBasedSpecType.Tween,
-    durationInitial: DurationPrimitiveToken = AnimationSpec.Tween().duration,
-    delayInitial: DurationPrimitiveToken = DurationPrimitiveToken.None,
-    easingInitial: EasingPrimitiveToken = EasingPrimitiveToken.Standard,
+    durationInitial: DurationToken = AnimationSpec.Tween().duration,
+    delayInitial: DurationToken = DurationToken.None,
+    easingInitial: EasingToken = EasingToken.Standard,
 ) {
     var type by mutableStateOf(typeInitial)
         internal set
@@ -47,7 +47,7 @@ class DurationBasedSpecState(
             DurationBasedSpecType.Tween -> AnimationSpec.Tween(
                 duration = duration,
                 delay = delay,
-                easing = EasingValue.Preset(easing),
+                easing = EasingValue.Preset(token = easing),
             )
             DurationBasedSpecType.Snap -> AnimationSpec.Snap(
                 delay = delay,
@@ -68,7 +68,7 @@ class DurationBasedSpecState(
                     is AnimationSpec.Tween -> spec.delay
                     is AnimationSpec.Snap -> spec.delay
                 },
-                easingInitial = (tween?.easing as? EasingValue.Preset)?.token ?: EasingPrimitiveToken.Standard,
+                easingInitial = (tween?.easing as? EasingValue.Preset)?.token ?: EasingToken.Standard,
             )
         }
     }
@@ -91,17 +91,18 @@ val DurationBasedSpecStateSaver = mapSaverSafe(
     restore = { value ->
         DurationBasedSpecState(
             typeInitial = value[TypeKey] as DurationBasedSpecType,
-            durationInitial = value[DurationKey] as DurationPrimitiveToken,
-            delayInitial = value[DelayKey] as DurationPrimitiveToken,
-            easingInitial = value[EasingKey] as EasingPrimitiveToken,
+            durationInitial = value[DurationKey] as DurationToken,
+            delayInitial = value[DelayKey] as DurationToken,
+            easingInitial = value[EasingKey] as EasingToken,
         )
     },
 )
 
 /**
  * Exposes controls for a [DurationBasedSpecState]: a type selector plus the parameters relevant to
- * the selected type (the `GridScaleControl` pattern). Each parameter selects a primitive token; the
- * primitive values themselves are edited on the Primitive → Animation screens.
+ * the selected type (the `GridScaleControl` pattern). Each parameter selects a semantic duration or
+ * easing role; the Semantic → Animation screens map roles to primitives, whose values are edited on
+ * the Primitive → Animation screens.
  */
 @Stable
 class DurationBasedSpecControl(
@@ -120,7 +121,7 @@ class DurationBasedSpecControl(
 
     val durationControl = enumControl(
         name = "Duration",
-        values = { DurationPrimitiveToken.entries },
+        values = { DurationToken.entries },
         selectedValue = { state.duration },
         onValueChange = {
             state.duration = it
@@ -130,7 +131,7 @@ class DurationBasedSpecControl(
 
     val delayControl = enumControl(
         name = "Delay",
-        values = { DurationPrimitiveToken.entries },
+        values = { DurationToken.entries },
         selectedValue = { state.delay },
         onValueChange = {
             state.delay = it
@@ -140,7 +141,7 @@ class DurationBasedSpecControl(
 
     val easingControl = enumControl(
         name = "Easing",
-        values = { EasingPrimitiveToken.entries },
+        values = { EasingToken.entries },
         selectedValue = { state.easing },
         onValueChange = {
             state.easing = it

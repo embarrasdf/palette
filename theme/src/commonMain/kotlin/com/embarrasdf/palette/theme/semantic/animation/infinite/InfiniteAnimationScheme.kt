@@ -1,18 +1,18 @@
 package com.embarrasdf.palette.theme.semantic.animation.infinite
 
-import com.embarrasdf.palette.theme.primitive.DurationPrimitiveToken
 import com.embarrasdf.palette.theme.semantic.animation.AnimationSpec
+import com.embarrasdf.palette.theme.semantic.animation.duration.DurationToken
 
 /** Infinite (non-terminating) value-animation presets — loops / ambient motion — keyed by tempo. */
 data class InfiniteAnimationScheme(
     val default: AnimationSpec.Repeat.Infinite = AnimationSpec.Repeat.Infinite(
-        animation = AnimationSpec.Tween(duration = DurationPrimitiveToken.ExtraLong),
+        animation = AnimationSpec.Tween(duration = DurationToken.ExtraLong),
     ),
     val fast: AnimationSpec.Repeat.Infinite = AnimationSpec.Repeat.Infinite(
-        animation = AnimationSpec.Tween(duration = DurationPrimitiveToken.Long),
+        animation = AnimationSpec.Tween(duration = DurationToken.Long),
     ),
     val slow: AnimationSpec.Repeat.Infinite = AnimationSpec.Repeat.Infinite(
-        animation = AnimationSpec.Tween(duration = DurationPrimitiveToken.ExtraExtraLong),
+        animation = AnimationSpec.Tween(duration = DurationToken.ExtraExtraLong),
     ),
 )
 

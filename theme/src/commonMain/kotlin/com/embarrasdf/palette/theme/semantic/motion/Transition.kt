@@ -108,12 +108,12 @@ private fun TransitionEffect.toEnter(
     forward: Boolean,
 ): EnterTransition {
     val spec = animation.toSpec(animationScheme)
-    val floatSpec = spec.toComposeSpec<Float>(primitives = primitives)
+    val floatSpec = spec.toComposeSpec<Float>(animationScheme = animationScheme, primitives = primitives)
     return when (this) {
         is TransitionEffect.Fade -> fadeIn(animationSpec = floatSpec)
         is TransitionEffect.Scale -> scaleIn(animationSpec = floatSpec, initialScale = from)
         is TransitionEffect.Translate -> {
-            val offsetSpec = spec.toComposeSpec<IntOffset>(primitives = primitives)
+            val offsetSpec = spec.toComposeSpec<IntOffset>(animationScheme = animationScheme, primitives = primitives)
             val direction = if (forward) 1 else -1
             when (axis) {
                 Axis.X -> slideInHorizontally(animationSpec = offsetSpec) { size ->
@@ -133,12 +133,12 @@ private fun TransitionEffect.toExit(
     forward: Boolean,
 ): ExitTransition {
     val spec = animation.toSpec(animationScheme)
-    val floatSpec = spec.toComposeSpec<Float>(primitives = primitives)
+    val floatSpec = spec.toComposeSpec<Float>(animationScheme = animationScheme, primitives = primitives)
     return when (this) {
         is TransitionEffect.Fade -> fadeOut(animationSpec = floatSpec)
         is TransitionEffect.Scale -> scaleOut(animationSpec = floatSpec, targetScale = to)
         is TransitionEffect.Translate -> {
-            val offsetSpec = spec.toComposeSpec<IntOffset>(primitives = primitives)
+            val offsetSpec = spec.toComposeSpec<IntOffset>(animationScheme = animationScheme, primitives = primitives)
             val direction = if (forward) 1 else -1
             when (axis) {
                 Axis.X -> slideOutHorizontally(animationSpec = offsetSpec) { size ->

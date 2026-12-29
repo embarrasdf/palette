@@ -1,5 +1,6 @@
 package com.embarrasdf.palette.app.theme.primitive.animation
 
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
@@ -19,7 +20,6 @@ import com.embarrasdf.palette.theme.components.layout.Scaffold
 import com.embarrasdf.palette.theme.control.ThemeController
 import com.embarrasdf.palette.theme.control.ThemeState
 import com.embarrasdf.palette.theme.primitive.DurationPrimitiveToken
-import com.embarrasdf.palette.theme.semantic.animation.AnimationSpec
 import kotlinx.collections.immutable.PersistentList
 import kotlinx.collections.immutable.persistentListOf
 
@@ -53,17 +53,20 @@ fun DurationScreen(
         ) {
             AnimationDemoSubject(
                 subject = AnimationDemoSubject.Ball,
-                spec = AnimationSpec.Tween(duration = state.token),
+                spec = tween(durationMillis = state.active),
                 modifier = Modifier.fillMaxSize(),
             )
         }
     }
 }
 
-/** The editable millisecond value per token, seeded from the current theme durations. */
+/**
+ * The editable millisecond value per ramp step, seeded from the current theme durations. The demo
+ * plays the raw value directly: which step a role such as "medium" selects is a semantic choice.
+ */
 @Stable
 class DurationScreenState(themeState: ThemeState) {
-    var token by mutableStateOf(DurationPrimitiveToken.Medium)
+    var token by mutableStateOf(DurationPrimitiveToken.Duration300)
         internal set
 
     val durations = mutableStateMapOf<DurationPrimitiveToken, Int>().apply {

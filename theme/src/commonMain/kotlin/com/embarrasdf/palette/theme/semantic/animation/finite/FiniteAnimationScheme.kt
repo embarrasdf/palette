@@ -1,16 +1,16 @@
 package com.embarrasdf.palette.theme.semantic.animation.finite
 
-import com.embarrasdf.palette.theme.primitive.DurationPrimitiveToken
 import com.embarrasdf.palette.theme.semantic.animation.AnimationSpec
+import com.embarrasdf.palette.theme.semantic.animation.duration.DurationToken
 
 /**
- * Named value-animation tempos built from finite (terminating) specs. Each tempo selects primitive
- * tokens (a duration, an easing curve) rather than holding raw values.
+ * Named value-animation tempos built from finite (terminating) specs. Each tempo selects duration and
+ * easing roles from the scheme's scales rather than holding raw values.
  */
 data class FiniteAnimationScheme(
     val default: AnimationSpec.Finite = AnimationSpec.Tween(),
-    val fast: AnimationSpec.Finite = AnimationSpec.Tween(duration = DurationPrimitiveToken.Short),
-    val slow: AnimationSpec.Finite = AnimationSpec.Tween(duration = DurationPrimitiveToken.Long),
+    val fast: AnimationSpec.Finite = AnimationSpec.Tween(duration = DurationToken.Short),
+    val slow: AnimationSpec.Finite = AnimationSpec.Tween(duration = DurationToken.Long),
 )
 
 val PaletteFiniteAnimationScheme = FiniteAnimationScheme()

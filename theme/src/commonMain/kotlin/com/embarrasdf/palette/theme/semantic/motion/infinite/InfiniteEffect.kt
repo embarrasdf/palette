@@ -41,18 +41,21 @@ fun InfiniteEffect.toModifier(
     animationScheme: AnimationScheme,
     primitives: PrimitiveTokens,
 ): Modifier {
-    val infiniteSpec = animation.toSpec(animationScheme)
+    val composeSpec = animation.toSpec(animationScheme).toComposeSpec<Float>(
+        animationScheme = animationScheme,
+        primitives = primitives,
+    )
     return when (this) {
         is InfiniteEffect.Spin -> {
-            // Key on the spec and the primitives it selects, so a tempo, spec or primitive edit
-            // restarts the transition; InfiniteTransition.animateFloat otherwise ignores later
-            // animationSpec changes.
-            val angle = key(infiniteSpec, primitives) {
+            // Key on the resolved spec, so an edit at any layer it resolves through (tempo, spec,
+            // semantic scale, primitive) restarts the transition; InfiniteTransition.animateFloat
+            // otherwise ignores later animationSpec changes.
+            val angle = key(composeSpec) {
                 val transition = rememberInfiniteTransition(label = "Spin")
                 transition.animateFloat(
                     initialValue = 0f,
                     targetValue = 360f,
-                    animationSpec = infiniteSpec.toComposeSpec<Float>(primitives = primitives),
+                    animationSpec = composeSpec,
                     label = "Spin.angle",
                 )
             }

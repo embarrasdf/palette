@@ -8,13 +8,13 @@ import com.embarrasdf.palette.components.demo.control.Control
 import com.embarrasdf.palette.components.demo.control.enumControl
 import com.embarrasdf.palette.components.util.mapSaverSafe
 import com.embarrasdf.palette.theme.primitive.DampingRatioPrimitiveToken
-import com.embarrasdf.palette.theme.primitive.DurationPrimitiveToken
-import com.embarrasdf.palette.theme.primitive.EasingPrimitiveToken
-import com.embarrasdf.palette.theme.primitive.EasingValue
 import com.embarrasdf.palette.theme.primitive.StiffnessPrimitiveToken
 import com.embarrasdf.palette.theme.semantic.animation.AnimationSpec
 import com.embarrasdf.palette.theme.semantic.animation.FiniteAnimationSpecType
 import com.embarrasdf.palette.theme.semantic.animation.RepeatMode
+import com.embarrasdf.palette.theme.semantic.animation.duration.DurationToken
+import com.embarrasdf.palette.theme.semantic.animation.easing.EasingToken
+import com.embarrasdf.palette.theme.semantic.animation.easing.EasingValue
 import com.embarrasdf.palette.theme.semantic.animation.type
 import kotlinx.collections.immutable.PersistentList
 import kotlinx.collections.immutable.persistentListOf
@@ -22,7 +22,7 @@ import kotlinx.collections.immutable.toPersistentList
 
 /**
  * Editable state for an [AnimationSpec.Finite]. A mechanism ([type]) is chosen among spring / tween /
- * snap, each parameter selecting a primitive token, and — for the duration-based mechanisms —
+ * snap, each parameter selecting a token (a semantic duration or easing role, or a spring primitive), and — for the duration-based mechanisms —
  * [repeat] wraps it in an [AnimationSpec.Repeat.Finite] with [iterations] and [repeatMode]. Every
  * selection is retained across type switches (as in `GridScaleState`) so toggling doesn't lose values.
  */
@@ -31,9 +31,9 @@ class FiniteAnimationSpecState(
     typeInitial: FiniteAnimationSpecType = FiniteAnimationSpecType.Tween,
     dampingRatioInitial: DampingRatioPrimitiveToken = AnimationSpec.Spring().dampingRatio,
     stiffnessInitial: StiffnessPrimitiveToken = AnimationSpec.Spring().stiffness,
-    durationInitial: DurationPrimitiveToken = AnimationSpec.Tween().duration,
-    delayInitial: DurationPrimitiveToken = DurationPrimitiveToken.None,
-    easingInitial: EasingPrimitiveToken = EasingPrimitiveToken.Standard,
+    durationInitial: DurationToken = AnimationSpec.Tween().duration,
+    delayInitial: DurationToken = DurationToken.None,
+    easingInitial: EasingToken = EasingToken.Standard,
     repeatInitial: Boolean = false,
     iterationsInitial: Int = AnimationSpec.DefaultIterations,
     repeatModeInitial: RepeatMode = RepeatMode.Restart,
@@ -67,7 +67,7 @@ class FiniteAnimationSpecState(
             FiniteAnimationSpecType.Tween -> AnimationSpec.Tween(
                 duration = duration,
                 delay = delay,
-                easing = EasingValue.Preset(easing),
+                easing = EasingValue.Preset(token = easing),
             )
             FiniteAnimationSpecType.Snap -> AnimationSpec.Snap(
                 delay = delay,
@@ -105,9 +105,9 @@ class FiniteAnimationSpecState(
                 delayInitial = when (mechanism) {
                     is AnimationSpec.Tween -> mechanism.delay
                     is AnimationSpec.Snap -> mechanism.delay
-                    else -> DurationPrimitiveToken.None
+                    else -> DurationToken.None
                 },
-                easingInitial = (tween?.easing as? EasingValue.Preset)?.token ?: EasingPrimitiveToken.Standard,
+                easingInitial = (tween?.easing as? EasingValue.Preset)?.token ?: EasingToken.Standard,
                 repeatInitial = repeat != null,
                 iterationsInitial = repeat?.iterations ?: AnimationSpec.DefaultIterations,
                 repeatModeInitial = repeat?.repeatMode ?: RepeatMode.Restart,
@@ -145,9 +145,9 @@ val FiniteAnimationSpecStateSaver = mapSaverSafe(
             typeInitial = value[TypeKey] as FiniteAnimationSpecType,
             dampingRatioInitial = value[DampingRatioKey] as DampingRatioPrimitiveToken,
             stiffnessInitial = value[StiffnessKey] as StiffnessPrimitiveToken,
-            durationInitial = value[DurationKey] as DurationPrimitiveToken,
-            delayInitial = value[DelayKey] as DurationPrimitiveToken,
-            easingInitial = value[EasingKey] as EasingPrimitiveToken,
+            durationInitial = value[DurationKey] as DurationToken,
+            delayInitial = value[DelayKey] as DurationToken,
+            easingInitial = value[EasingKey] as EasingToken,
             repeatInitial = value[RepeatKey] as Boolean,
             iterationsInitial = value[IterationsKey] as Int,
             repeatModeInitial = value[RepeatModeKey] as RepeatMode,
@@ -158,7 +158,8 @@ val FiniteAnimationSpecStateSaver = mapSaverSafe(
 /**
  * Exposes controls for an [FiniteAnimationSpecState]. The type selector is always shown, followed by
  * the controls relevant to the selected mechanism (the `GridScaleControl` pattern); each selects a
- * primitive token, whose value is edited on the Primitive → Animation screens. For the duration-based
+ * token: a semantic duration or easing role (mapped on the Semantic → Animation screens) or a spring
+ * primitive (edited on the Primitive → Animation screens). For the duration-based
  * mechanisms a "Repeat" toggle is shown last; enabling it reveals an indented column with the
  * [AnimationSpec.Repeat.Finite] controls (a spring can't be repeated, so there is no toggle there).
  */
@@ -199,7 +200,7 @@ class FiniteAnimationSpecControl(
 
     val durationControl = enumControl(
         name = "Duration",
-        values = { DurationPrimitiveToken.entries },
+        values = { DurationToken.entries },
         selectedValue = { state.duration },
         onValueChange = {
             state.duration = it
@@ -209,7 +210,7 @@ class FiniteAnimationSpecControl(
 
     val delayControl = enumControl(
         name = "Delay",
-        values = { DurationPrimitiveToken.entries },
+        values = { DurationToken.entries },
         selectedValue = { state.delay },
         onValueChange = {
             state.delay = it
@@ -219,7 +220,7 @@ class FiniteAnimationSpecControl(
 
     val easingControl = enumControl(
         name = "Easing",
-        values = { EasingPrimitiveToken.entries },
+        values = { EasingToken.entries },
         selectedValue = { state.easing },
         onValueChange = {
             state.easing = it

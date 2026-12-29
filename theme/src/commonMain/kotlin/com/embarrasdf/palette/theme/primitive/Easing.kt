@@ -2,9 +2,6 @@ package com.embarrasdf.palette.theme.primitive
 
 import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.Easing
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.ReadOnlyComposable
-import com.embarrasdf.palette.theme.PaletteTheme
 
 /**
  * A normalized easing curve, defined by its Bézier control points with the endpoints fixed at
@@ -44,33 +41,22 @@ fun EasingCurve.toEasing(): Easing = when (this) {
 }
 
 /**
- * The named easing curves. Each is an [EasingCurve] so its control points are readable and
- * editable; the Material reference curves are exactly these cubic béziers.
+ * The easing curves the theme offers, named by shape rather than by use; which curve counts as
+ * "standard" or "emphasized" is a semantic choice. Each is an [EasingCurve], so its control points
+ * are readable and editable. The defaults are the Material reference curves.
  */
 enum class EasingPrimitiveToken(val default: EasingCurve) {
     Linear(EasingCurve.Cubic(x1 = 0f, y1 = 0f, x2 = 1f, y2 = 1f)),
-    Standard(EasingCurve.Cubic(x1 = 0.4f, y1 = 0f, x2 = 0.2f, y2 = 1f)),
-    Decelerate(EasingCurve.Cubic(x1 = 0f, y1 = 0f, x2 = 0.2f, y2 = 1f)),
-    Accelerate(EasingCurve.Cubic(x1 = 0.4f, y1 = 0f, x2 = 1f, y2 = 1f)),
-    Emphasized(EasingCurve.Cubic(x1 = 0.2f, y1 = 0f, x2 = 0f, y2 = 1f)),
+
+    /** Starts slowly, ends at full speed. */
+    EaseIn(EasingCurve.Cubic(x1 = 0.4f, y1 = 0f, x2 = 1f, y2 = 1f)),
+
+    /** Starts at full speed, slows into the end. */
+    EaseOut(EasingCurve.Cubic(x1 = 0f, y1 = 0f, x2 = 0.2f, y2 = 1f)),
+
+    /** Eases both in and out. */
+    EaseInOut(EasingCurve.Cubic(x1 = 0.4f, y1 = 0f, x2 = 0.2f, y2 = 1f)),
+
+    /** A brief ease-in into a long, pronounced ease-out. */
+    EaseInOutStrong(EasingCurve.Cubic(x1 = 0.2f, y1 = 0f, x2 = 0f, y2 = 1f)),
 }
-
-/**
- * A selected easing: either a reference to a named [EasingPrimitiveToken] (themeable through the
- * primitive easing map) or an inline custom [EasingCurve].
- */
-sealed interface EasingValue {
-    data class Preset(val token: EasingPrimitiveToken) : EasingValue
-
-    data class Custom(val curve: EasingCurve) : EasingValue
-}
-
-/** Resolves this easing value to a Compose [Easing], looking presets up in the primitive map. */
-fun EasingValue.toEasing(curves: Map<EasingPrimitiveToken, EasingCurve>): Easing = when (this) {
-    is EasingValue.Preset -> curves.getValue(token).toEasing()
-    is EasingValue.Custom -> curve.toEasing()
-}
-
-@Composable
-@ReadOnlyComposable
-fun EasingValue.toEasing(): Easing = toEasing(curves = PaletteTheme.primitive.easing)
