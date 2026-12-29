@@ -1,0 +1,34 @@
+package com.embarrasdf.palette.app.demo.components.demo
+
+import androidx.compose.foundation.layout.padding
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import com.embarrasdf.palette.app.demo.DemoTopBar
+import com.embarrasdf.palette.app.demo.components.demo.navigation.DemoComponent
+import com.embarrasdf.palette.components.demo.demo.control.ControlsDemo
+import com.embarrasdf.palette.theme.components.layout.Scaffold
+
+@Composable
+fun DemoComponentScreen(
+    component: DemoComponent,
+    onNavigateUp: () -> Unit,
+    onThemeClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Scaffold(
+        topBar = {
+            DemoTopBar(
+                title = component.title,
+                onNavigateUp = onNavigateUp,
+                onThemeClick = onThemeClick,
+            )
+        },
+        modifier = modifier,
+    ) { innerPadding ->
+        when (component) {
+            DemoComponent.Controls -> ControlsDemo(
+                modifier = Modifier.padding(innerPadding),
+            )
+        }
+    }
+}

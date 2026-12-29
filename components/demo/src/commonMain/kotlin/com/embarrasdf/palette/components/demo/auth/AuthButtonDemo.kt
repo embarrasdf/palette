@@ -14,6 +14,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import com.embarrasdf.palette.components.auth.AuthButton
+import com.embarrasdf.palette.components.auth.AuthButtonStyle
 import com.embarrasdf.palette.components.auth.AuthState
 import com.embarrasdf.palette.components.demo.DemoScope
 import com.embarrasdf.palette.components.demo.control.Control
@@ -26,6 +27,7 @@ import com.embarrasdf.palette.components.util.save
 import com.embarrasdf.palette.theme.PaletteTheme
 import com.embarrasdf.palette.theme.component.auth.AuthButtonStyleToken
 import com.embarrasdf.palette.theme.components.demo.Demo
+import kotlinx.collections.immutable.PersistentList
 import kotlinx.collections.immutable.persistentListOf
 
 @Composable
@@ -50,12 +52,9 @@ fun DemoScope.AuthButtonDemo(
     modifier: Modifier = Modifier,
     state: AuthButtonDemoState = rememberAuthButtonDemoState(),
 ) {
-    val baseStyle = PaletteTheme.component.auth.authButton[state.style]
     AuthButton(
         authState = state.authState,
-        style = baseStyle.copy(
-            buttonStyle = baseStyle.buttonStyle.copy(contentPadding = state.contentPadding),
-        ),
+        style = state.authButtonStyle(PaletteTheme.component.auth.authButton[state.style]),
         enabled = state.enabled,
         onLogInClick = {},
         onLogOutClick = {},
@@ -99,6 +98,11 @@ class AuthButtonDemoState(
 
     var contentPadding by mutableStateOf(contentPaddingInitial)
         internal set
+
+    /** [style] with the values edited in this demo. */
+    fun authButtonStyle(style: AuthButtonStyle): AuthButtonStyle = style.copy(
+        buttonStyle = style.buttonStyle.copy(contentPadding = contentPadding),
+    )
 }
 
 private const val AuthStateKey = "authState"
@@ -132,6 +136,7 @@ fun rememberAuthButtonDemoControl(state: AuthButtonDemoState): AuthButtonDemoCon
 @Stable
 class AuthButtonDemoControl(
     val state: AuthButtonDemoState,
+    includeAuthStateControl: Boolean = true,
 ) {
     val authStateControl = enumControl(
         name = "Auth state",
@@ -171,11 +176,11 @@ class AuthButtonDemoControl(
         },
     )
 
-    val controls = persistentListOf<Control>(
-        authStateControl,
-        enabledControl,
-        styleControls,
-    )
+    val controls: PersistentList<Control> = if (includeAuthStateControl) {
+        persistentListOf(authStateControl, enabledControl, styleControls)
+    } else {
+        persistentListOf(enabledControl, styleControls)
+    }
 }
 
 @Preview

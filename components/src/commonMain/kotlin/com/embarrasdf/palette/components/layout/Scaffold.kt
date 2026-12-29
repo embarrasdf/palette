@@ -33,8 +33,10 @@ fun Scaffold(
         // Layout top bar on top of content to center content whether or not top bar exists.
         // Pass constraints to content with top bar height removed to allow to respect or ignore.
         SubcomposeLayout { constraints ->
+            // A scaffold with a fixed size must not stretch its bars to that size.
+            val barConstraints = constraints.copy(minWidth = 0, minHeight = 0)
             val topBarPlaceables = subcompose(slotId = ScaffoldComponents.TopBar, content = topBar).fastMap {
-                it.measure(constraints)
+                it.measure(barConstraints)
             }
             val topBarHeight = topBarPlaceables.fastMaxOfOrNull { it.height } ?: 0
 
@@ -42,7 +44,7 @@ fun Scaffold(
                 slotId = ScaffoldComponents.NavigationBar,
                 content = navigationBar,
             ).fastMap {
-                it.measure(constraints)
+                it.measure(barConstraints)
             }
             val navigationBarHeight = navigationBarPlaceables.fastMaxOfOrNull { it.height } ?: 0
             val navigationBarWidth = navigationBarPlaceables.maxOfOrNull { it.width } ?: 0
@@ -51,7 +53,7 @@ fun Scaffold(
                 slotId = ScaffoldComponents.FloatingAction,
                 content = floatingAction,
             ).fastMap {
-                it.measure(constraints)
+                it.measure(barConstraints)
             }
             val floatingActionHeight = floatingActionPlaceables.fastMaxOfOrNull { it.height } ?: 0
 
