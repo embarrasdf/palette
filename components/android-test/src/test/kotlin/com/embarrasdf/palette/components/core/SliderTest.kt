@@ -38,7 +38,7 @@ class SliderTest {
                     RangeSlider(
                         value = 0.25f..0.75f,
                         onValueChange = {},
-                        style = PaletteTheme.component.core.slider,
+                        style = PaletteTheme.component.core.rangeSlider,
                         enabled = isEnabled,
                     )
                 }

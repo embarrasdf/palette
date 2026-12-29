@@ -21,11 +21,16 @@ data class DialogContentStyle(
     val titleStyle: TextStyle = TextStyle(),
     val messageStyle: TextStyle = TextStyle(),
     val surfaceStyle: SurfaceStyle = SurfaceStyle(),
-    val buttonRowStyle: ConfirmCancelButtonRowStyle = ConfirmCancelButtonRowStyle(),
+    val confirmButtonRowStyle: ConfirmButtonRowStyle = ConfirmButtonRowStyle(),
+    val confirmCancelButtonRowStyle: ConfirmCancelButtonRowStyle = ConfirmCancelButtonRowStyle(),
     val spacing: Dp = 16.dp,
     val padding: PaddingValues = PaddingValues(24.dp),
     val titlePadding: PaddingValues = PaddingValues(bottom = 16.dp),
     val messagePadding: PaddingValues = PaddingValues(bottom = 24.dp),
+)
+
+data class ErrorDialogContentStyle(
+    val dialogContentStyle: DialogContentStyle = DialogContentStyle(),
 )
 
 @Composable
@@ -45,13 +50,13 @@ fun DialogContent(
                 ConfirmCancelButtonRow(
                     onConfirm = it,
                     onDismiss = dismiss,
-                    style = style.buttonRowStyle,
+                    style = style.confirmCancelButtonRowStyle,
                     modifier = rowModifier,
                 )
             } ?: run {
                 ConfirmButtonRow(
                     onConfirm = dismiss,
-                    style = style.buttonRowStyle.buttonStyle,
+                    style = style.confirmButtonRowStyle,
                     modifier = rowModifier,
                 )
             }
@@ -68,7 +73,7 @@ fun ErrorDialogContent(
     onDismissRequest: () -> Unit,
     modifier: Modifier = Modifier,
     title: String = "Error",
-    style: DialogContentStyle = DialogContentStyle(),
+    style: ErrorDialogContentStyle = ErrorDialogContentStyle(),
 ) {
     DialogContent(
         title = title,
@@ -76,13 +81,13 @@ fun ErrorDialogContent(
         buttonRow = { dismiss, rowModifier ->
             ConfirmButtonRow(
                 onConfirm = dismiss,
-                style = style.buttonRowStyle.buttonStyle,
+                style = style.dialogContentStyle.confirmButtonRowStyle,
                 modifier = rowModifier,
             )
         },
         onDismissRequest = onDismissRequest,
         modifier = modifier,
-        style = style,
+        style = style.dialogContentStyle,
     )
 }
 

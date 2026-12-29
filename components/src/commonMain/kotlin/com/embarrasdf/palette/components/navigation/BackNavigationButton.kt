@@ -10,6 +10,7 @@ import com.embarrasdf.palette.components.core.Button
 import com.embarrasdf.palette.components.core.ButtonStyle
 import com.embarrasdf.palette.components.core.ChevronDirection
 import com.embarrasdf.palette.components.core.ChevronIcon
+import com.embarrasdf.palette.components.core.ChevronIconStyle
 import com.embarrasdf.palette.components.core.IconStyle
 import com.embarrasdf.palette.components.core.Sizing
 import com.embarrasdf.palette.components.core.Surface
@@ -17,7 +18,7 @@ import com.embarrasdf.palette.components.core.height
 
 data class BackNavigationButtonStyle(
     val buttonStyle: ButtonStyle = ButtonStyle(contentPadding = PaddingValues(0.dp)),
-    val iconStyle: IconStyle = IconStyle(size = Sizing.Fixed(16.dp)),
+    val chevronIconStyle: ChevronIconStyle = ChevronIconStyle(iconStyle = IconStyle(size = Sizing.Fixed(16.dp))),
     val size: Sizing = Sizing.Fixed(48.dp),
 )
 
@@ -36,7 +37,7 @@ fun BackNavigationButton(
     ) {
         ChevronIcon(
             direction = ChevronDirection.Left,
-            style = style.iconStyle,
+            style = style.chevronIconStyle,
         )
     }
 }

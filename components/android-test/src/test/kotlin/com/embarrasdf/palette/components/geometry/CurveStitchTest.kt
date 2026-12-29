@@ -3,7 +3,6 @@ package com.embarrasdf.palette.components.geometry
 import androidx.compose.foundation.layout.size
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.embarrasdf.palette.components.core.Surface
 import com.embarrasdf.palette.testing.PaparazziTestRule
@@ -43,8 +42,7 @@ class CurveStitchTest(
                         vertex = Offset(0.1f, 0.9f),
                         end = Offset(0.9f, 0.9f),
                         numLines = numLines,
-                        strokeWidth = Dp.Hairline,
-                        color = PaletteTheme.semantic.color.primary,
+                        style = PaletteTheme.component.geometry.curveStitch,
                         modifier = Modifier.size(200.dp),
                     )
                 }
@@ -60,8 +58,7 @@ class CurveStitchTest(
                     CurveStitchStar(
                         numLines = numLines,
                         numPoints = numPoints,
-                        strokeWidth = Dp.Hairline,
-                        color = PaletteTheme.semantic.color.primary,
+                        style = PaletteTheme.component.geometry.curveStitchStar,
                         innerRadius = 0.5f,
                         drawInsidePoints = true,
                         drawOutsidePoints = true,
@@ -80,8 +77,7 @@ class CurveStitchTest(
                     CurveStitchStar(
                         numLines = numLines,
                         numPoints = numPoints,
-                        strokeWidth = Dp.Hairline,
-                        color = PaletteTheme.semantic.color.primary,
+                        style = PaletteTheme.component.geometry.curveStitchStar,
                         innerRadius = 0.5f,
                         drawOutsidePoints = false,
                         modifier = Modifier.size(200.dp),
@@ -99,8 +95,7 @@ class CurveStitchTest(
                     CurveStitchStar(
                         numLines = numLines,
                         numPoints = numPoints,
-                        strokeWidth = Dp.Hairline,
-                        color = PaletteTheme.semantic.color.primary,
+                        style = PaletteTheme.component.geometry.curveStitchStar,
                         innerRadius = 0.5f,
                         drawInsidePoints = true,
                         modifier = Modifier.size(200.dp),
@@ -118,8 +113,7 @@ class CurveStitchTest(
                     CurveStitchStar(
                         numLines = numLines,
                         numPoints = numPoints,
-                        strokeWidth = Dp.Hairline,
-                        color = PaletteTheme.semantic.color.primary,
+                        style = PaletteTheme.component.geometry.curveStitchStar,
                         innerRadius = 0f,
                         modifier = Modifier.size(200.dp),
                     )
@@ -136,8 +130,7 @@ class CurveStitchTest(
                     CurveStitchShape(
                         numLines = numLines,
                         numPoints = numPoints,
-                        strokeWidth = Dp.Hairline,
-                        color = PaletteTheme.semantic.color.primary,
+                        style = PaletteTheme.component.geometry.curveStitchShape,
                         modifier = Modifier.size(200.dp),
                     )
                 }

@@ -18,20 +18,24 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import kotlinx.collections.immutable.toPersistentList
 
-data class DynamicListControlStyle(
+data class DynamicListControlSpacing(
     val spacing: Dp = 16.dp,
     val itemSpacing: Dp = 8.dp,
     val itemControlSpacing: Dp = 4.dp,
     val indent: Dp = 16.dp,
 )
 
+data class DynamicListControlStyle(
+    val controlsStyle: ControlsStyle = ControlsStyle(),
+    val spacing: DynamicListControlSpacing = controlsStyle.dynamicListSpacing,
+)
+
 @Composable
 fun <T> DynamicListControl(
     control: Control.DynamicList<T>,
     modifier: Modifier = Modifier,
-    controlsStyle: ControlsStyle = ControlsStyle(),
+    style: DynamicListControlStyle = DynamicListControlStyle(),
 ) {
-    val style = controlsStyle.dynamicList
     val items by rememberUpdatedState(control.items())
     val onItemsChange by rememberUpdatedState(control.onItemsChange)
 
@@ -39,7 +43,7 @@ fun <T> DynamicListControl(
     var addingItem by remember { mutableStateOf<T?>(null) }
 
     Column(
-        verticalArrangement = Arrangement.spacedBy(style.spacing),
+        verticalArrangement = Arrangement.spacedBy(style.spacing.spacing),
         modifier = modifier.fillMaxWidth(),
     ) {
         if (control.includeLabel) {
@@ -47,23 +51,23 @@ fun <T> DynamicListControl(
                 name = control.name,
                 expanded = expanded,
                 onExpandedChange = { expanded = it },
-                style = controlsStyle.expandableHeader,
+                style = style.controlsStyle.expandableHeader,
             )
         }
 
         if (!expanded && control.includeLabel) return@Column
 
         Column(
-            verticalArrangement = Arrangement.spacedBy(style.spacing),
+            verticalArrangement = Arrangement.spacedBy(style.spacing.spacing),
             modifier = Modifier
                 .fillMaxWidth()
-                .then(if (control.indent) Modifier.padding(start = style.indent) else Modifier),
+                .then(if (control.indent) Modifier.padding(start = style.spacing.indent) else Modifier),
         ) {
             items.forEachIndexed { index, item ->
                 DynamicListItem(
                     control = control,
                     item = item,
-                    controlsStyle = controlsStyle,
+                    style = style,
                     onItemChange = { newItem ->
                         val newList = items.toMutableList()
                         newList[index] = newItem
@@ -82,7 +86,7 @@ fun <T> DynamicListControl(
                 DynamicListAddItem(
                     control = control,
                     item = currentAddingItem,
-                    controlsStyle = controlsStyle,
+                    style = style,
                     onItemChange = { addingItem = it },
                     onConfirm = {
                         val newList = items.toMutableList()
@@ -95,7 +99,7 @@ fun <T> DynamicListControl(
             } else {
                 DynamicListAddButton(
                     text = control.addButtonText,
-                    style = controlsStyle.button,
+                    style = style.controlsStyle.button,
                     onClick = { addingItem = control.newItemDefault() },
                 )
             }
@@ -110,22 +114,21 @@ private fun <T> DynamicListItem(
     onItemChange: (T) -> Unit,
     onDelete: () -> Unit,
     modifier: Modifier = Modifier,
-    controlsStyle: ControlsStyle = ControlsStyle(),
+    style: DynamicListControlStyle = DynamicListControlStyle(),
 ) {
-    val style = controlsStyle.dynamicList
     val itemControl = control.createControl(item, onItemChange)
 
     Row(
-        horizontalArrangement = Arrangement.spacedBy(style.itemSpacing),
+        horizontalArrangement = Arrangement.spacedBy(style.spacing.itemSpacing),
         verticalAlignment = Alignment.CenterVertically,
         modifier = modifier
             .fillMaxWidth(),
     ) {
         Controls(
             controls = listOf(itemControl).toPersistentList(),
-            controlsStyle = controlsStyle,
+            style = style.controlsStyle,
             contentPadding = PaddingValues(0.dp),
-            verticalArrangement = Arrangement.spacedBy(style.itemControlSpacing),
+            verticalArrangement = Arrangement.spacedBy(style.spacing.itemControlSpacing),
             modifier = Modifier.weight(1f),
         )
 
@@ -134,7 +137,7 @@ private fun <T> DynamicListItem(
                 name = "Delete",
                 onClick = onDelete,
             ),
-            style = controlsStyle.button,
+            style = style.controlsStyle.button,
         )
     }
 }
@@ -147,27 +150,26 @@ private fun <T> DynamicListAddItem(
     onConfirm: () -> Unit,
     onCancel: () -> Unit,
     modifier: Modifier = Modifier,
-    controlsStyle: ControlsStyle = ControlsStyle(),
+    style: DynamicListControlStyle = DynamicListControlStyle(),
 ) {
-    val style = controlsStyle.dynamicList
     val addItemControl = control.createControl(item, onItemChange)
 
     Column(
-        verticalArrangement = Arrangement.spacedBy(style.spacing),
+        verticalArrangement = Arrangement.spacedBy(style.spacing.spacing),
         modifier = modifier
             .fillMaxWidth(),
     ) {
         Controls(
             controls = listOf(addItemControl).toPersistentList(),
-            controlsStyle = controlsStyle,
+            style = style.controlsStyle,
             contentPadding = PaddingValues(0.dp),
-            verticalArrangement = Arrangement.spacedBy(style.itemControlSpacing),
+            verticalArrangement = Arrangement.spacedBy(style.spacing.itemControlSpacing),
         )
 
         DynamicListActionButtons(
             onConfirm = onConfirm,
             onCancel = onCancel,
-            controlsStyle = controlsStyle,
+            style = style,
         )
     }
 }
@@ -177,11 +179,10 @@ private fun DynamicListActionButtons(
     onConfirm: () -> Unit,
     onCancel: () -> Unit,
     modifier: Modifier = Modifier,
-    controlsStyle: ControlsStyle = ControlsStyle(),
+    style: DynamicListControlStyle = DynamicListControlStyle(),
 ) {
-    val style = controlsStyle.dynamicList
     Row(
-        horizontalArrangement = Arrangement.spacedBy(style.spacing),
+        horizontalArrangement = Arrangement.spacedBy(style.spacing.spacing),
         modifier = modifier.fillMaxWidth(),
     ) {
         ButtonControl(
@@ -189,14 +190,14 @@ private fun DynamicListActionButtons(
                 name = "Confirm",
                 onClick = onConfirm,
             ),
-            style = controlsStyle.button,
+            style = style.controlsStyle.button,
         )
         ButtonControl(
             control = Control.Button(
                 name = "Cancel",
                 onClick = onCancel,
             ),
-            style = controlsStyle.button,
+            style = style.controlsStyle.button,
         )
     }
 }

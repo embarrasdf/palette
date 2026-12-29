@@ -12,7 +12,12 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
-data class DividerStyle(
+data class HorizontalDividerStyle(
+    val thickness: Dp = 1.dp,
+    val color: Color = Color.Unspecified,
+)
+
+data class VerticalDividerStyle(
     val thickness: Dp = 1.dp,
     val color: Color = Color.Unspecified,
 )
@@ -20,7 +25,7 @@ data class DividerStyle(
 @Composable
 fun HorizontalDivider(
     modifier: Modifier = Modifier,
-    style: DividerStyle = DividerStyle(),
+    style: HorizontalDividerStyle = HorizontalDividerStyle(),
 ) = Canvas(modifier.fillMaxWidth().height(style.thickness)) {
     drawLine(
         color = style.color,
@@ -33,7 +38,7 @@ fun HorizontalDivider(
 @Composable
 fun VerticalDivider(
     modifier: Modifier = Modifier,
-    style: DividerStyle = DividerStyle(),
+    style: VerticalDividerStyle = VerticalDividerStyle(),
 ) = Canvas(modifier.fillMaxHeight().width(style.thickness)) {
     drawLine(
         color = style.color,

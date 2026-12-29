@@ -31,6 +31,7 @@ import com.embarrasdf.palette.components.geometry.GridLineStyle
 import com.embarrasdf.palette.components.geometry.GridLineStyleSaver
 import com.embarrasdf.palette.components.geometry.GridScale
 import com.embarrasdf.palette.components.geometry.GridScaleType
+import com.embarrasdf.palette.components.geometry.GridStyle
 import com.embarrasdf.palette.components.geometry.GridVertex
 import com.embarrasdf.palette.components.geometry.GridVertexType
 import com.embarrasdf.palette.components.util.ColorSaver
@@ -70,8 +71,10 @@ fun DemoScope.GridDemo(
     state: GridDemoState = rememberGridDemoState(),
 ) {
     Grid(
-        lineStyle = state.lineStyle.takeIf { state.showLines },
-        vertex = state.vertexState.vertex,
+        style = GridStyle(
+            lineStyle = state.lineStyle.takeIf { state.showLines },
+            vertex = state.vertexState.vertex,
+        ),
         coordinateSystem = state.coordinateSystem,
         offset = with(LocalDensity.current) {
             Offset(state.offsetX.toPx(), state.offsetY.toPx())

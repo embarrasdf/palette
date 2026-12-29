@@ -14,6 +14,7 @@ import com.embarrasdf.palette.components.demo.DemoScope
 import com.embarrasdf.palette.components.demo.control.Control
 import com.embarrasdf.palette.components.demo.control.paddingValuesControls
 import com.embarrasdf.palette.components.media.SkipBackButton
+import com.embarrasdf.palette.components.media.SkipBackButtonStyle
 import com.embarrasdf.palette.components.media.SkipButton
 import com.embarrasdf.palette.components.media.SkipButtonStyle
 import com.embarrasdf.palette.theme.PaletteTheme
@@ -24,6 +25,7 @@ import kotlinx.collections.immutable.persistentListOf
 fun SkipButtonDemo(modifier: Modifier = Modifier) {
     var enabled by remember { mutableStateOf(true) }
     val base = PaletteTheme.component.media.skipButton
+    val skipBackBase = PaletteTheme.component.media.skipBackButton
     var contentPadding by remember { mutableStateOf(base.buttonStyle.contentPadding) }
 
     val controls = persistentListOf(
@@ -55,6 +57,9 @@ fun SkipButtonDemo(modifier: Modifier = Modifier) {
         SkipButtonDemo(
             enabled = enabled,
             style = base.copy(buttonStyle = base.buttonStyle.copy(contentPadding = contentPadding)),
+            skipBackButtonStyle = skipBackBase.copy(
+                buttonStyle = skipBackBase.buttonStyle.copy(contentPadding = contentPadding),
+            ),
         )
     }
 }
@@ -64,11 +69,12 @@ fun DemoScope.SkipButtonDemo(
     enabled: Boolean,
     modifier: Modifier = Modifier,
     style: SkipButtonStyle = PaletteTheme.component.media.skipButton,
+    skipBackButtonStyle: SkipBackButtonStyle = PaletteTheme.component.media.skipBackButton,
 ) {
     SkipBackButton(
         onClick = {},
         enabled = enabled,
-        style = style,
+        style = skipBackButtonStyle,
         modifier = modifier
             .size(52.dp)
             .align(Alignment.CenterStart),

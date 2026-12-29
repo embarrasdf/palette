@@ -4,14 +4,14 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 
-data class ProgressIndicatorStyle(
+data class IndeterminateProgressIndicatorStyle(
     val textStyle: TextStyle = TextStyle(),
 )
 
 @Composable
 fun IndeterminateProgressIndicator(
     modifier: Modifier = Modifier,
-    style: ProgressIndicatorStyle = ProgressIndicatorStyle(),
+    style: IndeterminateProgressIndicatorStyle = IndeterminateProgressIndicatorStyle(),
 ) {
     Text(text = "...", style = style.textStyle, modifier = modifier)
 }

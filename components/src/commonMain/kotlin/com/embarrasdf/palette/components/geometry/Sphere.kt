@@ -23,20 +23,24 @@ import kotlin.math.sin
 
 sealed interface SphereStyle {
     data class Grid(
-        val numLatitudeLines: Int,
-        val numLongitudeLines: Int,
-        val strokeColor: Color,
-        val strokeWidth: Dp = Dp.Hairline,
-        val outlineStrokeColor: Color? = strokeColor,
-        val outlineStrokeWidth: Dp = strokeWidth,
-        val faceColor: Color? = null,
+        val numLatitudeLines: Int = 12,
+        val numLongitudeLines: Int = 12,
+        val gridSphereStyle: GridSphereStyle = GridSphereStyle(),
     ) : SphereStyle
 }
 
+data class GridSphereStyle(
+    val strokeColor: Color = Color.Unspecified,
+    val strokeWidth: Dp = Dp.Hairline,
+    val outlineStrokeColor: Color? = strokeColor,
+    val outlineStrokeWidth: Dp = strokeWidth,
+    val faceColor: Color? = null,
+)
+
 @Composable
 fun Sphere(
-    style: SphereStyle,
     modifier: Modifier = Modifier,
+    style: SphereStyle = SphereStyle.Grid(),
     viewingAngle: ViewingAngle = ViewingAngle(),
     precisionDegree: Int = 1,
 ) {
@@ -46,13 +50,9 @@ fun Sphere(
                 numLatitudeLines = style.numLatitudeLines,
                 numLongitudeLines = style.numLongitudeLines,
                 modifier = modifier,
+                style = style.gridSphereStyle,
                 viewingAngle = viewingAngle,
                 precisionDegree = precisionDegree,
-                strokeColor = style.strokeColor,
-                strokeWidth = style.strokeWidth,
-                outlineStrokeColor = style.outlineStrokeColor,
-                outlineStrokeWidth = style.outlineStrokeWidth,
-                faceColor = style.faceColor,
             )
         }
     }
@@ -63,13 +63,9 @@ fun GridSphere(
     numLatitudeLines: Int,
     numLongitudeLines: Int,
     modifier: Modifier = Modifier,
+    style: GridSphereStyle = GridSphereStyle(),
     viewingAngle: ViewingAngle = ViewingAngle(),
     precisionDegree: Int = 1,
-    strokeColor: Color = Color.Unspecified,
-    strokeWidth: Dp = Dp.Hairline,
-    outlineStrokeColor: Color? = strokeColor,
-    outlineStrokeWidth: Dp = strokeWidth,
-    faceColor: Color? = strokeColor.copy(alpha = 0.1f),
 ) {
     val latStepOffset = 2 // Don't count the poles
     val latStep = if (numLatitudeLines <= 1) 180f else 180f / (numLatitudeLines - 1 + latStepOffset)
@@ -85,7 +81,7 @@ fun GridSphere(
         val center = Offset(size.width / 2, size.height / 2)
         val radius = size.minDimension / 2f
 
-        val drawStyle = Stroke(width = strokeWidth.toPx())
+        val drawStyle = Stroke(width = style.strokeWidth.toPx())
 
         val rotX = viewingAngle.rotationX.toRadians()
         val rotY = viewingAngle.rotationY.toRadians()
@@ -115,7 +111,7 @@ fun GridSphere(
             }
         }
 
-        faceColor?.let {
+        style.faceColor?.let {
             drawCircle(
                 color = it,
                 center = center,
@@ -124,12 +120,12 @@ fun GridSphere(
             )
         }
 
-        outlineStrokeColor?.let {
+        style.outlineStrokeColor?.let {
             drawCircle(
-                color = outlineStrokeColor,
+                color = it,
                 center = center,
                 radius = radius,
-                style = Stroke(width = outlineStrokeWidth.toPx()),
+                style = Stroke(width = style.outlineStrokeWidth.toPx()),
             )
         }
 
@@ -158,7 +154,7 @@ fun GridSphere(
 
             drawPath(
                 path = path,
-                color = strokeColor,
+                color = style.strokeColor,
                 style = drawStyle,
             )
         }
@@ -188,7 +184,7 @@ fun GridSphere(
 
             drawPath(
                 path = path,
-                color = strokeColor,
+                color = style.strokeColor,
                 style = drawStyle,
             )
         }
@@ -202,8 +198,11 @@ private fun GridSpherePreview() {
         GridSphere(
             numLatitudeLines = 20,
             numLongitudeLines = 10,
-            strokeColor = Color.Gray,
             modifier = Modifier.size(200.dp),
+            style = GridSphereStyle(
+                strokeColor = Color.Gray,
+                faceColor = Color.Gray.copy(alpha = 0.1f),
+            ),
             viewingAngle = ViewingAngle(
                 rotationX = 20f,
             ),

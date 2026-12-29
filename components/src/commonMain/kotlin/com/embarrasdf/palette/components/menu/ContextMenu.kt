@@ -11,6 +11,10 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.window.PopupProperties
 
+data class ContextMenuStyle(
+    val dropdownMenuStyle: DropdownMenuStyle = DropdownMenuStyle(),
+)
+
 @Composable
 fun ContextMenu(
     expanded: Boolean,
@@ -18,7 +22,7 @@ fun ContextMenu(
     modifier: Modifier = Modifier,
     offset: Offset = Offset.Zero,
     scrollState: ScrollState = rememberScrollState(),
-    style: DropdownMenuStyle = DropdownMenuStyle(),
+    style: ContextMenuStyle = ContextMenuStyle(),
     properties: PopupProperties = PopupProperties(focusable = true),
     content: @Composable ColumnScope.() -> Unit,
 ) {
@@ -33,7 +37,7 @@ fun ContextMenu(
             expanded = expanded,
             onDismissRequest = onDismissRequest,
             scrollState = scrollState,
-            style = style,
+            style = style.dropdownMenuStyle,
             properties = properties,
             content = content,
         )

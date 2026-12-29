@@ -8,17 +8,21 @@ import androidx.compose.ui.unit.dp
 import com.embarrasdf.palette.components.core.ButtonStyle
 import com.embarrasdf.palette.components.core.CheckboxStyle
 import com.embarrasdf.palette.components.core.ChevronButtonStyle
-import com.embarrasdf.palette.components.core.DividerStyle
+import com.embarrasdf.palette.components.core.ChevronIconStyle
+import com.embarrasdf.palette.components.core.HorizontalDividerStyle
 import com.embarrasdf.palette.components.core.IconStyle
-import com.embarrasdf.palette.components.core.ProgressIndicatorStyle
+import com.embarrasdf.palette.components.core.IndeterminateProgressIndicatorStyle
+import com.embarrasdf.palette.components.core.RangeSliderStyle
 import com.embarrasdf.palette.components.core.RevealToggleStyle
 import com.embarrasdf.palette.components.core.SecureTextFieldStyle
 import com.embarrasdf.palette.components.core.Sizing
 import com.embarrasdf.palette.components.core.SliderColors
 import com.embarrasdf.palette.components.core.SliderStyle
+import com.embarrasdf.palette.components.core.SurfaceStyle
 import com.embarrasdf.palette.components.core.TextFieldStyle
 import com.embarrasdf.palette.components.core.ToggleButtonStyle
 import com.embarrasdf.palette.components.core.ToggleStyle
+import com.embarrasdf.palette.components.core.VerticalDividerStyle
 import com.embarrasdf.palette.theme.PaletteTheme
 import com.embarrasdf.palette.theme.semantic.color.ColorToken
 import com.embarrasdf.palette.theme.semantic.color.toColor
@@ -38,13 +42,18 @@ object CoreStyles {
 
     val surface get() = SurfaceStyles
 
-    val divider: DividerStyle
-        @Composable get() = DividerStyle(
+    val horizontalDivider: HorizontalDividerStyle
+        @Composable get() = HorizontalDividerStyle(
             color = PaletteTheme.semantic.color.outline,
         )
 
-    val progressIndicator: ProgressIndicatorStyle
-        @Composable get() = ProgressIndicatorStyle(
+    val verticalDivider: VerticalDividerStyle
+        @Composable get() = VerticalDividerStyle(
+            color = PaletteTheme.semantic.color.outline,
+        )
+
+    val indeterminateProgressIndicator: IndeterminateProgressIndicatorStyle
+        @Composable get() = IndeterminateProgressIndicatorStyle(
             textStyle = text.bodyMedium,
         )
 
@@ -67,17 +76,22 @@ object CoreStyles {
             color = PaletteTheme.semantic.color.primary,
         )
 
+    val chevronIcon: ChevronIconStyle
+        @Composable get() = ChevronIconStyle(iconStyle = icon)
+
     val chevronButton: ChevronButtonStyle
         @Composable get() = ChevronButtonStyle(
             buttonStyle = ButtonStyle(
-                containerColor = ColorToken.Surface.toColor(),
-                shape = ShapeToken.Primary.toShape(),
+                surfaceStyle = SurfaceStyle(
+                    shape = ShapeToken.Primary.toShape(),
+                    color = ColorToken.Surface.toColor(),
+                    indication = PaletteTheme.semantic.indication,
+                    disabledContentAlpha = PaletteTheme.semantic.color.disabledContentAlpha,
+                    disabledContainerAlpha = PaletteTheme.semantic.color.disabledContainerAlpha,
+                ),
                 contentPadding = PaddingValues(PaletteTheme.semantic.dimension.spacing.medium),
-                disabledContentAlpha = PaletteTheme.semantic.color.disabledContentAlpha,
-                disabledContainerAlpha = PaletteTheme.semantic.color.disabledContainerAlpha,
-                indication = PaletteTheme.semantic.indication,
             ),
-            iconStyle = icon,
+            chevronIconStyle = chevronIcon,
         )
 
     val revealToggle: RevealToggleStyle
@@ -91,13 +105,22 @@ object CoreStyles {
 
     val slider: SliderStyle
         @Composable get() = SliderStyle(
-            colors = SliderColors(
-                trackColor = PaletteTheme.semantic.color.primary,
-                thumbColor = PaletteTheme.semantic.color.primary,
-                thumbPointColor = PaletteTheme.semantic.color.primary,
-                thumbBackgroundColor = PaletteTheme.semantic.color.surface,
-            ),
+            colors = sliderColors,
             disabledContentAlpha = PaletteTheme.semantic.color.disabledContentAlpha,
+        )
+
+    val rangeSlider: RangeSliderStyle
+        @Composable get() = RangeSliderStyle(
+            colors = sliderColors,
+            disabledContentAlpha = PaletteTheme.semantic.color.disabledContentAlpha,
+        )
+
+    private val sliderColors: SliderColors
+        @Composable get() = SliderColors(
+            trackColor = PaletteTheme.semantic.color.primary,
+            thumbColor = PaletteTheme.semantic.color.primary,
+            thumbPointColor = PaletteTheme.semantic.color.primary,
+            thumbBackgroundColor = PaletteTheme.semantic.color.surface,
         )
 
     val textField: TextFieldStyle

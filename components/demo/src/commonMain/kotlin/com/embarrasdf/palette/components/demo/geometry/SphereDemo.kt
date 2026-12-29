@@ -16,6 +16,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.embarrasdf.palette.components.demo.DemoScope
 import com.embarrasdf.palette.components.demo.control.Control
+import com.embarrasdf.palette.components.geometry.GridSphereStyle
 import com.embarrasdf.palette.components.geometry.Sphere
 import com.embarrasdf.palette.components.geometry.SphereStyle
 import com.embarrasdf.palette.components.util.ColorSaver
@@ -119,11 +120,13 @@ class SphereDemoState(
         get() = SphereStyle.Grid(
             numLatitudeLines = numLatitudeLines,
             numLongitudeLines = numLongitudeLines,
-            strokeWidth = strokeWidth,
-            strokeColor = strokeColor,
-            outlineStrokeColor = if (outline) outlineStrokeColor else null,
-            outlineStrokeWidth = outlineStrokeWidth,
-            faceColor = if (fill) strokeColor.copy(alpha = 0.3f) else null,
+            gridSphereStyle = GridSphereStyle(
+                strokeWidth = strokeWidth,
+                strokeColor = strokeColor,
+                outlineStrokeColor = if (outline) outlineStrokeColor else null,
+                outlineStrokeWidth = outlineStrokeWidth,
+                faceColor = if (fill) strokeColor.copy(alpha = 0.3f) else null,
+            ),
         )
 }
 

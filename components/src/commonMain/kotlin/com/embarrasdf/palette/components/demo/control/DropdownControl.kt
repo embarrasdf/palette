@@ -32,8 +32,14 @@ data class DropdownControlStyle(
     val labelStyle: TextStyle = TextStyle(),
     val buttonStyle: ButtonStyle = ButtonStyle(),
     val menuStyle: DropdownMenuStyle = DropdownMenuStyle(),
-    val labelSpacing: Dp = 8.dp,
-    val rowSpacing: Dp = 16.dp,
+    val spacing: Dp = 8.dp,
+)
+
+data class DropdownControlRowStyle(
+    val labelStyle: TextStyle = TextStyle(),
+    val buttonStyle: ButtonStyle = ButtonStyle(),
+    val menuStyle: DropdownMenuStyle = DropdownMenuStyle(),
+    val spacing: Dp = 16.dp,
 )
 
 @Composable
@@ -52,20 +58,22 @@ fun <T> DropdownControl(
     Column(modifier = modifier) {
         if (control.includeLabel) {
             Text(text = control.name, style = style.labelStyle)
-            Spacer(modifier = Modifier.height(style.labelSpacing))
+            Spacer(modifier = Modifier.height(style.spacing))
         }
 
         DropdownMenuControlButton(
             selectedValue = selectedValue,
             onClick = { isMenuExpanded = true },
-            style = style,
+            buttonStyle = style.buttonStyle,
+            labelStyle = style.labelStyle,
         )
 
         DropdownControlMenu(
             control = control,
             isMenuExpanded = isMenuExpanded,
             onMenuDismissRequest = { isMenuExpanded = false },
-            style = style,
+            menuStyle = style.menuStyle,
+            labelStyle = style.labelStyle,
         )
     }
 }
@@ -74,7 +82,7 @@ fun <T> DropdownControl(
 fun <T> DropdownControlRow(
     control: Control.Dropdown<T>,
     modifier: Modifier = Modifier,
-    style: DropdownControlStyle = DropdownControlStyle(),
+    style: DropdownControlRowStyle = DropdownControlRowStyle(),
 ) {
     var isMenuExpanded by remember { mutableStateOf(false) }
     val values by rememberUpdatedState(control.values())
@@ -95,13 +103,14 @@ fun <T> DropdownControlRow(
                 softWrap = true,
                 modifier = Modifier.weight(weight = 1f, fill = false),
             )
-            Spacer(modifier = Modifier.width(style.rowSpacing))
+            Spacer(modifier = Modifier.width(style.spacing))
         }
 
         DropdownMenuControlButton(
             selectedValue = selectedValue,
             onClick = { isMenuExpanded = true },
-            style = style,
+            buttonStyle = style.buttonStyle,
+            labelStyle = style.labelStyle,
             modifier = Modifier.weight(weight = 1f, fill = false),
         )
 
@@ -109,7 +118,8 @@ fun <T> DropdownControlRow(
             control = control,
             isMenuExpanded = isMenuExpanded,
             onMenuDismissRequest = { isMenuExpanded = false },
-            style = style,
+            menuStyle = style.menuStyle,
+            labelStyle = style.labelStyle,
         )
     }
 }
@@ -118,15 +128,16 @@ fun <T> DropdownControlRow(
 private fun <T> DropdownMenuControlButton(
     selectedValue: Control.Dropdown.DropdownItem<T>,
     onClick: () -> Unit,
-    style: DropdownControlStyle,
+    buttonStyle: ButtonStyle,
+    labelStyle: TextStyle,
     modifier: Modifier = Modifier,
 ) {
     Button(
-        style = style.buttonStyle,
+        style = buttonStyle,
         onClick = onClick,
         modifier = modifier,
     ) {
-        Text(text = selectedValue.name, style = style.labelStyle)
+        Text(text = selectedValue.name, style = labelStyle)
     }
 }
 
@@ -135,22 +146,23 @@ private fun <T> DropdownControlMenu(
     control: Control.Dropdown<T>,
     isMenuExpanded: Boolean,
     onMenuDismissRequest: () -> Unit,
-    style: DropdownControlStyle,
+    menuStyle: DropdownMenuStyle,
+    labelStyle: TextStyle,
 ) {
     val values by rememberUpdatedState(control.values())
     DropdownMenu(
         expanded = isMenuExpanded,
         onDismissRequest = onMenuDismissRequest,
-        style = style.menuStyle,
+        style = menuStyle,
     ) {
         values.forEachIndexed { index, value ->
             DropdownMenuItem(
-                text = { Text(text = value.name, style = style.labelStyle) },
+                text = { Text(text = value.name, style = labelStyle) },
                 onClick = {
                     onMenuDismissRequest()
                     control.onValueChange(index)
                 },
-                style = style.menuStyle.itemStyle,
+                style = menuStyle.itemStyle,
             )
         }
     }

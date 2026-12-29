@@ -20,12 +20,24 @@ import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.sin
 
+data class GridStyle(
+    val lineStyle: GridLineStyle? = GridLineStyle(),
+    val vertex: GridVertex? = null,
+)
+
+data class CartesianGridStyle(
+    val lineStyle: GridLineStyle? = GridLineStyle(),
+)
+
+data class PolarGridStyle(
+    val lineStyle: GridLineStyle? = GridLineStyle(),
+)
+
 @Composable
 fun Grid(
     coordinateSystem: GridCoordinateSystem,
-    lineStyle: GridLineStyle?,
     modifier: Modifier = Modifier,
-    vertex: GridVertex? = null,
+    style: GridStyle = GridStyle(),
     offset: Offset = Offset.Zero,
     clipToBounds: Boolean = true,
 ) {
@@ -39,22 +51,22 @@ fun Grid(
         is GridCoordinateSystem.Cartesian -> CartesianGrid(
             xSpacing = { coordinateSystem.scaleX.scale(interval = it, density = this) },
             ySpacing = { coordinateSystem.scaleY.scale(interval = it, density = this) },
-            lineStyle = lineStyle,
+            style = CartesianGridStyle(lineStyle = style.lineStyle),
             modifier = gridModifier,
             offset = offset,
             rotationDegrees = coordinateSystem.rotationDegrees,
-            drawVertex = vertex?.let { gridVertex ->
+            drawVertex = style.vertex?.let { gridVertex ->
                 { x, y -> drawVertex(vertex = gridVertex, x = x, y = y, density = density) }
             },
         )
         is GridCoordinateSystem.Polar -> PolarGrid(
             radiusSpacing = { coordinateSystem.radiusScale.scale(interval = it, density = this) },
             theta = { coordinateSystem.thetaRadians },
-            lineStyle = lineStyle,
+            style = PolarGridStyle(lineStyle = style.lineStyle),
             modifier = gridModifier,
             offset = offset,
             rotationDegrees = coordinateSystem.rotationDegrees,
-            drawVertex = vertex?.let { gridVertex ->
+            drawVertex = style.vertex?.let { gridVertex ->
                 { x, y -> drawVertex(vertex = gridVertex, x = x, y = y, density = density) }
             },
         )
@@ -65,8 +77,8 @@ fun Grid(
 fun CartesianGrid(
     xSpacing: Density.(Int) -> Float,
     ySpacing: Density.(Int) -> Float,
-    lineStyle: GridLineStyle?,
     modifier: Modifier = Modifier,
+    style: CartesianGridStyle = CartesianGridStyle(),
     rotationDegrees: Float = 0f,
     offset: Offset = Offset.Zero,
     drawVertex: (DrawScope.(Float, Float) -> Unit)? = null,
@@ -79,7 +91,7 @@ fun CartesianGrid(
             pivot = Offset(size.width / 2f + offset.x, size.height / 2f + offset.y),
         )
 
-        lineStyle?.let {
+        style.lineStyle?.let { lineStyle ->
             var x = offset.x
             var xInterval = 0
 
@@ -199,8 +211,8 @@ fun CartesianGrid(
 fun PolarGrid(
     radiusSpacing: Density.(Int) -> Float,
     theta: (Int) -> Float, // return angle step in radians
-    lineStyle: GridLineStyle?,
     modifier: Modifier = Modifier,
+    style: PolarGridStyle = PolarGridStyle(),
     offset: Offset = Offset.Zero,
     rotationDegrees: Float = 0f,
     clipLinesToRadius: Boolean = true,
@@ -228,7 +240,7 @@ fun PolarGrid(
             pivot = Offset(centerX, centerY),
         )
 
-        lineStyle?.let {
+        style.lineStyle?.let { lineStyle ->
             var currentRadius = radiusSpacingInitial
             var radiusInterval = 0
             while (currentRadius - radius <= precision) {
@@ -290,9 +302,11 @@ private fun CartesianGridPreview() {
         CartesianGrid(
             xSpacing = { 20.dp.toPx() },
             ySpacing = { 20.dp.toPx() },
-            lineStyle = GridLineStyle(
-                color = Color(0xFF6200EE),
-                stroke = Stroke(width = 1f),
+            style = CartesianGridStyle(
+                lineStyle = GridLineStyle(
+                    color = Color(0xFF6200EE),
+                    stroke = Stroke(width = 1f),
+                ),
             ),
             modifier = Modifier.size(200.dp),
             offset = Offset(0f, 10f),
@@ -309,9 +323,11 @@ private fun CartesianGridLogarithmicScalePreview() {
                 scaleX = GridScale.Logarithmic(spacing = 1.dp, base = 2f),
                 scaleY = GridScale.Logarithmic(spacing = 1.dp, base = 2f),
             ),
-            lineStyle = GridLineStyle(
-                color = Color(0xFF6200EE),
-                stroke = Stroke(width = 1f),
+            style = GridStyle(
+                lineStyle = GridLineStyle(
+                    color = Color(0xFF6200EE),
+                    stroke = Stroke(width = 1f),
+                ),
             ),
             modifier = Modifier.size(200.dp),
         )
@@ -327,9 +343,11 @@ private fun CartesianGridLogarithmicDecayScalePreview() {
                 scaleX = GridScale.LogarithmicDecay(spacing = 50.dp, base = 2f),
                 scaleY = GridScale.LogarithmicDecay(spacing = 50.dp, base = 2f),
             ),
-            lineStyle = GridLineStyle(
-                color = Color(0xFF6200EE),
-                stroke = Stroke(width = 1f),
+            style = GridStyle(
+                lineStyle = GridLineStyle(
+                    color = Color(0xFF6200EE),
+                    stroke = Stroke(width = 1f),
+                ),
             ),
             modifier = Modifier.size(200.dp),
         )
@@ -345,9 +363,11 @@ private fun CartesianGridExponentialScalePreview() {
                 scaleX = GridScale.Exponential(spacing = 1.dp, exponent = 2f),
                 scaleY = GridScale.Exponential(spacing = 1.dp, exponent = 2f),
             ),
-            lineStyle = GridLineStyle(
-                color = Color(0xFF6200EE),
-                stroke = Stroke(width = 1f),
+            style = GridStyle(
+                lineStyle = GridLineStyle(
+                    color = Color(0xFF6200EE),
+                    stroke = Stroke(width = 1f),
+                ),
             ),
             modifier = Modifier.size(200.dp),
         )
@@ -363,9 +383,11 @@ private fun CartesianGridExponentialDecayScalePreview() {
                 scaleX = GridScale.ExponentialDecay(spacing = 100.dp, exponent = 2f),
                 scaleY = GridScale.ExponentialDecay(spacing = 100.dp, exponent = 2f),
             ),
-            lineStyle = GridLineStyle(
-                color = Color(0xFF6200EE),
-                stroke = Stroke(width = 1f),
+            style = GridStyle(
+                lineStyle = GridLineStyle(
+                    color = Color(0xFF6200EE),
+                    stroke = Stroke(width = 1f),
+                ),
             ),
             modifier = Modifier.size(200.dp),
         )
@@ -379,9 +401,11 @@ private fun PolarGridPreview() {
         PolarGrid(
             radiusSpacing = { 30.dp.toPx() },
             theta = { (PI / 3).toFloat() },
-            lineStyle = GridLineStyle(
-                color = Color(0xFF6200EE),
-                stroke = Stroke(width = 1f),
+            style = PolarGridStyle(
+                lineStyle = GridLineStyle(
+                    color = Color(0xFF6200EE),
+                    stroke = Stroke(width = 1f),
+                ),
             ),
             modifier = Modifier.size(200.dp),
         )
@@ -395,11 +419,13 @@ private fun OvalGridPreview() {
     Surface {
         Grid(
             coordinateSystem = coordinateSystem,
-            lineStyle = null,
-            vertex = GridVertex.Oval(
-                color = Color(0xFF6200EE),
-                size = DpSize(4.dp / 2f, 4.dp / 2f),
-                drawStyle = Stroke(width = 1f),
+            style = GridStyle(
+                lineStyle = null,
+                vertex = GridVertex.Oval(
+                    color = Color(0xFF6200EE),
+                    size = DpSize(4.dp / 2f, 4.dp / 2f),
+                    drawStyle = Stroke(width = 1f),
+                ),
             ),
             modifier = Modifier.size(200.dp),
             offset = Offset(80f, 10f),
@@ -414,11 +440,13 @@ private fun RectGridPreview() {
     Surface {
         Grid(
             coordinateSystem = coordinateSystem,
-            lineStyle = null,
-            vertex = GridVertex.Rect(
-                color = Color(0xFF6200EE),
-                size = DpSize(8.dp, 8.dp),
-                drawStyle = Stroke(width = 1f),
+            style = GridStyle(
+                lineStyle = null,
+                vertex = GridVertex.Rect(
+                    color = Color(0xFF6200EE),
+                    size = DpSize(8.dp, 8.dp),
+                    drawStyle = Stroke(width = 1f),
+                ),
             ),
             modifier = Modifier.size(200.dp),
             offset = Offset(80f, 10f),
@@ -433,11 +461,13 @@ private fun PlusGridPreview() {
     Surface {
         Grid(
             coordinateSystem = coordinateSystem,
-            lineStyle = null,
-            vertex = GridVertex.Plus(
-                color = Color(0xFF6200EE),
-                size = DpSize(8.dp, 8.dp),
-                strokeWidth = Dp.Hairline,
+            style = GridStyle(
+                lineStyle = null,
+                vertex = GridVertex.Plus(
+                    color = Color(0xFF6200EE),
+                    size = DpSize(8.dp, 8.dp),
+                    strokeWidth = Dp.Hairline,
+                ),
             ),
             modifier = Modifier.size(200.dp),
             offset = Offset(80f, 0f),

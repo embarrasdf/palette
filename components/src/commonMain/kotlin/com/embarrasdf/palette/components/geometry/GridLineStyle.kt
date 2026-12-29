@@ -10,8 +10,8 @@ import com.embarrasdf.palette.components.util.requireRestore
 import com.embarrasdf.palette.components.util.save
 
 data class GridLineStyle(
-    val color: Color,
-    val stroke: Stroke,
+    val color: Color = Color.Unspecified,
+    val stroke: Stroke = Stroke(width = 1f),
 )
 
 private const val ColorKey = "color"

@@ -138,16 +138,18 @@ fun DemoScope.CurveStitchDemo(
             vertex = state.angleVertexOffset,
             end = state.angleEndOffset,
             numLines = state.numLines,
-            strokeWidth = state.strokeWidth,
-            color = PaletteTheme.semantic.color.primary,
+            style = PaletteTheme.component.geometry.curveStitch.copy(
+                strokeWidth = state.strokeWidth,
+            ),
             modifier = contentModifier
                 .then(anglePointerModifier),
         )
         CurveStitchDemo.Star -> CurveStitchStar(
             numLines = state.numLines,
             numPoints = state.numPoints,
-            strokeWidth = state.strokeWidth,
-            color = PaletteTheme.semantic.color.primary,
+            style = PaletteTheme.component.geometry.curveStitchStar.copy(
+                strokeWidth = state.strokeWidth,
+            ),
             innerRadius = state.innerRadius,
             drawInsidePoints = state.starInsidePoints,
             drawOutsidePoints = state.starOutsidePoints,
@@ -156,8 +158,9 @@ fun DemoScope.CurveStitchDemo(
         CurveStitchDemo.Shape -> CurveStitchShape(
             numLines = state.numLines,
             numPoints = state.numPoints,
-            strokeWidth = state.strokeWidth,
-            color = PaletteTheme.semantic.color.primary,
+            style = PaletteTheme.component.geometry.curveStitchShape.copy(
+                strokeWidth = state.strokeWidth,
+            ),
             modifier = contentModifier,
         )
     }

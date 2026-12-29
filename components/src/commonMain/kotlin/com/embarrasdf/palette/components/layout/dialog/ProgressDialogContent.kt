@@ -5,11 +5,11 @@ import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import com.embarrasdf.palette.components.core.IndeterminateProgressIndicator
-import com.embarrasdf.palette.components.core.ProgressIndicatorStyle
+import com.embarrasdf.palette.components.core.IndeterminateProgressIndicatorStyle
 
-data class ProgressDialogContentStyle(
+data class IndeterminateProgressDialogContentStyle(
     val dialogContentStyle: DialogContentStyle = DialogContentStyle(),
-    val progressIndicatorStyle: ProgressIndicatorStyle = ProgressIndicatorStyle(),
+    val progressIndicatorStyle: IndeterminateProgressIndicatorStyle = IndeterminateProgressIndicatorStyle(),
 )
 
 @OptIn(ExperimentalComposeUiApi::class)
@@ -17,7 +17,7 @@ data class ProgressDialogContentStyle(
 fun IndeterminateProgressDialogContent(
     modifier: Modifier = Modifier,
     title: String = "",
-    style: ProgressDialogContentStyle = ProgressDialogContentStyle(),
+    style: IndeterminateProgressDialogContentStyle = IndeterminateProgressDialogContentStyle(),
 ) {
     DialogContent(
         title = title,

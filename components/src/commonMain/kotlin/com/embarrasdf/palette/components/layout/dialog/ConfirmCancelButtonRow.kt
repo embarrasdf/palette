@@ -7,7 +7,8 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 data class ConfirmCancelButtonRowStyle(
-    val buttonStyle: ConfirmButtonStyle = ConfirmButtonStyle(),
+    val confirmButtonStyle: ConfirmButtonStyle = ConfirmButtonStyle(),
+    val cancelButtonStyle: CancelButtonStyle = CancelButtonStyle(),
     val spacing: Dp = 16.dp,
 )
 
@@ -23,11 +24,11 @@ fun ConfirmCancelButtonRow(
     ) {
         CancelButton(
             onDismiss = onDismiss,
-            style = style.buttonStyle,
+            style = style.cancelButtonStyle,
         )
         ConfirmButton(
             onConfirm = onConfirm,
-            style = style.buttonStyle,
+            style = style.confirmButtonStyle,
             modifier = Modifier
                 .padding(start = style.spacing),
         )

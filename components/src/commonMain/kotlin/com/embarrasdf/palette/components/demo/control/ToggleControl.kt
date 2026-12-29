@@ -27,6 +27,12 @@ data class ToggleControlStyle(
     val spacing: Dp = 8.dp,
 )
 
+data class ToggleControlRowStyle(
+    val labelStyle: TextStyle = TextStyle(),
+    val checkboxStyle: CheckboxStyle = CheckboxStyle(),
+    val spacing: Dp = 8.dp,
+)
+
 @Composable
 fun ToggleControl(
     control: Control.Toggle,
@@ -54,7 +60,7 @@ fun ToggleControl(
 fun ToggleControlRow(
     control: Control.Toggle,
     modifier: Modifier = Modifier,
-    style: ToggleControlStyle = ToggleControlStyle(),
+    style: ToggleControlRowStyle = ToggleControlRowStyle(),
     includeTitle: Boolean = true,
 ) {
     val isChecked by rememberUpdatedState(control.value())
