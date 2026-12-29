@@ -6,10 +6,16 @@ import kotlinx.serialization.Serializable
 @Serializable
 enum class CoreComponent : CatalogItem {
     Button,
+    Checkbox,
+    ChevronButton,
+    ChevronIcon,
+    Divider,
     Icon,
+    IndeterminateProgressIndicator,
     RevealToggle,
     SecureTextField,
     Slider,
+    Surface,
     Text,
     TextField,
     Toggle,

@@ -25,6 +25,7 @@ import com.embarrasdf.palette.components.util.requireRestore
 import com.embarrasdf.palette.components.util.save
 import com.embarrasdf.palette.theme.PaletteTheme
 import com.embarrasdf.palette.theme.components.demo.Demo
+import kotlinx.collections.immutable.PersistentList
 import kotlinx.collections.immutable.persistentListOf
 
 @Composable
@@ -122,6 +123,7 @@ fun rememberColorPickerDemoControl(state: ColorPickerDemoState): ColorPickerDemo
 @Stable
 class ColorPickerDemoControl(
     val state: ColorPickerDemoState,
+    includeEnabledControl: Boolean = true,
 ) {
     val enabledControl = Control.Toggle(
         name = "Enabled",
@@ -147,10 +149,11 @@ class ColorPickerDemoControl(
         },
     )
 
-    val controls = persistentListOf<Control>(
-        enabledControl,
-        styleControls,
-    )
+    val controls: PersistentList<Control> = if (includeEnabledControl) {
+        persistentListOf(enabledControl, styleControls)
+    } else {
+        persistentListOf(styleControls)
+    }
 
     fun onColorChange(color: Color) {
         state.color = color

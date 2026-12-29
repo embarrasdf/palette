@@ -8,10 +8,13 @@ enum class Component : CatalogItem {
     Auth,
     Color,
     Core,
+    Demo,
     Geometry,
     Layout,
     Media,
+    Menu,
     Money,
+    Navigation,
     ;
 
     override val title = this.name

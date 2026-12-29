@@ -20,8 +20,10 @@ import androidx.compose.ui.unit.dp
 import com.embarrasdf.palette.components.core.Shape
 import com.embarrasdf.palette.components.core.ShapeType
 import com.embarrasdf.palette.components.core.toComposeShape
+import com.embarrasdf.palette.components.core.toShape
 import com.embarrasdf.palette.components.demo.DemoScope
 import com.embarrasdf.palette.components.demo.control.Control
+import com.embarrasdf.palette.components.demo.control.enumControl
 import com.embarrasdf.palette.components.util.mapSaverSafe
 import com.embarrasdf.palette.theme.PaletteTheme
 import com.embarrasdf.palette.theme.components.demo.Demo
@@ -116,6 +118,36 @@ val ShapeDemoStateSaver = mapSaverSafe(
     },
 )
 
+/** The editable values of a [Shape]: its type and, for a rectangle, its corner radius. */
+@Stable
+class ShapeTypeDemoState(
+    shapeInitial: Shape = Shape.Rectangle(),
+) {
+    var type by mutableStateOf(shapeInitial.type)
+        internal set
+    var cornerRadius by mutableStateOf(shapeInitial.cornerRadius)
+        internal set
+
+    val shape: Shape get() = type.toShape(cornerRadius = cornerRadius)
+}
+
+private const val TypeKey = "type"
+private const val CornerRadiusKey = "cornerRadius"
+
+val ShapeTypeDemoStateSaver = mapSaverSafe(
+    save = { value ->
+        mapOf(
+            TypeKey to value.type,
+            CornerRadiusKey to value.cornerRadius.value,
+        )
+    },
+    restore = { map ->
+        ShapeTypeDemoState(
+            shapeInitial = (map[TypeKey] as ShapeType).toShape(cornerRadius = (map[CornerRadiusKey] as Float).dp),
+        )
+    },
+)
+
 @Composable
 fun rememberShapeDemoControl(state: ShapeDemoState): ShapeDemoControl {
     return remember(state) { ShapeDemoControl(state) }
@@ -145,6 +177,38 @@ class ShapeDemoControl(
         Control.ControlColumn(
             name = "Size",
             controls = { persistentListOf(widthControl, heightControl) },
+        ),
+    )
+}
+
+@Stable
+class ShapeTypeDemoControl(
+    val state: ShapeTypeDemoState,
+) {
+    val typeControl = enumControl(
+        name = "Type",
+        values = { ShapeType.entries },
+        selectedValue = { state.type },
+        onValueChange = { state.type = it },
+    )
+
+    val cornerRadiusControl = Control.Slider(
+        name = "Corner radius",
+        value = { state.cornerRadius.value },
+        onValueChange = { state.cornerRadius = it.dp },
+        valueRange = { 0f..64f },
+    )
+
+    val controls = persistentListOf<Control>(
+        Control.ControlColumn(
+            indent = false,
+            controls = {
+                // Only a rectangle has a corner radius.
+                when (state.type) {
+                    ShapeType.Rectangle -> persistentListOf(typeControl, cornerRadiusControl)
+                    ShapeType.Circle, ShapeType.Triangle, ShapeType.Diamond -> persistentListOf(typeControl)
+                }
+            },
         ),
     )
 }

@@ -6,6 +6,8 @@ import androidx.compose.ui.Modifier
 import com.embarrasdf.palette.app.demo.DemoTopBar
 import com.embarrasdf.palette.app.demo.components.auth.navigation.AuthComponent
 import com.embarrasdf.palette.components.demo.auth.AuthButtonDemo
+import com.embarrasdf.palette.components.demo.auth.LogInButtonDemo
+import com.embarrasdf.palette.components.demo.auth.LogOutButtonDemo
 import com.embarrasdf.palette.theme.PaletteTheme
 import com.embarrasdf.palette.theme.components.layout.Scaffold
 
@@ -28,6 +30,12 @@ fun AuthComponentScreen(
     ) { innerPadding ->
         when (component) {
             AuthComponent.Button -> AuthButtonDemo(
+                modifier = Modifier.padding(innerPadding),
+            )
+            AuthComponent.LogInButton -> LogInButtonDemo(
+                modifier = Modifier.padding(innerPadding),
+            )
+            AuthComponent.LogOutButton -> LogOutButtonDemo(
                 modifier = Modifier.padding(innerPadding),
             )
         }

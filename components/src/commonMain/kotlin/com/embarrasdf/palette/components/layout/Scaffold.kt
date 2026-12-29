@@ -1,6 +1,8 @@
 package com.embarrasdf.palette.components.layout
 
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -33,8 +35,10 @@ fun Scaffold(
         // Layout top bar on top of content to center content whether or not top bar exists.
         // Pass constraints to content with top bar height removed to allow to respect or ignore.
         SubcomposeLayout { constraints ->
+            // A scaffold with a fixed size must not stretch its bars to that size.
+            val barConstraints = constraints.copy(minWidth = 0, minHeight = 0)
             val topBarPlaceables = subcompose(slotId = ScaffoldComponents.TopBar, content = topBar).fastMap {
-                it.measure(constraints)
+                it.measure(barConstraints)
             }
             val topBarHeight = topBarPlaceables.fastMaxOfOrNull { it.height } ?: 0
 
@@ -42,22 +46,28 @@ fun Scaffold(
                 slotId = ScaffoldComponents.NavigationBar,
                 content = navigationBar,
             ).fastMap {
-                it.measure(constraints)
+                it.measure(barConstraints)
             }
             val navigationBarHeight = navigationBarPlaceables.fastMaxOfOrNull { it.height } ?: 0
-            val navigationBarWidth = navigationBarPlaceables.maxOfOrNull { it.width } ?: 0
 
             val floatingActionPlaceables = subcompose(
                 slotId = ScaffoldComponents.FloatingAction,
-                content = floatingAction,
-            ).fastMap {
-                it.measure(constraints)
+            ) {
+                // The navigation bar already covers the insets at the bottom of the window.
+                Box(
+                    modifier = Modifier
+                        .consumeWindowInsets(PaddingValues(bottom = navigationBarHeight.toDp())),
+                ) {
+                    floatingAction()
+                }
+            }.fastMap {
+                it.measure(barConstraints)
             }
             val floatingActionHeight = floatingActionPlaceables.fastMaxOfOrNull { it.height } ?: 0
 
             val contentPadding = PaddingValues(
                 top = topBarHeight.toDp(),
-                bottom = maxOf(navigationBarHeight, floatingActionHeight).toDp(),
+                bottom = (navigationBarHeight + floatingActionHeight).toDp(),
             )
             val contentPlaceables = subcompose(ScaffoldComponents.Content) {
                 content(contentPadding)
@@ -67,7 +77,9 @@ fun Scaffold(
                 contentPlaceables.fastForEach { it.place(0, 0) }
                 topBarPlaceables.fastForEach { it.place(0, 0) }
                 navigationBarPlaceables.fastForEach { it.place(0, constraints.maxHeight - it.height) }
-                floatingActionPlaceables.fastForEach { it.place(navigationBarWidth, constraints.maxHeight - it.height) }
+                floatingActionPlaceables.fastForEach {
+                    it.place(0, constraints.maxHeight - navigationBarHeight - it.height)
+                }
             }
         }
     }

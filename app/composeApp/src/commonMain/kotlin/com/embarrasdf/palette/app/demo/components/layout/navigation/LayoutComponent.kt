@@ -5,7 +5,18 @@ import kotlinx.serialization.Serializable
 
 @Serializable
 enum class LayoutComponent : CatalogItem {
+    BoxWithLabel,
+    Catalog,
+    ConfirmCancelButtonRow,
+    DeleteConfirmationDialogContent,
+    DialogContent,
     EdgeLayout,
+    ErrorDialogContent,
+    FloatingAction,
+    IndeterminateProgressDialogContent,
+    PeekSheet,
+    Scaffold,
+    TopBar,
     ;
 
     override val title = this.name

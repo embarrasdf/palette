@@ -5,7 +5,9 @@ import kotlinx.serialization.Serializable
 
 @Serializable
 enum class ColorComponent : CatalogItem {
+    ColorDisplay,
     ColorPicker,
+    ColorPickerDialogContent,
     ;
 
     override val title = this.name

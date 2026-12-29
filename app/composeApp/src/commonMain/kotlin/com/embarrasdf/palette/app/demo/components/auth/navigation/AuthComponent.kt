@@ -6,6 +6,8 @@ import kotlinx.serialization.Serializable
 @Serializable
 enum class AuthComponent : CatalogItem {
     Button,
+    LogInButton,
+    LogOutButton,
     ;
 
     override val title = this.name
