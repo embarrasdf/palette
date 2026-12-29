@@ -20,7 +20,10 @@ class ScaffoldTest {
     @get:Rule
     val paparazzi = PaparazziTestRule
 
-    /** The bars keep their own size when the scaffold's size is fixed, and the content's padding clears them. */
+    /**
+     * The bars keep their own size when the scaffold's size is fixed. The floating action sits above the
+     * navigation bar, and the content's padding clears them all.
+     */
     @Test
     fun scaffoldFixedSize() {
         paparazzi.snapshot {
@@ -40,6 +43,14 @@ class ScaffoldTest {
                             modifier = Modifier
                                 .size(48.dp)
                                 .background(Color.Blue),
+                        )
+                    },
+                    navigationBar = {
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(24.dp)
+                                .background(Color.Green),
                         )
                     },
                     modifier = Modifier.size(240.dp),

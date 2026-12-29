@@ -1,6 +1,8 @@
 package com.embarrasdf.palette.components.layout
 
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -47,19 +49,25 @@ fun Scaffold(
                 it.measure(barConstraints)
             }
             val navigationBarHeight = navigationBarPlaceables.fastMaxOfOrNull { it.height } ?: 0
-            val navigationBarWidth = navigationBarPlaceables.maxOfOrNull { it.width } ?: 0
 
             val floatingActionPlaceables = subcompose(
                 slotId = ScaffoldComponents.FloatingAction,
-                content = floatingAction,
-            ).fastMap {
+            ) {
+                // The navigation bar already covers the insets at the bottom of the window.
+                Box(
+                    modifier = Modifier
+                        .consumeWindowInsets(PaddingValues(bottom = navigationBarHeight.toDp())),
+                ) {
+                    floatingAction()
+                }
+            }.fastMap {
                 it.measure(barConstraints)
             }
             val floatingActionHeight = floatingActionPlaceables.fastMaxOfOrNull { it.height } ?: 0
 
             val contentPadding = PaddingValues(
                 top = topBarHeight.toDp(),
-                bottom = maxOf(navigationBarHeight, floatingActionHeight).toDp(),
+                bottom = (navigationBarHeight + floatingActionHeight).toDp(),
             )
             val contentPlaceables = subcompose(ScaffoldComponents.Content) {
                 content(contentPadding)
@@ -69,7 +77,9 @@ fun Scaffold(
                 contentPlaceables.fastForEach { it.place(0, 0) }
                 topBarPlaceables.fastForEach { it.place(0, 0) }
                 navigationBarPlaceables.fastForEach { it.place(0, constraints.maxHeight - it.height) }
-                floatingActionPlaceables.fastForEach { it.place(navigationBarWidth, constraints.maxHeight - it.height) }
+                floatingActionPlaceables.fastForEach {
+                    it.place(0, constraints.maxHeight - navigationBarHeight - it.height)
+                }
             }
         }
     }

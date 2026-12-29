@@ -7,14 +7,18 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
@@ -33,7 +37,6 @@ import com.embarrasdf.palette.components.core.VerticalDividerStyle
 import com.embarrasdf.palette.components.demo.control.Control
 import com.embarrasdf.palette.components.demo.control.Controls
 import com.embarrasdf.palette.components.demo.control.ControlsStyle
-import com.embarrasdf.palette.components.util.horizontalPaddingValues
 import kotlinx.collections.immutable.PersistentList
 import kotlinx.collections.immutable.persistentListOf
 
@@ -63,7 +66,7 @@ fun Demo(
     val movableContent = remember(content) { movableContentWithReceiverOf(content) }
     BoxWithConstraints(
         modifier = modifier
-            .padding(WindowInsets.safeDrawing.horizontalPaddingValues()),
+            .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal)),
     ) {
         if (minWidth < minHeight) {
             Column(
@@ -73,7 +76,17 @@ fun Demo(
                 BoxWithConstraints(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .weight(1f),
+                        .weight(1f)
+                        .then(
+                            if (controls.isNotEmpty()) {
+                                // The controls are between the content and the bottom of the window.
+                                Modifier.consumeWindowInsets(
+                                    WindowInsets.safeDrawing.only(WindowInsetsSides.Bottom),
+                                )
+                            } else {
+                                Modifier
+                            },
+                        ),
                 ) {
                     val scope = DemoScopeImpl(this)
                     scope.movableContent()

@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
@@ -106,6 +107,7 @@ private fun ScaffoldDemoNavigationBar() {
         horizontalArrangement = Arrangement.SpaceEvenly,
         modifier = Modifier
             .fillMaxWidth()
+            .navigationBarsPadding()
             .padding(PaletteTheme.semantic.dimension.spacing.medium),
     ) {
         Text(text = "Home", style = PaletteTheme.component.core.text.labelLarge)
