@@ -8,12 +8,15 @@ import androidx.compose.ui.unit.dp
 import com.embarrasdf.palette.components.core.ButtonStyle
 import com.embarrasdf.palette.components.core.IconStyle
 import com.embarrasdf.palette.components.core.Sizing
+import com.embarrasdf.palette.components.core.SurfaceStyle
 import com.embarrasdf.palette.components.core.copy
 import com.embarrasdf.palette.components.media.MediaControlBarStyle
 import com.embarrasdf.palette.components.media.MediaControlSheetStyle
 import com.embarrasdf.palette.components.media.MediaItemArtworkStyle
 import com.embarrasdf.palette.components.media.PlayPauseButtonStyle
+import com.embarrasdf.palette.components.media.SkipBackButtonStyle
 import com.embarrasdf.palette.components.media.SkipButtonStyle
+import com.embarrasdf.palette.components.media.SkipIconStyle
 import com.embarrasdf.palette.theme.PaletteTheme
 import com.embarrasdf.palette.theme.component.core.CoreStyles
 import com.embarrasdf.palette.theme.component.core.TextStyles
@@ -27,12 +30,14 @@ object MediaStyles {
     val playPauseButton: PlayPauseButtonStyle
         @Composable get() = PlayPauseButtonStyle(
             buttonStyle = ButtonStyle(
-                containerColor = ColorToken.Primary.toColor(),
-                shape = ShapeToken.Primary.toShape(),
+                surfaceStyle = SurfaceStyle(
+                    shape = ShapeToken.Primary.toShape(),
+                    color = ColorToken.Primary.toColor(),
+                    indication = PaletteTheme.semantic.indication,
+                    disabledContentAlpha = PaletteTheme.semantic.color.disabledContentAlpha,
+                    disabledContainerAlpha = PaletteTheme.semantic.color.disabledContainerAlpha,
+                ),
                 contentPadding = PaddingValues(PaletteTheme.semantic.dimension.spacing.none),
-                disabledContentAlpha = PaletteTheme.semantic.color.disabledContentAlpha,
-                disabledContainerAlpha = PaletteTheme.semantic.color.disabledContainerAlpha,
-                indication = PaletteTheme.semantic.indication,
             ),
             iconStyle = IconStyle(
                 size = Sizing.Scale(0.9f),
@@ -42,13 +47,27 @@ object MediaStyles {
 
     val skipButton: SkipButtonStyle
         @Composable get() = SkipButtonStyle(
-            buttonStyle = CoreStyles.button.secondary.copy(
-                contentPadding = PaddingValues(PaletteTheme.semantic.dimension.spacing.none),
-            ),
+            buttonStyle = skipButtonStyle,
+            skipIconStyle = skipIcon,
+        )
+
+    val skipBackButton: SkipBackButtonStyle
+        @Composable get() = SkipBackButtonStyle(
+            buttonStyle = skipButtonStyle,
+            skipIconStyle = skipIcon,
+        )
+
+    val skipIcon: SkipIconStyle
+        @Composable get() = SkipIconStyle(
             iconStyle = IconStyle(
                 size = Sizing.Scale(0.7f),
                 color = PaletteTheme.semantic.color.secondary,
             ),
+        )
+
+    private val skipButtonStyle: ButtonStyle
+        @Composable get() = CoreStyles.button.secondary.copy(
+            contentPadding = PaddingValues(PaletteTheme.semantic.dimension.spacing.none),
         )
 
     val mediaItemArtwork: MediaItemArtworkStyle

@@ -2,6 +2,7 @@ package com.embarrasdf.palette.theme.component.demo
 
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.runtime.Composable
+import com.embarrasdf.palette.components.core.ChevronIconStyle
 import com.embarrasdf.palette.components.core.Sizing
 import com.embarrasdf.palette.components.demo.DemoListStyle
 import com.embarrasdf.palette.components.demo.DemoStyle
@@ -9,11 +10,13 @@ import com.embarrasdf.palette.components.demo.control.ButtonControlStyle
 import com.embarrasdf.palette.components.demo.control.CharControlStyle
 import com.embarrasdf.palette.components.demo.control.ColorControlStyle
 import com.embarrasdf.palette.components.demo.control.ControlsStyle
+import com.embarrasdf.palette.components.demo.control.DropdownControlRowStyle
 import com.embarrasdf.palette.components.demo.control.DropdownControlStyle
-import com.embarrasdf.palette.components.demo.control.DynamicListControlStyle
+import com.embarrasdf.palette.components.demo.control.DynamicListControlSpacing
 import com.embarrasdf.palette.components.demo.control.ExpandableHeaderStyle
 import com.embarrasdf.palette.components.demo.control.SliderControlStyle
 import com.embarrasdf.palette.components.demo.control.TextFieldControlStyle
+import com.embarrasdf.palette.components.demo.control.ToggleControlRowStyle
 import com.embarrasdf.palette.components.demo.control.ToggleControlStyle
 import com.embarrasdf.palette.theme.PaletteTheme
 import com.embarrasdf.palette.theme.component.color.ColorStyles
@@ -36,7 +39,8 @@ object DemoStyles {
             val button = CoreStyles.button.secondary
             val textField = CoreStyles.textField
             return DemoStyle(
-                dividerStyle = CoreStyles.divider,
+                horizontalDividerStyle = CoreStyles.horizontalDivider,
+                verticalDividerStyle = CoreStyles.verticalDivider,
                 contentPadding = PaddingValues(PaletteTheme.semantic.dimension.spacing.medium),
                 controlsStyle = ControlsStyle(
                     spacing = PaletteTheme.semantic.dimension.spacing.medium,
@@ -47,8 +51,10 @@ object DemoStyles {
                     expandableHeader = ExpandableHeaderStyle(
                         headerStyle = TextStyles.labelSmall,
                         borderColor = PaletteTheme.semantic.color.outline,
-                        chevronIconStyle = CoreStyles.icon.copy(
-                            size = Sizing.Scale(0.4f),
+                        chevronIconStyle = ChevronIconStyle(
+                            iconStyle = CoreStyles.icon.copy(
+                                size = Sizing.Scale(0.4f),
+                            ),
                         ),
                         chevronPadding = PaddingValues(all = PaletteTheme.semantic.dimension.spacing.none),
                         spacing = PaletteTheme.semantic.dimension.spacing.small,
@@ -78,6 +84,11 @@ object DemoStyles {
                         checkboxStyle = CoreStyles.checkbox,
                         spacing = PaletteTheme.semantic.dimension.spacing.small,
                     ),
+                    toggleRow = ToggleControlRowStyle(
+                        labelStyle = label,
+                        checkboxStyle = CoreStyles.checkbox,
+                        spacing = PaletteTheme.semantic.dimension.spacing.small,
+                    ),
                     char = CharControlStyle(
                         labelStyle = label,
                         textFieldStyle = textField,
@@ -94,10 +105,15 @@ object DemoStyles {
                         labelStyle = label,
                         buttonStyle = button,
                         menuStyle = MenuStyles.dropdownMenu,
-                        labelSpacing = PaletteTheme.semantic.dimension.spacing.small,
-                        rowSpacing = PaletteTheme.semantic.dimension.spacing.medium,
+                        spacing = PaletteTheme.semantic.dimension.spacing.small,
                     ),
-                    dynamicList = DynamicListControlStyle(
+                    dropdownRow = DropdownControlRowStyle(
+                        labelStyle = label,
+                        buttonStyle = button,
+                        menuStyle = MenuStyles.dropdownMenu,
+                        spacing = PaletteTheme.semantic.dimension.spacing.medium,
+                    ),
+                    dynamicListSpacing = DynamicListControlSpacing(
                         spacing = PaletteTheme.semantic.dimension.spacing.medium,
                         itemSpacing = PaletteTheme.semantic.dimension.spacing.small,
                         itemControlSpacing = PaletteTheme.semantic.dimension.spacing.xs,

@@ -20,9 +20,13 @@ enum class ChevronDirection {
     Right,
 }
 
+data class ChevronIconStyle(
+    val iconStyle: IconStyle = IconStyle(),
+)
+
 data class ChevronButtonStyle(
     val buttonStyle: ButtonStyle = ButtonStyle(contentPadding = PaddingValues(16.dp)),
-    val iconStyle: IconStyle = IconStyle(size = Sizing.Fill),
+    val chevronIconStyle: ChevronIconStyle = ChevronIconStyle(iconStyle = IconStyle(size = Sizing.Fill)),
 )
 
 @Composable
@@ -39,7 +43,7 @@ fun ChevronButton(
     ) {
         ChevronIcon(
             direction = direction,
-            style = style.iconStyle,
+            style = style.chevronIconStyle,
         )
     }
 }
@@ -48,7 +52,7 @@ fun ChevronButton(
 fun ChevronIcon(
     direction: ChevronDirection,
     modifier: Modifier = Modifier,
-    style: IconStyle = IconStyle(),
+    style: ChevronIconStyle = ChevronIconStyle(),
 ) {
     val rotation = when (direction) {
         ChevronDirection.Left -> 0f
@@ -57,7 +61,7 @@ fun ChevronIcon(
         ChevronDirection.Right -> 180f
     }
     Icon(
-        style = style,
+        style = style.iconStyle,
         modifier = modifier,
     ) { color ->
         Box(

@@ -13,6 +13,11 @@ data class ConfirmButtonStyle(
     val textStyle: TextStyle = TextStyle(),
 )
 
+data class CancelButtonStyle(
+    val buttonStyle: ButtonStyle = ButtonStyle(),
+    val textStyle: TextStyle = TextStyle(),
+)
+
 @Composable
 fun ConfirmButton(
     onConfirm: () -> Unit,
@@ -32,7 +37,7 @@ fun ConfirmButton(
 fun CancelButton(
     onDismiss: () -> Unit,
     modifier: Modifier = Modifier,
-    style: ConfirmButtonStyle = ConfirmButtonStyle(),
+    style: CancelButtonStyle = CancelButtonStyle(),
 ) {
     Button(
         style = style.buttonStyle,

@@ -1,6 +1,5 @@
 package com.embarrasdf.palette.components.core
 
-import androidx.compose.foundation.Indication
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.PressInteraction
 import androidx.compose.foundation.layout.Arrangement
@@ -14,8 +13,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
@@ -25,13 +22,8 @@ import androidx.compose.ui.unit.dp
 import com.embarrasdf.palette.components.preview.BoolPreviewParameterProvider
 
 data class ButtonStyle(
-    val containerColor: Color = Color.Unspecified,
-    val shape: Shape = Shape.Rectangle(),
-    val borderStyle: BorderStyle? = null,
-    val disabledContentAlpha: Float = 1f,
-    val disabledContainerAlpha: Float = 1f,
+    val surfaceStyle: SurfaceStyle = SurfaceStyle(),
     val contentPadding: PaddingValues = ButtonDefaults.ContentPadding,
-    val indication: Indication? = null,
 )
 
 @Composable
@@ -47,9 +39,6 @@ fun Button(
     interactionSource: MutableInteractionSource = remember { MutableInteractionSource() },
     content: @Composable RowScope.(PaddingValues) -> Unit,
 ) {
-    val containerColor = style.containerColor.copy(
-        alpha = if (enabled) style.containerColor.alpha else style.disabledContainerAlpha,
-    )
     Surface(
         onClick = onClick,
         onLongClickLabel = onLongClickLabel,
@@ -57,20 +46,12 @@ fun Button(
         onDoubleClick = onDoubleClick,
         hapticFeedbackEnabled = hapticFeedbackEnabled,
         enabled = enabled,
-        style = SurfaceStyle(
-            shape = style.shape,
-            color = containerColor,
-            borderStyle = style.borderStyle,
-            indication = style.indication,
-        ),
+        style = style.surfaceStyle,
         interactionSource = interactionSource,
         modifier = modifier.semantics { role = Role.Button },
     ) { shapePadding ->
         Row(
             modifier = Modifier
-                .graphicsLayer {
-                    alpha = if (enabled) 1f else style.disabledContentAlpha
-                }
                 .defaultMinSize(
                     minWidth = ButtonDefaults.MinWidth,
                     minHeight = ButtonDefaults.MinHeight,

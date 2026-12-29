@@ -16,7 +16,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.embarrasdf.palette.components.core.ChevronDirection
 import com.embarrasdf.palette.components.core.ChevronIcon
-import com.embarrasdf.palette.components.core.IconStyle
+import com.embarrasdf.palette.components.core.ChevronIconStyle
 import com.embarrasdf.palette.components.core.Surface
 import com.embarrasdf.palette.components.core.SurfaceStyle
 import com.embarrasdf.palette.components.core.Text
@@ -28,7 +28,7 @@ data class ExpandableHeaderStyle(
     val spacing: Dp = 8.dp,
     val borderWidth: Dp = 1.dp,
     val labelPadding: PaddingValues = PaddingValues(4.dp),
-    val chevronIconStyle: IconStyle = IconStyle(),
+    val chevronIconStyle: ChevronIconStyle = ChevronIconStyle(),
     val chevronPadding: PaddingValues = PaddingValues(0.dp),
     val indication: Indication? = null,
 )

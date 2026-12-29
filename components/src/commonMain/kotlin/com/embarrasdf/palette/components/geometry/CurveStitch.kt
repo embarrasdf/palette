@@ -17,20 +17,34 @@ import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.sin
 
+data class CurveStitchStyle(
+    val strokeWidth: Dp = Dp.Hairline,
+    val color: Color = Color.Unspecified,
+)
+
+data class CurveStitchStarStyle(
+    val strokeWidth: Dp = Dp.Hairline,
+    val color: Color = Color.Unspecified,
+)
+
+data class CurveStitchShapeStyle(
+    val strokeWidth: Dp = Dp.Hairline,
+    val color: Color = Color.Unspecified,
+)
+
 @Composable
 fun CurveStitch(
     start: Offset,
     vertex: Offset,
     end: Offset,
     numLines: Int,
-    strokeWidth: Dp,
-    color: Color,
     modifier: Modifier = Modifier,
+    style: CurveStitchStyle = CurveStitchStyle(),
 ) {
     Canvas(
         modifier = modifier,
     ) {
-        val strokeWidthPx = strokeWidth.toPx()
+        val strokeWidthPx = style.strokeWidth.toPx()
         drawCurveStitch(
             angle = StitchAngle(
                 start = start,
@@ -39,7 +53,7 @@ fun CurveStitch(
             ),
             numLines = numLines,
             strokeWidth = strokeWidthPx,
-            color = color,
+            color = style.color,
         )
     }
 }
@@ -48,9 +62,8 @@ fun CurveStitch(
 fun CurveStitchStar(
     numLines: Int,
     numPoints: Int,
-    strokeWidth: Dp,
-    color: Color,
     modifier: Modifier = Modifier,
+    style: CurveStitchStarStyle = CurveStitchStarStyle(),
     drawInsidePoints: Boolean = true,
     drawOutsidePoints: Boolean = true,
     innerRadius: Float = 0f,
@@ -63,7 +76,7 @@ fun CurveStitchStar(
         val centerX = width / 2
         val centerY = height / 2
         val radius = minOf(centerX, centerY)
-        val strokeWidthPx = strokeWidth.toPx()
+        val strokeWidthPx = style.strokeWidth.toPx()
 
         val angleStep = (2 * PI / numPoints).toFloat()
 
@@ -100,7 +113,7 @@ fun CurveStitchStar(
                     ),
                     numLines = numLines,
                     strokeWidth = strokeWidthPx,
-                    color = color,
+                    color = style.color,
                 )
             }
         }
@@ -120,7 +133,7 @@ fun CurveStitchStar(
                     ),
                     numLines = numLines,
                     strokeWidth = strokeWidthPx,
-                    color = color,
+                    color = style.color,
                 )
             }
         }
@@ -131,9 +144,8 @@ fun CurveStitchStar(
 fun CurveStitchShape(
     numLines: Int,
     numPoints: Int,
-    strokeWidth: Dp,
-    color: Color,
     modifier: Modifier = Modifier,
+    style: CurveStitchShapeStyle = CurveStitchShapeStyle(),
 ) {
     Canvas(
         modifier = modifier,
@@ -143,7 +155,7 @@ fun CurveStitchShape(
         val centerX = width / 2
         val centerY = height / 2
         val radius = minOf(centerX, centerY)
-        val strokeWidthPx = strokeWidth.toPx()
+        val strokeWidthPx = style.strokeWidth.toPx()
 
         val angleStep = (2 * PI / numPoints).toFloat()
 
@@ -168,7 +180,7 @@ fun CurveStitchShape(
                 ),
                 numLines = numLines,
                 strokeWidth = strokeWidthPx,
-                color = color,
+                color = style.color,
             )
         }
     }
@@ -216,8 +228,7 @@ private fun CurveStitchPreview() {
             vertex = Offset(0.1f, 0.9f),
             end = Offset(0.9f, 0.9f),
             numLines = 12,
-            strokeWidth = Dp.Hairline,
-            color = Color(0xFF6200EE),
+            style = CurveStitchStyle(color = Color(0xFF6200EE)),
             modifier = Modifier.size(200.dp),
         )
     }
@@ -231,8 +242,7 @@ private fun CurveStitchStarInnerRadius0Preview() {
             numLines = 12,
             numPoints = 5,
             innerRadius = 0f,
-            strokeWidth = Dp.Hairline,
-            color = Color(0xFF6200EE),
+            style = CurveStitchStarStyle(color = Color(0xFF6200EE)),
             modifier = Modifier.size(200.dp),
         )
     }
@@ -248,8 +258,7 @@ private fun CurveStitchStarPreview() {
             numLines = 12,
             numPoints = 6,
             innerRadius = 0.5f,
-            strokeWidth = Dp.Hairline,
-            color = Color(0xFF6200EE),
+            style = CurveStitchStarStyle(color = Color(0xFF6200EE)),
             modifier = Modifier.size(200.dp),
         )
     }
@@ -264,8 +273,7 @@ private fun CurveStitchStarInsideOnlyPreview() {
             numLines = 12,
             numPoints = 6,
             innerRadius = 0.5f,
-            strokeWidth = Dp.Hairline,
-            color = Color(0xFF6200EE),
+            style = CurveStitchStarStyle(color = Color(0xFF6200EE)),
             modifier = Modifier.size(200.dp),
         )
     }
@@ -280,8 +288,7 @@ private fun CurveStitchStarOutsideOnlyPreview() {
             numLines = 12,
             numPoints = 6,
             innerRadius = 0.5f,
-            strokeWidth = Dp.Hairline,
-            color = Color(0xFF6200EE),
+            style = CurveStitchStarStyle(color = Color(0xFF6200EE)),
             modifier = Modifier.size(200.dp),
         )
     }
@@ -294,8 +301,7 @@ private fun CurveStitchShapePreview() {
         CurveStitchShape(
             numLines = 12,
             numPoints = 4,
-            strokeWidth = Dp.Hairline,
-            color = Color(0xFF6200EE),
+            style = CurveStitchShapeStyle(color = Color(0xFF6200EE)),
             modifier = Modifier.size(200.dp),
         )
     }

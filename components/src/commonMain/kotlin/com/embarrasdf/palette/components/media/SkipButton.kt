@@ -17,11 +17,15 @@ import com.embarrasdf.palette.components.core.IconStyle
 import com.embarrasdf.palette.components.core.Sizing
 import com.embarrasdf.palette.components.core.size
 
-private const val DefaultIconScale = 0.7f
+internal const val DefaultSkipIconScale = 0.7f
+
+data class SkipIconStyle(
+    val iconStyle: IconStyle = IconStyle(),
+)
 
 data class SkipButtonStyle(
     val buttonStyle: ButtonStyle = ButtonStyle(contentPadding = PaddingValues(0.dp)),
-    val iconStyle: IconStyle = IconStyle(size = Sizing.Scale(DefaultIconScale)),
+    val skipIconStyle: SkipIconStyle = SkipIconStyle(iconStyle = IconStyle(size = Sizing.Scale(DefaultSkipIconScale))),
 )
 
 @Composable
@@ -38,7 +42,7 @@ fun SkipButton(
         modifier = modifier.aspectRatio(1f),
     ) { shapePadding ->
         SkipIcon(
-            style = style.iconStyle,
+            style = style.skipIconStyle,
             modifier = Modifier
                 .padding(shapePadding),
         )
@@ -48,14 +52,14 @@ fun SkipButton(
 @Composable
 fun SkipIcon(
     modifier: Modifier = Modifier,
-    style: IconStyle = IconStyle(),
+    style: SkipIconStyle = SkipIconStyle(),
 ) {
-    Canvas(modifier = modifier.size(style.size)) {
+    Canvas(modifier = modifier.size(style.iconStyle.size)) {
         val barWidth = size.width * 0.15f
         val gap = size.width * 0.08f
 
         drawRect(
-            color = style.color,
+            color = style.iconStyle.color,
             topLeft = Offset(size.width - barWidth, 0f),
             size = Size(barWidth, size.height),
         )
@@ -66,7 +70,7 @@ fun SkipIcon(
             lineTo(size.width - barWidth - gap, size.height / 2f) // right tip
             close()
         }
-        drawPath(path, color = style.color)
+        drawPath(path, color = style.iconStyle.color)
     }
 }
 

@@ -58,7 +58,7 @@ screenshot tests, `:theme:components` wrappers) the relevant section says so.
     by the theme layer, not by the defaults.
 - Styles MUST contain child component styles where applicable rather than re-declaring the child's
   fields. For example, an `AuthButtonStyle` contains a `ButtonStyle`; a `SkipButtonStyle` contains a
-  `ButtonStyle` and an `IconStyle`.
+  `ButtonStyle` and a `SkipIconStyle`.
 - Components MUST NOT contain hardcoded visual styling values. Every color, shape, size, padding, or
   spacing that affects appearance MUST be read from the `style`. (Layout values driven by runtime
   constraints — window insets, available space — are not "visual styling" and MAY remain parameters;

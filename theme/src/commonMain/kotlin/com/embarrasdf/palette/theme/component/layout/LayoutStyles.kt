@@ -9,10 +9,14 @@ import com.embarrasdf.palette.components.layout.FloatingActionStyle
 import com.embarrasdf.palette.components.layout.ScaffoldStyle
 import com.embarrasdf.palette.components.layout.TopBarStyle
 import com.embarrasdf.palette.components.layout.catalog.CatalogStyle
+import com.embarrasdf.palette.components.layout.dialog.CancelButtonStyle
+import com.embarrasdf.palette.components.layout.dialog.ConfirmButtonRowStyle
 import com.embarrasdf.palette.components.layout.dialog.ConfirmButtonStyle
 import com.embarrasdf.palette.components.layout.dialog.ConfirmCancelButtonRowStyle
+import com.embarrasdf.palette.components.layout.dialog.DeleteConfirmationDialogContentStyle
 import com.embarrasdf.palette.components.layout.dialog.DialogContentStyle
-import com.embarrasdf.palette.components.layout.dialog.ProgressDialogContentStyle
+import com.embarrasdf.palette.components.layout.dialog.ErrorDialogContentStyle
+import com.embarrasdf.palette.components.layout.dialog.IndeterminateProgressDialogContentStyle
 import com.embarrasdf.palette.theme.PaletteTheme
 import com.embarrasdf.palette.theme.component.core.CoreStyles
 import com.embarrasdf.palette.theme.component.core.TextStyles
@@ -56,14 +60,29 @@ object LayoutStyles {
             ),
         )
 
+    val confirmButton: ConfirmButtonStyle
+        @Composable get() = ConfirmButtonStyle(
+            buttonStyle = CoreStyles.button.secondary,
+            textStyle = TextStyles.bodyMedium.copy(
+                color = ColorToken.Secondary.toColor(),
+            ),
+        )
+
+    val cancelButton: CancelButtonStyle
+        @Composable get() = CancelButtonStyle(
+            buttonStyle = CoreStyles.button.secondary,
+            textStyle = TextStyles.bodyMedium.copy(
+                color = ColorToken.Secondary.toColor(),
+            ),
+        )
+
+    val confirmButtonRow: ConfirmButtonRowStyle
+        @Composable get() = ConfirmButtonRowStyle(confirmButtonStyle = confirmButton)
+
     val confirmCancelButtonRow: ConfirmCancelButtonRowStyle
         @Composable get() = ConfirmCancelButtonRowStyle(
-            buttonStyle = ConfirmButtonStyle(
-                buttonStyle = CoreStyles.button.secondary,
-                textStyle = TextStyles.bodyMedium.copy(
-                    color = ColorToken.Secondary.toColor(),
-                ),
-            ),
+            confirmButtonStyle = confirmButton,
+            cancelButtonStyle = cancelButton,
             spacing = PaletteTheme.semantic.dimension.spacing.medium,
         )
 
@@ -72,16 +91,23 @@ object LayoutStyles {
             titleStyle = TextStyles.titleLarge.copy(textAlign = TextAlign.Center),
             messageStyle = TextStyles.bodyLarge.copy(textAlign = TextAlign.Center),
             surfaceStyle = CoreStyles.surface.container,
-            buttonRowStyle = confirmCancelButtonRow,
+            confirmButtonRowStyle = confirmButtonRow,
+            confirmCancelButtonRowStyle = confirmCancelButtonRow,
             spacing = PaletteTheme.semantic.dimension.spacing.medium,
             padding = PaddingValues(PaletteTheme.semantic.dimension.spacing.large),
             titlePadding = PaddingValues(bottom = PaletteTheme.semantic.dimension.spacing.medium),
             messagePadding = PaddingValues(bottom = PaletteTheme.semantic.dimension.spacing.large),
         )
 
-    val progressDialogContent: ProgressDialogContentStyle
-        @Composable get() = ProgressDialogContentStyle(
+    val errorDialogContent: ErrorDialogContentStyle
+        @Composable get() = ErrorDialogContentStyle(dialogContentStyle = dialogContent)
+
+    val deleteConfirmationDialogContent: DeleteConfirmationDialogContentStyle
+        @Composable get() = DeleteConfirmationDialogContentStyle(dialogContentStyle = dialogContent)
+
+    val indeterminateProgressDialogContent: IndeterminateProgressDialogContentStyle
+        @Composable get() = IndeterminateProgressDialogContentStyle(
             dialogContentStyle = dialogContent,
-            progressIndicatorStyle = CoreStyles.progressIndicator,
+            progressIndicatorStyle = CoreStyles.indeterminateProgressIndicator,
         )
 }

@@ -24,9 +24,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import com.embarrasdf.palette.components.core.DividerStyle
 import com.embarrasdf.palette.components.core.HorizontalDivider
+import com.embarrasdf.palette.components.core.HorizontalDividerStyle
 import com.embarrasdf.palette.components.core.VerticalDivider
+import com.embarrasdf.palette.components.core.VerticalDividerStyle
 import com.embarrasdf.palette.components.demo.control.Control
 import com.embarrasdf.palette.components.demo.control.Controls
 import com.embarrasdf.palette.components.demo.control.ControlsStyle
@@ -36,7 +37,8 @@ import kotlinx.collections.immutable.persistentListOf
 
 data class DemoStyle(
     val controlsStyle: ControlsStyle = ControlsStyle(),
-    val dividerStyle: DividerStyle = DividerStyle(),
+    val horizontalDividerStyle: HorizontalDividerStyle = HorizontalDividerStyle(),
+    val verticalDividerStyle: VerticalDividerStyle = VerticalDividerStyle(),
     val contentPadding: PaddingValues = PaddingValues(16.dp),
     val controlsMaxSize: Dp = 300.dp,
 )
@@ -75,10 +77,10 @@ fun Demo(
                     scope.movableContent()
                 }
                 if (controls.isNotEmpty()) {
-                    HorizontalDivider(modifier = Modifier.fillMaxWidth(), style = style.dividerStyle)
+                    HorizontalDivider(modifier = Modifier.fillMaxWidth(), style = style.horizontalDividerStyle)
                     Controls(
                         controls = controls,
-                        controlsStyle = style.controlsStyle,
+                        style = style.controlsStyle,
                         modifier = Modifier
                             .fillMaxWidth()
                             .heightIn(max = style.controlsMaxSize)
@@ -102,10 +104,10 @@ fun Demo(
                     scope.movableContent()
                 }
                 if (controls.isNotEmpty()) {
-                    VerticalDivider(modifier = Modifier.fillMaxHeight(), style = style.dividerStyle)
+                    VerticalDivider(modifier = Modifier.fillMaxHeight(), style = style.verticalDividerStyle)
                     Controls(
                         controls = controls,
-                        controlsStyle = style.controlsStyle,
+                        style = style.controlsStyle,
                         modifier = Modifier
                             .fillMaxHeight()
                             .widthIn(max = style.controlsMaxSize)

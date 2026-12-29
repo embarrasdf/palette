@@ -4,18 +4,22 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 
+data class ConfirmButtonRowStyle(
+    val confirmButtonStyle: ConfirmButtonStyle = ConfirmButtonStyle(),
+)
+
 @Composable
 fun ConfirmButtonRow(
     onConfirm: () -> Unit,
     modifier: Modifier = Modifier,
-    style: ConfirmButtonStyle = ConfirmButtonStyle(),
+    style: ConfirmButtonRowStyle = ConfirmButtonRowStyle(),
 ) {
     DialogContentSingleButtonRow(
         modifier = modifier,
     ) {
         ConfirmButton(
             onConfirm = onConfirm,
-            style = style,
+            style = style.confirmButtonStyle,
         )
     }
 }

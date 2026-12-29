@@ -1,6 +1,7 @@
 package com.embarrasdf.palette.theme.component.menu
 
 import androidx.compose.runtime.Composable
+import com.embarrasdf.palette.components.menu.ContextMenuStyle
 import com.embarrasdf.palette.components.menu.DropdownMenuItemStyle
 import com.embarrasdf.palette.components.menu.DropdownMenuStyle
 import com.embarrasdf.palette.theme.PaletteTheme
@@ -19,4 +20,7 @@ object MenuStyles {
             surfaceStyle = CoreStyles.surface.container,
             itemStyle = dropdownMenuItem,
         )
+
+    val contextMenu: ContextMenuStyle
+        @Composable get() = ContextMenuStyle(dropdownMenuStyle = dropdownMenu)
 }

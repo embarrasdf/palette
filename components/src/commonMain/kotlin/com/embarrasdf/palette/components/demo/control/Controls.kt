@@ -31,23 +31,30 @@ data class ControlsStyle(
     val slider: SliderControlStyle = SliderControlStyle(),
     val color: ColorControlStyle = ColorControlStyle(),
     val toggle: ToggleControlStyle = ToggleControlStyle(),
+    val toggleRow: ToggleControlRowStyle = ToggleControlRowStyle(),
     val char: CharControlStyle = CharControlStyle(),
     val textField: TextFieldControlStyle = TextFieldControlStyle(),
     val dropdown: DropdownControlStyle = DropdownControlStyle(),
+    val dropdownRow: DropdownControlRowStyle = DropdownControlRowStyle(),
     val expandableHeader: ExpandableHeaderStyle = ExpandableHeaderStyle(),
-    val dynamicList: DynamicListControlStyle = DynamicListControlStyle(),
+    val dynamicListSpacing: DynamicListControlSpacing = DynamicListControlSpacing(),
+)
+
+data class ControlsRowStyle(
+    val controlsStyle: ControlsStyle = ControlsStyle(),
+    val spacing: Dp = controlsStyle.rowSpacing,
 )
 
 @Composable
 fun Controls(
     controls: ImmutableList<Control>,
     modifier: Modifier = Modifier,
-    controlsStyle: ControlsStyle = ControlsStyle(),
+    style: ControlsStyle = ControlsStyle(),
     name: String? = null,
     indent: Boolean = false,
     expandedInitial: Boolean = true,
-    contentPadding: PaddingValues = PaddingValues(vertical = controlsStyle.verticalContentPadding),
-    verticalArrangement: Arrangement.Vertical = Arrangement.spacedBy(controlsStyle.spacing),
+    contentPadding: PaddingValues = PaddingValues(vertical = style.verticalContentPadding),
+    verticalArrangement: Arrangement.Vertical = Arrangement.spacedBy(style.spacing),
 ) {
     Column(
         verticalArrangement = verticalArrangement,
@@ -60,7 +67,7 @@ fun Controls(
                 name = headerName,
                 expanded = expanded,
                 onExpandedChange = { expanded = it },
-                style = controlsStyle.expandableHeader,
+                style = style.expandableHeader,
             )
         }
 
@@ -72,13 +79,13 @@ fun Controls(
                     .fillMaxWidth()
                     .then(
                         if (indent) {
-                            Modifier.padding(start = controlsStyle.indent)
+                            Modifier.padding(start = style.indent)
                         } else {
                             Modifier
                         },
                     ),
             ) {
-                ColumnControl(control = control, controlsStyle = controlsStyle)
+                ColumnControl(control = control, style = style)
             }
         }
     }
@@ -87,31 +94,34 @@ fun Controls(
 @Composable
 private fun ColumnControl(
     control: Control,
-    controlsStyle: ControlsStyle,
+    style: ControlsStyle,
 ) {
     when (control) {
-        is Control.Button -> ButtonControl(control = control, style = controlsStyle.button)
-        is Control.Color -> ColorControl(control = control, style = controlsStyle.color)
-        is Control.Slider -> SliderControl(control = control, style = controlsStyle.slider)
-        is Control.Dropdown<*> -> DropdownControlRow(control = control, style = controlsStyle.dropdown)
-        is Control.Toggle -> ToggleControlRow(control = control, style = controlsStyle.toggle)
-        is Control.CharField -> CharControl(control = control, style = controlsStyle.char)
-        is Control.TextField -> TextFieldControl(control = control, style = controlsStyle.textField)
-        is Control.DynamicList<*> -> DynamicListControl(control = control, controlsStyle = controlsStyle)
+        is Control.Button -> ButtonControl(control = control, style = style.button)
+        is Control.Color -> ColorControl(control = control, style = style.color)
+        is Control.Slider -> SliderControl(control = control, style = style.slider)
+        is Control.Dropdown<*> -> DropdownControlRow(control = control, style = style.dropdownRow)
+        is Control.Toggle -> ToggleControlRow(control = control, style = style.toggleRow)
+        is Control.CharField -> CharControl(control = control, style = style.char)
+        is Control.TextField -> TextFieldControl(control = control, style = style.textField)
+        is Control.DynamicList<*> -> DynamicListControl(
+            control = control,
+            style = DynamicListControlStyle(controlsStyle = style),
+        )
         is Control.ControlColumn -> {
             val columnControls by rememberUpdatedState(control.controls())
             Controls(
                 controls = columnControls,
-                controlsStyle = controlsStyle,
+                style = style,
                 name = control.name,
                 indent = control.indent,
                 expandedInitial = control.expandedInitial,
-                contentPadding = PaddingValues(vertical = controlsStyle.verticalContentPadding),
+                contentPadding = PaddingValues(vertical = style.verticalContentPadding),
             )
         }
         is Control.ControlRow -> {
             val rowControls by rememberUpdatedState(control.controls())
-            ControlsRow(controls = rowControls, controlsStyle = controlsStyle)
+            ControlsRow(controls = rowControls, style = ControlsRowStyle(controlsStyle = style))
         }
     }
 }
@@ -120,11 +130,12 @@ private fun ColumnControl(
 fun ControlsRow(
     controls: ImmutableList<Control>,
     modifier: Modifier = Modifier,
-    controlsStyle: ControlsStyle = ControlsStyle(),
+    style: ControlsRowStyle = ControlsRowStyle(),
     equalWeight: Boolean = true,
 ) {
+    val controlsStyle = style.controlsStyle
     Row(
-        horizontalArrangement = Arrangement.spacedBy(controlsStyle.rowSpacing),
+        horizontalArrangement = Arrangement.spacedBy(style.spacing),
         verticalAlignment = Alignment.CenterVertically,
         modifier = modifier
             .fillMaxWidth(),
@@ -142,12 +153,15 @@ fun ControlsRow(
                     is Control.Toggle -> ToggleControl(control = control, style = controlsStyle.toggle)
                     is Control.CharField -> CharControl(control = control, style = controlsStyle.char)
                     is Control.TextField -> TextFieldControl(control = control, style = controlsStyle.textField)
-                    is Control.DynamicList<*> -> DynamicListControl(control = control, controlsStyle = controlsStyle)
+                    is Control.DynamicList<*> -> DynamicListControl(
+                        control = control,
+                        style = DynamicListControlStyle(controlsStyle = controlsStyle),
+                    )
                     is Control.ControlColumn -> {
                         val columnControls by rememberUpdatedState(control.controls())
                         Controls(
                             controls = columnControls,
-                            controlsStyle = controlsStyle,
+                            style = controlsStyle,
                             name = control.name,
                             indent = control.indent,
                             expandedInitial = control.expandedInitial,
@@ -156,7 +170,7 @@ fun ControlsRow(
                     }
                     is Control.ControlRow -> {
                         val rowControls by rememberUpdatedState(control.controls())
-                        Controls(controls = rowControls, controlsStyle = controlsStyle)
+                        Controls(controls = rowControls, style = controlsStyle)
                     }
                 }
             }

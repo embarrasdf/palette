@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.embarrasdf.palette.components.core.Surface
+import com.embarrasdf.palette.components.geometry.GridSphereStyle
 import com.embarrasdf.palette.components.util.ViewingAngle
 import com.embarrasdf.palette.testing.PaparazziTestRule
 import com.embarrasdf.palette.theme.PaletteTheme
@@ -25,8 +26,11 @@ class SphereTest {
                     GridSphere(
                         numLatitudeLines = 20,
                         numLongitudeLines = 10,
-                        strokeColor = PaletteTheme.semantic.color.onSurface,
                         modifier = Modifier.size(200.dp),
+                        style = GridSphereStyle(
+                            strokeColor = PaletteTheme.semantic.color.onSurface,
+                            faceColor = PaletteTheme.semantic.color.onSurface.copy(alpha = 0.1f),
+                        ),
                         viewingAngle = ViewingAngle(
                             rotationX = 20f,
                         ),

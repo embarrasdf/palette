@@ -19,6 +19,18 @@ enum class AuthState {
 
 data class AuthButtonStyle(
     val buttonStyle: ButtonStyle = ButtonStyle(),
+    val authButtonTextStyle: AuthButtonTextStyle = AuthButtonTextStyle(),
+)
+
+data class LogInButtonStyle(
+    val authButtonStyle: AuthButtonStyle = AuthButtonStyle(),
+)
+
+data class LogOutButtonStyle(
+    val authButtonStyle: AuthButtonStyle = AuthButtonStyle(),
+)
+
+data class AuthButtonTextStyle(
     val textStyle: TextStyle = TextStyle(),
 )
 
@@ -33,17 +45,19 @@ fun AuthButton(
     when (authState) {
         AuthState.Loading -> AuthButtonText(
             authState = authState,
-            style = style,
+            style = style.authButtonTextStyle,
             modifier = modifier,
         )
-        AuthState.LoggedOut -> LogInButton(
+        AuthState.LoggedOut -> AuthButton(
+            authState = authState,
             style = style,
-            onLogInClick = onLogInClick,
+            onClick = onLogInClick,
             modifier = modifier,
         )
-        AuthState.LoggedIn -> LogOutButton(
+        AuthState.LoggedIn -> AuthButton(
+            authState = authState,
             style = style,
-            onLogOutClick = onLogOutClick,
+            onClick = onLogOutClick,
             modifier = modifier,
         )
     }
@@ -53,11 +67,11 @@ fun AuthButton(
 fun LogInButton(
     onLogInClick: () -> Unit,
     modifier: Modifier = Modifier,
-    style: AuthButtonStyle = AuthButtonStyle(),
+    style: LogInButtonStyle = LogInButtonStyle(),
 ) {
     AuthButton(
         authState = AuthState.LoggedOut,
-        style = style,
+        style = style.authButtonStyle,
         onClick = onLogInClick,
         modifier = modifier,
     )
@@ -67,11 +81,11 @@ fun LogInButton(
 fun LogOutButton(
     onLogOutClick: () -> Unit,
     modifier: Modifier = Modifier,
-    style: AuthButtonStyle = AuthButtonStyle(),
+    style: LogOutButtonStyle = LogOutButtonStyle(),
 ) {
     AuthButton(
         authState = AuthState.LoggedIn,
-        style = style,
+        style = style.authButtonStyle,
         onClick = onLogOutClick,
         modifier = modifier,
     )
@@ -91,7 +105,7 @@ fun AuthButton(
     ) {
         AuthButtonText(
             authState = authState,
-            style = style,
+            style = style.authButtonTextStyle,
         )
     }
 }
@@ -100,7 +114,7 @@ fun AuthButton(
 fun AuthButtonText(
     authState: AuthState,
     modifier: Modifier = Modifier,
-    style: AuthButtonStyle = AuthButtonStyle(),
+    style: AuthButtonTextStyle = AuthButtonTextStyle(),
 ) {
     Text(
         text = when (authState) {

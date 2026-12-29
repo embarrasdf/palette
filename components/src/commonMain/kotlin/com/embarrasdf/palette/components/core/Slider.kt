@@ -56,6 +56,11 @@ data class SliderStyle(
     val disabledContentAlpha: Float = 1f,
 )
 
+data class RangeSliderStyle(
+    val colors: SliderColors = SliderColors(),
+    val disabledContentAlpha: Float = 1f,
+)
+
 @Composable
 fun Slider(
     value: Float,
@@ -246,7 +251,7 @@ fun RangeSlider(
     onValueChange: ((ClosedFloatingPointRange<Float>) -> Unit)?,
     stepIncrement: Float,
     modifier: Modifier = Modifier,
-    style: SliderStyle = SliderStyle(),
+    style: RangeSliderStyle = RangeSliderStyle(),
     enabled: Boolean = true,
     valueRange: ClosedFloatingPointRange<Float> = 0f..1f,
     onValueChangeFinished: (() -> Unit)? = null,
@@ -268,7 +273,7 @@ fun RangeSlider(
     value: ClosedFloatingPointRange<Float>,
     onValueChange: ((ClosedFloatingPointRange<Float>) -> Unit)?,
     modifier: Modifier = Modifier,
-    style: SliderStyle = SliderStyle(),
+    style: RangeSliderStyle = RangeSliderStyle(),
     enabled: Boolean = true,
     valueRange: ClosedFloatingPointRange<Float> = 0f..1f,
     steps: Int = 0,
@@ -309,7 +314,7 @@ fun RangeSlider(
     onValueChange: ((ClosedFloatingPointRange<Float>) -> Unit)?,
     snapValues: List<Float>,
     modifier: Modifier = Modifier,
-    style: SliderStyle = SliderStyle(),
+    style: RangeSliderStyle = RangeSliderStyle(),
     enabled: Boolean = true,
     valueRange: ClosedFloatingPointRange<Float> = 0f..1f,
     onValueChangeFinished: (() -> Unit)? = null,
@@ -347,7 +352,7 @@ fun RangeSlider(
 fun RangeSlider(
     state: RangeSliderState,
     modifier: Modifier = Modifier,
-    style: SliderStyle = SliderStyle(),
+    style: RangeSliderStyle = RangeSliderStyle(),
     enabled: Boolean = true,
 ) {
     Layout(

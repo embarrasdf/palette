@@ -4,13 +4,17 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 
+data class DeleteConfirmationDialogContentStyle(
+    val dialogContentStyle: DialogContentStyle = DialogContentStyle(),
+)
+
 @Composable
 fun DeleteConfirmationDialogContent(
     contentTitle: String,
     onConfirm: () -> Unit,
     onDismissRequest: () -> Unit,
     modifier: Modifier = Modifier,
-    style: DialogContentStyle = DialogContentStyle(),
+    style: DeleteConfirmationDialogContentStyle = DeleteConfirmationDialogContentStyle(),
 ) {
     DialogContent(
         title = "Delete \"$contentTitle\"?",
@@ -18,7 +22,7 @@ fun DeleteConfirmationDialogContent(
         onConfirm = onConfirm,
         onDismissRequest = onDismissRequest,
         modifier = modifier,
-        style = style,
+        style = style.dialogContentStyle,
     )
 }
 

@@ -82,7 +82,7 @@ fun DemoScope.SliderDemo(
         }
         SliderType.Range -> when (state.stepMode) {
             StepMode.Uniform -> RangeSlider(
-                style = PaletteTheme.component.core.slider,
+                style = PaletteTheme.component.core.rangeSlider,
                 value = state.rangeStart..state.rangeEnd,
                 onValueChange = {
                     state.rangeStart = it.start
@@ -93,7 +93,7 @@ fun DemoScope.SliderDemo(
                 modifier = sliderModifier,
             )
             StepMode.Custom -> RangeSlider(
-                style = PaletteTheme.component.core.slider,
+                style = PaletteTheme.component.core.rangeSlider,
                 value = state.rangeStart..state.rangeEnd,
                 onValueChange = {
                     state.rangeStart = it.start
