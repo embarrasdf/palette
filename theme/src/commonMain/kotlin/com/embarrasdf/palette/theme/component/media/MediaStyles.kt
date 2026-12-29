@@ -8,6 +8,7 @@ import androidx.compose.ui.unit.dp
 import com.embarrasdf.palette.components.core.ButtonStyle
 import com.embarrasdf.palette.components.core.IconStyle
 import com.embarrasdf.palette.components.core.Sizing
+import com.embarrasdf.palette.components.core.copy
 import com.embarrasdf.palette.components.media.MediaControlBarStyle
 import com.embarrasdf.palette.components.media.MediaControlSheetStyle
 import com.embarrasdf.palette.components.media.MediaItemArtworkStyle
@@ -52,7 +53,8 @@ object MediaStyles {
 
     val mediaItemArtwork: MediaItemArtworkStyle
         @Composable get() = MediaItemArtworkStyle(
-            fallbackTextStyle = TextStyles.labelLarge,
+            fallbackColor = ColorToken.Background.toColor(),
+            fallbackTextStyle = TextStyles.labelLarge.copy(color = ColorToken.OnBackground.toColor()),
             disabledContentAlpha = PaletteTheme.semantic.color.disabledContentAlpha,
         )
 

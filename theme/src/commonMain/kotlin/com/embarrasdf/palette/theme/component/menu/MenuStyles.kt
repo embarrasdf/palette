@@ -11,6 +11,7 @@ object MenuStyles {
     val dropdownMenuItem: DropdownMenuItemStyle
         @Composable get() = DropdownMenuItemStyle(
             indication = PaletteTheme.semantic.indication,
+            disabledContentAlpha = PaletteTheme.semantic.color.disabledContentAlpha,
         )
 
     val dropdownMenu: DropdownMenuStyle

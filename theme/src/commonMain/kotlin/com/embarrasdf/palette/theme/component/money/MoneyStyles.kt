@@ -16,6 +16,7 @@ object MoneyStyles {
             textFieldStyle = TextFieldStyle(
                 textStyle = TextStyles.headline,
                 cursorBrush = SolidColor(PaletteTheme.semantic.color.primary),
+                disabledContentAlpha = PaletteTheme.semantic.color.disabledContentAlpha,
             ),
             placeholderStyle = TextStyles.headline.copy(
                 color = PaletteTheme.semantic.color.primary.copy(alpha = 0.5f),

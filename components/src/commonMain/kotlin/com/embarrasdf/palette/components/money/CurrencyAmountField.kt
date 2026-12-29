@@ -37,6 +37,7 @@ fun CurrencyAmountField(
     modifier: Modifier = Modifier,
     textFieldState: TextFieldState = rememberTextFieldState(),
     style: CurrencyAmountFieldStyle = CurrencyAmountFieldStyle(),
+    enabled: Boolean = true,
     placeholder: String = "0",
     includeCurrencyPrefix: Boolean = true,
     maxNumDecimalValues: Int = 2,
@@ -47,6 +48,7 @@ fun CurrencyAmountField(
         modifier = modifier
             .width(IntrinsicSize.Min)
             .padding(style.padding),
+        enabled = enabled,
         inputTransformation = NumberFormatInputTransformation(
             numberFormat = moneyFormat.numberFormat,
             maxNumDecimalValues = maxNumDecimalValues,

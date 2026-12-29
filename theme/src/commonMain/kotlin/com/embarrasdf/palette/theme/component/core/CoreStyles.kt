@@ -97,6 +97,7 @@ object CoreStyles {
                 thumbPointColor = PaletteTheme.semantic.color.primary,
                 thumbBackgroundColor = PaletteTheme.semantic.color.surface,
             ),
+            disabledContentAlpha = PaletteTheme.semantic.color.disabledContentAlpha,
         )
 
     val textField: TextFieldStyle
