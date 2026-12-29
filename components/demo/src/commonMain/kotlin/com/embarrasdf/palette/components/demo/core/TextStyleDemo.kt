@@ -20,7 +20,7 @@ import com.embarrasdf.palette.components.util.restore
 import com.embarrasdf.palette.components.util.save
 import com.embarrasdf.palette.formats.demo.core.TextFormatDemoControl
 import com.embarrasdf.palette.formats.demo.core.TextFormatDemoState
-import com.embarrasdf.palette.formats.demo.core.textFormatDemoStateSaver
+import com.embarrasdf.palette.formats.demo.core.TextFormatDemoStateSaver
 import kotlinx.collections.immutable.persistentListOf
 
 val TextStyleDemoDefault = TextStyle(
@@ -76,7 +76,7 @@ val TextStyleDemoStateSaver = mapSaverSafe(
             ),
             TextFormatDemoStateKey to save(
                 value = value.textFormatDemoState,
-                saver = textFormatDemoStateSaver(),
+                saver = TextFormatDemoStateSaver,
                 scope = this,
             ),
             // Only persist a specified color; Color.Unspecified would round-trip to transparent.
@@ -91,7 +91,7 @@ val TextStyleDemoStateSaver = mapSaverSafe(
 
         val textFormatDemoState: TextFormatDemoState = map.requireRestore(
             key = TextFormatDemoStateKey,
-            saver = textFormatDemoStateSaver(),
+            saver = TextFormatDemoStateSaver,
         )
 
         TextStyleDemoState(
@@ -101,6 +101,7 @@ val TextStyleDemoStateSaver = mapSaverSafe(
                 ),
                 format = textFormatDemoState.textFormat,
             ),
+            demoTextFieldState = textFormatDemoState.demoTextFieldState,
         )
     },
 )

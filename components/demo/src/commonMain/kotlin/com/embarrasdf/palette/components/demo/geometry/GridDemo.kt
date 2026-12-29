@@ -89,6 +89,8 @@ fun rememberGridDemoState(
     color: Color = PaletteTheme.semantic.color.primary,
     density: Density = LocalDensity.current,
 ): GridDemoState = rememberSaveable(
+    color,
+    density,
     saver = GridDemoStateSaver,
 ) {
     GridDemoState(
@@ -114,7 +116,6 @@ class GridDemoState(
         color = color,
         stroke = Stroke(width = 1f),
     ),
-    strokeWidthPxInitial: Float = 1f,
     offsetXInitial: Dp = 0.dp,
     offsetYInitial: Dp = 0.dp,
     rotationDegreesInitial: Float = 0f,
@@ -150,8 +151,6 @@ class GridDemoState(
         internal set
     var lineStyle: GridLineStyle by mutableStateOf(lineStyleInitial)
         internal set
-    var strokeWidthPx by mutableStateOf(strokeWidthPxInitial)
-        internal set
 
     var offsetX by mutableStateOf(offsetXInitial)
         internal set
@@ -172,7 +171,6 @@ private const val PolarGridScaleStateKey = "radiusGridScaleState"
 private const val VertexStateKey = "vertexState"
 private const val ShowLinesKey = "showLines"
 private const val LineStyleKey = "lineStyle"
-private const val StrokeWidthPxKey = "strokeWidthPx"
 private const val OffsetXKey = "offsetX"
 private const val OffsetYKey = "offsetY"
 private const val RotationDegreesKey = "rotationDegrees"
@@ -206,7 +204,6 @@ val GridDemoStateSaver = mapSaverSafe(
             ),
             ShowLinesKey to value.showLines,
             LineStyleKey to save(value = value.lineStyle, saver = GridLineStyleSaver, scope = this),
-            StrokeWidthPxKey to value.strokeWidthPx,
             OffsetXKey to value.offsetX.value,
             OffsetYKey to value.offsetY.value,
             RotationDegreesKey to value.rotationDegrees,
@@ -232,7 +229,6 @@ val GridDemoStateSaver = mapSaverSafe(
             ),
             vertexStateInitial = value.requireRestore(key = VertexStateKey, saver = GridVertexStateSaver),
             showLinesInitial = value[ShowLinesKey] as Boolean,
-            strokeWidthPxInitial = value[StrokeWidthPxKey] as Float,
             lineStyleInitial = value.requireRestore(key = LineStyleKey, saver = GridLineStyleSaver),
             offsetXInitial = (value[OffsetXKey] as Float).dp,
             offsetYInitial = (value[OffsetYKey] as Float).dp,
@@ -279,20 +275,21 @@ class GridDemoControl(
     ).controls
 
     val showLinesControl = Control.Toggle(
-        name = "Show Grid Lines",
+        name = "Show",
         value = { state.showLines },
         onValueChange = { state.showLines = it },
     )
 
-    val strokeWidthControl = Control.Slider(
-        name = "Line Stroke Width",
-        value = { state.strokeWidthPx },
-        onValueChange = {
-            state.strokeWidthPx = it
-            state.lineStyle = state.lineStyle.copy(
-                stroke = Stroke(width = state.strokeWidthPx),
-            )
-        },
+    val lineColorControl = Control.Color(
+        name = "Color",
+        color = { state.lineStyle.color },
+        onColorChange = { state.lineStyle = state.lineStyle.copy(color = it) },
+    )
+
+    val lineStrokeWidthControl = Control.Slider(
+        name = "Stroke width",
+        value = { state.lineStyle.stroke.width },
+        onValueChange = { state.lineStyle = state.lineStyle.copy(stroke = Stroke(width = it)) },
         valueRange = { 1f..100f },
     )
 
@@ -340,23 +337,38 @@ class GridDemoControl(
             }.toPersistentList()
         }
 
-    val lineControls
-        get() = if (state.showLines) {
-            persistentListOf(
-                showLinesControl,
-                strokeWidthControl,
-            )
-        } else {
-            persistentListOf(
-                showLinesControl,
-            )
-        }
+    val lineControls = Control.ControlColumn(
+        name = "Lines",
+        indent = true,
+        controls = {
+            if (state.showLines) {
+                persistentListOf(
+                    showLinesControl,
+                    lineColorControl,
+                    lineStrokeWidthControl,
+                )
+            } else {
+                persistentListOf(showLinesControl)
+            }
+        },
+    )
+
+    val styleControls = Control.ControlColumn(
+        name = "Style",
+        indent = true,
+        expandedInitial = true,
+        controls = {
+            buildList<Control> {
+                add(lineControls)
+                addAll(vertexControls)
+            }.toPersistentList()
+        },
+    )
 
     val controls
         get() = buildList<Control> {
             addAll(coordinateSystemControls)
-            addAll(vertexControls)
-            addAll(lineControls)
+            add(styleControls)
             add(offsetXControl)
             add(offsetYControl)
             add(rotationDegreesControl)
@@ -377,6 +389,7 @@ class CartesianGridScaleState(
     gridScaleExponentInitial = gridScaleExponentInitial,
 )
 
+private const val CartesianGridScaleTypeKey = "cartesianGridScaleType"
 private const val CartesianGridSpacingKey = "cartesianGridSpacing"
 private const val CartesianGridScaleBaseKey = "cartesianGridScaleBase"
 private const val CartesianGridScaleExponentKey = "cartesianGridScaleExponent"
@@ -384,6 +397,7 @@ private const val CartesianGridScaleExponentKey = "cartesianGridScaleExponent"
 val CartesianGridScaleStateSaver = mapSaverSafe(
     save = { value ->
         mapOf(
+            CartesianGridScaleTypeKey to value.gridScaleType.name,
             CartesianGridSpacingKey to value.gridSpacing.value,
             CartesianGridScaleBaseKey to value.gridScaleBase,
             CartesianGridScaleExponentKey to value.gridScaleExponent,
@@ -391,6 +405,7 @@ val CartesianGridScaleStateSaver = mapSaverSafe(
     },
     restore = { value ->
         CartesianGridScaleState(
+            gridScaleTypeInitial = GridScaleType.valueOf(value[CartesianGridScaleTypeKey] as String),
             gridSpacingInitial = (value[CartesianGridSpacingKey] as Float).dp,
             gridScaleBaseInitial = value[CartesianGridScaleBaseKey] as Float,
             gridScaleExponentInitial = value[CartesianGridScaleExponentKey] as Float,
@@ -437,6 +452,7 @@ class PolarGridScaleState(
         internal set
 }
 
+private const val PolarGridScaleTypeKey = "polarGridScaleType"
 private const val PolarGridSpacingKey = "polarGridSpacing"
 private const val PolarGridScaleBaseKey = "polarGridScaleBase"
 private const val PolarGridScaleExponentKey = "polarGridScaleExponent"
@@ -445,6 +461,7 @@ private const val PolarGridThetaRadiansKey = "polarGridThetaRadians"
 val PolarGridScaleStateSaver = mapSaverSafe(
     save = { value ->
         mapOf(
+            PolarGridScaleTypeKey to value.gridScaleType.name,
             PolarGridSpacingKey to value.gridSpacing.value,
             PolarGridScaleBaseKey to value.gridScaleBase,
             PolarGridScaleExponentKey to value.gridScaleExponent,
@@ -453,6 +470,7 @@ val PolarGridScaleStateSaver = mapSaverSafe(
     },
     restore = { value ->
         PolarGridScaleState(
+            gridScaleInitial = GridScaleType.valueOf(value[PolarGridScaleTypeKey] as String),
             gridSpacingInitial = (value[PolarGridSpacingKey] as Float).dp,
             gridScaleBaseInitial = value[PolarGridScaleBaseKey] as Float,
             gridScaleExponentInitial = value[PolarGridScaleExponentKey] as Float,
@@ -492,6 +510,7 @@ class PolarGridScaleControl(
     )
 }
 
+@Stable
 open class GridScaleState(
     gridScaleTypeInitial: GridScaleType,
     gridSpacingInitial: Dp,
@@ -596,6 +615,7 @@ open class GridScaleControl(
         }
 }
 
+@Stable
 class GridVertexState(
     val density: Density,
     colorInitial: Color,
@@ -681,7 +701,7 @@ val GridVertexStateSaver = mapSaverSafe(
     restore = { value ->
         GridVertexState(
             density = value.requireRestore(key = VertexDensityKey, saver = DensitySaver),
-            vertexTypeInitial = value[VertexTypeKey] as GridVertexType,
+            vertexTypeInitial = value[VertexTypeKey] as GridVertexType?,
             colorInitial = value.requireRestore(key = VertexColorKey, saver = ColorSaver),
             strokeWidthInitial = (value[VertexStrokeWidthKey] as Float).dp,
             drawStyleInitial = value.requireRestore(key = VertexDrawStyleKey, saver = DrawStyleSaver),
@@ -705,6 +725,15 @@ class GridVertexControl(
         Plus,
         X,
     }
+    val colorControl = Control.Color(
+        name = "Color",
+        color = { state.color },
+        onColorChange = {
+            state.color = it
+            onStateChanged?.invoke(state)
+        },
+    )
+
     val typeControl = enumControl(
         name = "Type",
         values = { DemoVertexType.entries },
@@ -830,6 +859,7 @@ class GridVertexControl(
                 } else {
                     buildList<Control> {
                         add(typeControl)
+                        add(colorControl)
                         addAll(drawStyleControls)
                         add(sizeControl)
                         add(widthControl)

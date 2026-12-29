@@ -14,12 +14,17 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.tooling.preview.Preview
 import com.embarrasdf.palette.components.core.Text
 import com.embarrasdf.palette.components.demo.DemoScope
 import com.embarrasdf.palette.components.demo.control.Control
+import com.embarrasdf.palette.components.util.MoneyFormatSaver
 import com.embarrasdf.palette.components.util.mapSaverSafe
+import com.embarrasdf.palette.components.util.requireRestore
+import com.embarrasdf.palette.components.util.save
 import com.embarrasdf.palette.formats.demo.core.NumberFormatDemoControl
 import com.embarrasdf.palette.formats.demo.core.NumberFormatDemoState
+import com.embarrasdf.palette.formats.demo.core.NumberFormatDemoStateSaver
 import com.embarrasdf.palette.formats.money.MoneyFormat
 import com.embarrasdf.palette.formats.money.format
 import com.embarrasdf.palette.formats.money.update
@@ -62,7 +67,7 @@ fun DemoScope.MoneyFormatDemo(
 fun rememberMoneyFormatDemoState(moneyFormatInitial: MoneyFormat = MoneyFormat()): MoneyFormatDemoState {
     return rememberSaveable(
         moneyFormatInitial,
-        saver = moneyFormatDemoStateSaver(),
+        saver = MoneyFormatDemoStateSaver,
     ) {
         MoneyFormatDemoState(
             moneyFormatInitial = moneyFormatInitial,
@@ -90,12 +95,41 @@ class MoneyFormatDemoState(
     }
 }
 
-fun moneyFormatDemoStateSaver() = mapSaverSafe(
+private const val MoneyFormatKey = "moneyFormat"
+private const val CurrencySymbolTextFieldStateKey = "currencySymbolTextFieldState"
+private const val NumberFormatDemoStateKey = "numberFormatDemoState"
+
+val MoneyFormatDemoStateSaver = mapSaverSafe(
     save = { state ->
-        mapOf()
+        mapOf(
+            MoneyFormatKey to save(value = state.moneyFormat, saver = MoneyFormatSaver, scope = this),
+            CurrencySymbolTextFieldStateKey to save(
+                value = state.currencySymbolTextFieldState,
+                saver = TextFieldState.Saver,
+                scope = this,
+            ),
+            NumberFormatDemoStateKey to save(
+                value = state.numberFormatDemoState,
+                saver = NumberFormatDemoStateSaver,
+                scope = this,
+            ),
+        )
     },
     restore = { map ->
-        MoneyFormatDemoState()
+        val numberFormatDemoState: NumberFormatDemoState = map.requireRestore(
+            key = NumberFormatDemoStateKey,
+            saver = NumberFormatDemoStateSaver,
+        )
+
+        MoneyFormatDemoState(
+            moneyFormatInitial = map.requireRestore(key = MoneyFormatKey, saver = MoneyFormatSaver),
+            demoTextFieldState = numberFormatDemoState.demoTextFieldState,
+            currencySymbolTextFieldState = map.requireRestore(
+                key = CurrencySymbolTextFieldStateKey,
+                saver = TextFieldState.Saver,
+            ),
+            numberFormatDemoState = numberFormatDemoState,
+        )
     },
 )
 
@@ -142,6 +176,7 @@ class MoneyFormatDemoControl(
     val numberFormatDemoControl = NumberFormatDemoControl(
         state = state.numberFormatDemoState,
         onValueChange = { newValue ->
+            state.numberFormatDemoState.numberFormat = newValue
             val newState = state.moneyFormat.update(
                 numberFormat = newValue,
             )
@@ -161,4 +196,12 @@ class MoneyFormatDemoControl(
         currencySymbolControl,
         numberFormatControls,
     )
+}
+
+@Preview
+@Composable
+private fun MoneyFormatDemoPreview() {
+    PaletteTheme {
+        MoneyFormatDemo()
+    }
 }

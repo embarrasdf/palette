@@ -3,6 +3,7 @@ package com.embarrasdf.palette.components.demo.geometry
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -12,6 +13,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.embarrasdf.palette.components.demo.DemoScope
@@ -82,14 +84,16 @@ fun rememberSphereDemoState(
     saver = SphereDemoStateSaver,
 ) {
     SphereDemoState(
-        strokeColor = strokeColor,
-        outlineStrokeColor = outlineStrokeColor,
+        strokeColorInitial = strokeColor,
+        outlineStrokeColorInitial = outlineStrokeColor,
     )
 }
 
+@Stable
 class SphereDemoState(
-    val strokeColor: Color,
-    val outlineStrokeColor: Color,
+    strokeColorInitial: Color,
+    outlineStrokeColorInitial: Color = strokeColorInitial,
+    faceColorInitial: Color = strokeColorInitial.copy(alpha = 0.3f),
     fillInitial: Boolean = false,
     outlineInitial: Boolean = true,
     viewingAngleInitial: ViewingAngle = ViewingAngle(),
@@ -99,6 +103,12 @@ class SphereDemoState(
     outlineStrokeWidthInitial: Dp = 2.dp,
     precisionDegreeInitial: Int = 1,
 ) {
+    var strokeColor by mutableStateOf(strokeColorInitial)
+        internal set
+    var outlineStrokeColor by mutableStateOf(outlineStrokeColorInitial)
+        internal set
+    var faceColor by mutableStateOf(faceColorInitial)
+        internal set
     var fill by mutableStateOf(fillInitial)
         internal set
     var outline by mutableStateOf(outlineInitial)
@@ -125,13 +135,14 @@ class SphereDemoState(
                 strokeColor = strokeColor,
                 outlineStrokeColor = if (outline) outlineStrokeColor else null,
                 outlineStrokeWidth = outlineStrokeWidth,
-                faceColor = if (fill) strokeColor.copy(alpha = 0.3f) else null,
+                faceColor = if (fill) faceColor else null,
             ),
         )
 }
 
 private const val StrokeColorKey = "strokeColor"
 private const val OutlineStrokeColorKey = "outlineStrokeColor"
+private const val FaceColorKey = "faceColor"
 private const val FillKey = "fill"
 private const val OutlineKey = "outline"
 private const val RotationXKey = "rotationX"
@@ -148,6 +159,7 @@ val SphereDemoStateSaver = mapSaverSafe(
         mapOf(
             StrokeColorKey to save(value = value.strokeColor, saver = ColorSaver, scope = this),
             OutlineStrokeColorKey to save(value = value.outlineStrokeColor, saver = ColorSaver, scope = this),
+            FaceColorKey to save(value = value.faceColor, saver = ColorSaver, scope = this),
             FillKey to value.fill,
             OutlineKey to value.outline,
             RotationXKey to value.viewingAngle.rotationX,
@@ -162,8 +174,9 @@ val SphereDemoStateSaver = mapSaverSafe(
     },
     restore = { map ->
         SphereDemoState(
-            strokeColor = map.requireRestore(key = StrokeColorKey, saver = ColorSaver),
-            outlineStrokeColor = map.requireRestore(key = OutlineStrokeColorKey, saver = ColorSaver),
+            strokeColorInitial = map.requireRestore(key = StrokeColorKey, saver = ColorSaver),
+            outlineStrokeColorInitial = map.requireRestore(key = OutlineStrokeColorKey, saver = ColorSaver),
+            faceColorInitial = map.requireRestore(key = FaceColorKey, saver = ColorSaver),
             fillInitial = map[FillKey] as Boolean,
             outlineInitial = map[OutlineKey] as Boolean,
             viewingAngleInitial = ViewingAngle(
@@ -184,13 +197,20 @@ val SphereDemoStateSaver = mapSaverSafe(
 fun rememberSphereDemoControl(state: SphereDemoState = rememberSphereDemoState()) =
     remember(state) { SphereDemoControl(state) }
 
+@Stable
 class SphereDemoControl(
-    private val state: SphereDemoState,
+    val state: SphereDemoState,
 ) {
     val fillControl = Control.Toggle(
         name = "Fill",
         value = { state.fill },
         onValueChange = { state.fill = it },
+    )
+
+    val faceColorControl = Control.Color(
+        name = "Face color",
+        color = { state.faceColor },
+        onColorChange = { state.faceColor = it },
     )
 
     val xRotationControl = Control.Slider(
@@ -226,6 +246,12 @@ class SphereDemoControl(
         onValueChange = { state.numLongitudeLines = it.roundToInt() },
     )
 
+    val strokeColorControl = Control.Color(
+        name = "Stroke color",
+        color = { state.strokeColor },
+        onColorChange = { state.strokeColor = it },
+    )
+
     val strokeWidthControl = Control.Slider(
         name = "Stroke width",
         value = { state.strokeWidth.value },
@@ -237,6 +263,12 @@ class SphereDemoControl(
         name = "Outline",
         value = { state.outline },
         onValueChange = { state.outline = it },
+    )
+
+    val outlineStrokeColorControl = Control.Color(
+        name = "Outline stroke color",
+        color = { state.outlineStrokeColor },
+        onColorChange = { state.outlineStrokeColor = it },
     )
 
     val outlineStrokeWidthControl = Control.Slider(
@@ -253,28 +285,42 @@ class SphereDemoControl(
         onValueChange = { state.precisionDegree = it.roundToInt() },
     )
 
-    val outlineControls
-        get() = if (state.outline) {
-            persistentListOf(
-                outlineControl,
-                outlineStrokeWidthControl,
-            )
-        } else {
-            persistentListOf(
-                outlineControl,
-            )
-        }
+    val styleControls = Control.ControlColumn(
+        name = "Style",
+        indent = true,
+        expandedInitial = true,
+        controls = {
+            buildList<Control> {
+                add(numLatitudeLinesControl)
+                add(numLongitudeLinesControl)
+                add(strokeColorControl)
+                add(strokeWidthControl)
+                add(outlineControl)
+                if (state.outline) {
+                    add(outlineStrokeColorControl)
+                    add(outlineStrokeWidthControl)
+                }
+                add(fillControl)
+                if (state.fill) {
+                    add(faceColorControl)
+                }
+            }.toPersistentList()
+        },
+    )
 
-    val controls
-        get() = buildList<Control> {
-            add(fillControl)
-            add(xRotationControl)
-            add(yRotationControl)
-            add(zRotationControl)
-            add(numLatitudeLinesControl)
-            add(numLongitudeLinesControl)
-            add(precisionDegreeControl)
-            add(strokeWidthControl)
-            addAll(outlineControls)
-        }.toPersistentList()
+    val controls = persistentListOf(
+        styleControls,
+        xRotationControl,
+        yRotationControl,
+        zRotationControl,
+        precisionDegreeControl,
+    )
+}
+
+@Preview
+@Composable
+private fun SphereDemoPreview() {
+    PaletteTheme {
+        SphereDemo()
+    }
 }

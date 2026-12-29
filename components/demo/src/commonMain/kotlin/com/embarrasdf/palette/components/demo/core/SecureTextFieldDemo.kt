@@ -129,7 +129,8 @@ fun rememberSecureTextFieldDemoState(
 
 @Stable
 class SecureTextFieldDemoState(
-    initialText: String,
+    initialText: String = "",
+    internal val textFieldState: TextFieldState = TextFieldState(initialText = initialText),
     maxWidthInitial: Dp = 0.dp,
     widthInitial: Dp = 200.dp,
     enabledInitial: Boolean = true,
@@ -142,8 +143,6 @@ class SecureTextFieldDemoState(
     val revealToggleDemoState: RevealToggleDemoState = RevealToggleDemoState(),
     val revealTogglePlacementState: EdgePlacementDemoState = EdgePlacementDemoState(),
 ) {
-    internal val textFieldState = TextFieldState(initialText = initialText)
-
     var maxWidth by mutableStateOf(maxWidthInitial)
         internal set
     var width by mutableStateOf(widthInitial)
@@ -164,7 +163,7 @@ class SecureTextFieldDemoState(
         internal set
 }
 
-private const val TextKey = "text"
+private const val TextFieldStateKey = "textFieldState"
 private const val MaxWidthKey = "maxWidth"
 private const val WidthKey = "width"
 private const val EnabledKey = "enabled"
@@ -180,7 +179,7 @@ private const val RevealTogglePlacementKey = "revealTogglePlacement"
 val SecureTextFieldDemoStateSaver = mapSaverSafe(
     save = { value ->
         mapOf(
-            TextKey to value.textFieldState.text.toString(),
+            TextFieldStateKey to save(value = value.textFieldState, saver = TextFieldState.Saver, scope = this),
             MaxWidthKey to value.maxWidth.value,
             WidthKey to value.width.value,
             EnabledKey to value.enabled,
@@ -204,7 +203,7 @@ val SecureTextFieldDemoStateSaver = mapSaverSafe(
     },
     restore = { map ->
         SecureTextFieldDemoState(
-            initialText = map[TextKey] as String,
+            textFieldState = map.requireRestore(key = TextFieldStateKey, saver = TextFieldState.Saver),
             maxWidthInitial = (map[MaxWidthKey] as Float).dp,
             widthInitial = (map[WidthKey] as Float).dp,
             enabledInitial = map[EnabledKey] as Boolean,

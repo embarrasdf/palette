@@ -12,12 +12,15 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.embarrasdf.palette.components.core.Text
 import com.embarrasdf.palette.components.demo.DemoScope
 import com.embarrasdf.palette.components.demo.control.Control
 import com.embarrasdf.palette.components.demo.control.enumControl
 import com.embarrasdf.palette.components.util.mapSaverSafe
+import com.embarrasdf.palette.formats.datetime.DateTimeFormatValue
+import com.embarrasdf.palette.formats.datetime.toFormat
 import com.embarrasdf.palette.theme.PaletteTheme
 import com.embarrasdf.palette.theme.components.demo.Demo
 import kotlinx.collections.immutable.persistentListOf
@@ -28,12 +31,34 @@ import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.map
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.TimeZone
+import kotlinx.datetime.format
 import kotlinx.datetime.toLocalDateTime
 import kotlin.enums.EnumEntries
 import kotlin.time.Clock
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.ExperimentalTime
 import kotlin.time.Instant
+
+@Composable
+fun DateTimeFormatDemo(
+    modifier: Modifier = Modifier,
+    state: DateTimeFormatDemoState<DateTimeFormatValue> = rememberDateTimeFormatDemoState(
+        formatInitial = DateTimeFormatValue.YMDContinental,
+    ),
+    control: DateTimeFormatDemoControl<DateTimeFormatValue> = rememberDateTimeFormatDemoControl(
+        entries = DateTimeFormatValue.entries,
+        state = state,
+    ),
+) {
+    DateTimeFormatDemo(
+        initial = state.token,
+        entries = DateTimeFormatValue.entries,
+        format = { _, localDateTime, token -> localDateTime.format(token.toFormat()) },
+        modifier = modifier,
+        state = state,
+        control = control,
+    )
+}
 
 @Composable
 fun <T : Enum<T>> DateTimeFormatDemo(
@@ -173,4 +198,12 @@ class DateTimeFormatDemoControl<T : Enum<T>>(
             },
         ),
     )
+}
+
+@Preview
+@Composable
+private fun DateTimeFormatDemoPreview() {
+    PaletteTheme {
+        DateTimeFormatDemo()
+    }
 }

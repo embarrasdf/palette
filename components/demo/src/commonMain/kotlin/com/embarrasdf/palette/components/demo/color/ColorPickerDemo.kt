@@ -1,6 +1,5 @@
 package com.embarrasdf.palette.components.demo.color
 
-import androidx.compose.foundation.layout.BoxWithConstraintsScope
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -14,9 +13,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.embarrasdf.palette.components.color.ColorPicker
+import com.embarrasdf.palette.components.demo.DemoScope
 import com.embarrasdf.palette.components.demo.control.Control
 import com.embarrasdf.palette.components.util.ColorSaver
 import com.embarrasdf.palette.components.util.mapSaverSafe
@@ -45,7 +46,7 @@ fun ColorPickerDemo(
 }
 
 @Composable
-fun BoxWithConstraintsScope.ColorPickerDemo(
+fun DemoScope.ColorPickerDemo(
     modifier: Modifier = Modifier,
     state: ColorPickerDemoState = rememberColorPickerDemoState(),
     control: ColorPickerDemoControl = rememberColorPickerDemoControl(state),
@@ -55,6 +56,7 @@ fun BoxWithConstraintsScope.ColorPickerDemo(
             spacing = state.spacing,
         ),
         color = state.color,
+        enabled = state.enabled,
         onColorChange = control::onColorChange,
         modifier = modifier
             .fillMaxWidth()
@@ -79,9 +81,13 @@ fun rememberColorPickerDemoState(
 @Stable
 class ColorPickerDemoState(
     colorInitial: Color,
+    enabledInitial: Boolean = true,
     spacingInitial: Dp = 16.dp,
 ) {
     var color by mutableStateOf(colorInitial)
+        internal set
+
+    var enabled by mutableStateOf(enabledInitial)
         internal set
 
     var spacing by mutableStateOf(spacingInitial)
@@ -89,18 +95,21 @@ class ColorPickerDemoState(
 }
 
 private const val ColorKey = "color"
+private const val EnabledKey = "enabled"
 private const val SpacingKey = "spacing"
 
 val ColorPickerDemoStateSaver = mapSaverSafe(
     save = { value ->
         mapOf(
             ColorKey to save(value = value.color, saver = ColorSaver, scope = this),
+            EnabledKey to value.enabled,
             SpacingKey to value.spacing.value,
         )
     },
     restore = { map ->
         ColorPickerDemoState(
             colorInitial = map.requireRestore(key = ColorKey, saver = ColorSaver),
+            enabledInitial = map[EnabledKey] as Boolean,
             spacingInitial = (map[SpacingKey] as Float).dp,
         )
     },
@@ -114,6 +123,12 @@ fun rememberColorPickerDemoControl(state: ColorPickerDemoState): ColorPickerDemo
 class ColorPickerDemoControl(
     val state: ColorPickerDemoState,
 ) {
+    val enabledControl = Control.Toggle(
+        name = "Enabled",
+        value = { state.enabled },
+        onValueChange = { state.enabled = it },
+    )
+
     val spacingControl = Control.Slider(
         name = "Spacing",
         value = { state.spacing.value },
@@ -133,10 +148,19 @@ class ColorPickerDemoControl(
     )
 
     val controls = persistentListOf<Control>(
+        enabledControl,
         styleControls,
     )
 
     fun onColorChange(color: Color) {
         state.color = color
+    }
+}
+
+@Preview
+@Composable
+private fun ColorPickerDemoPreview() {
+    PaletteTheme {
+        ColorPickerDemo()
     }
 }

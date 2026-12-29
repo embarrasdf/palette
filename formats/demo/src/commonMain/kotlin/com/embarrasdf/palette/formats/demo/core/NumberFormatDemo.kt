@@ -4,8 +4,8 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.InputTransformation
 import androidx.compose.foundation.text.input.TextFieldState
-import androidx.compose.foundation.text.input.TextFieldState.Saver.save
 import androidx.compose.foundation.text.input.byValue
+import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.derivedStateOf
@@ -18,12 +18,15 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.tooling.preview.Preview
 import com.embarrasdf.palette.components.core.Text
 import com.embarrasdf.palette.components.demo.DemoScope
 import com.embarrasdf.palette.components.demo.control.Control
 import com.embarrasdf.palette.components.demo.control.enumControl
+import com.embarrasdf.palette.components.util.NumberFormatSaver
 import com.embarrasdf.palette.components.util.mapSaverSafe
 import com.embarrasdf.palette.components.util.requireRestore
+import com.embarrasdf.palette.components.util.save
 import com.embarrasdf.palette.formats.core.IntGrouping
 import com.embarrasdf.palette.formats.core.NumberFormat
 import com.embarrasdf.palette.formats.core.format
@@ -64,12 +67,12 @@ fun DemoScope.NumberFormatDemo(
 @Composable
 fun rememberNumberFormatDemoState(
     numberFormat: NumberFormat = NumberFormat(),
-    demoTextFieldState: TextFieldState = TextFieldState("12345678.90"),
+    demoTextFieldState: TextFieldState = rememberTextFieldState("12345678.90"),
 ): NumberFormatDemoState {
     return rememberSaveable(
         numberFormat,
         demoTextFieldState,
-        saver = numberFormatDemoStateSaver(),
+        saver = NumberFormatDemoStateSaver,
     ) {
         NumberFormatDemoState(
             numberFormatInitial = numberFormat,
@@ -115,6 +118,7 @@ class NumberFormatDemoState(
     }
 }
 
+private const val NumberFormatKey = "numberFormat"
 private const val DemoTextFieldStateKey = "demoTextFieldState"
 private const val MinNumDecimalValuesTextFieldStateKey = "minNumDecimalValuesTextFieldState"
 private const val MaxNumDecimalValuesTextFieldStateKey = "maxNumDecimalValuesTextFieldState"
@@ -122,19 +126,45 @@ private const val PositiveSignTextFieldStateKey = "positiveSignTextFieldState"
 private const val NegativeSignTextFieldStateKey = "negativeSignTextFieldState"
 private const val GroupingNumDigitsTextFieldStateKey = "groupingNumDigitsTextFieldState"
 
-fun numberFormatDemoStateSaver() = mapSaverSafe(
+val NumberFormatDemoStateSaver = mapSaverSafe(
     save = { state ->
         mapOf(
-            DemoTextFieldStateKey to save(state.demoTextFieldState),
-            MinNumDecimalValuesTextFieldStateKey to save(state.minNumDecimalValuesTextFieldState),
-            MaxNumDecimalValuesTextFieldStateKey to save(state.maxNumDecimalValuesTextFieldState),
-            PositiveSignTextFieldStateKey to save(state.positiveSignTextFieldState),
-            NegativeSignTextFieldStateKey to save(state.negativeSignTextFieldState),
-            GroupingNumDigitsTextFieldStateKey to save(state.groupingNumDigitsTextFieldState),
+            NumberFormatKey to save(value = state.numberFormat, saver = NumberFormatSaver, scope = this),
+            DemoTextFieldStateKey to save(
+                value = state.demoTextFieldState,
+                saver = TextFieldState.Saver,
+                scope = this,
+            ),
+            MinNumDecimalValuesTextFieldStateKey to save(
+                value = state.minNumDecimalValuesTextFieldState,
+                saver = TextFieldState.Saver,
+                scope = this,
+            ),
+            MaxNumDecimalValuesTextFieldStateKey to save(
+                value = state.maxNumDecimalValuesTextFieldState,
+                saver = TextFieldState.Saver,
+                scope = this,
+            ),
+            PositiveSignTextFieldStateKey to save(
+                value = state.positiveSignTextFieldState,
+                saver = TextFieldState.Saver,
+                scope = this,
+            ),
+            NegativeSignTextFieldStateKey to save(
+                value = state.negativeSignTextFieldState,
+                saver = TextFieldState.Saver,
+                scope = this,
+            ),
+            GroupingNumDigitsTextFieldStateKey to save(
+                value = state.groupingNumDigitsTextFieldState,
+                saver = TextFieldState.Saver,
+                scope = this,
+            ),
         )
     },
     restore = { map ->
         NumberFormatDemoState(
+            numberFormatInitial = map.requireRestore(key = NumberFormatKey, saver = NumberFormatSaver),
             demoTextFieldState = map.requireRestore(key = DemoTextFieldStateKey, saver = TextFieldState.Saver),
             minNumDecimalValuesTextFieldState = map.requireRestore(
                 key = MinNumDecimalValuesTextFieldStateKey,
@@ -379,4 +409,12 @@ class NumberFormatDemoControl(
             ),
         )
     }.toPersistentList()
+}
+
+@Preview
+@Composable
+private fun NumberFormatDemoPreview() {
+    PaletteTheme {
+        NumberFormatDemo()
+    }
 }

@@ -14,6 +14,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.tooling.preview.Preview
 import com.embarrasdf.palette.components.core.RangeSlider
 import com.embarrasdf.palette.components.core.Slider
 import com.embarrasdf.palette.components.demo.DemoScope
@@ -257,4 +258,12 @@ class SliderDemoControl(
             add(enabledControl)
             add(stepControl)
         }.toPersistentList()
+}
+
+@Preview
+@Composable
+private fun SliderDemoPreview() {
+    PaletteTheme {
+        SliderDemo()
+    }
 }

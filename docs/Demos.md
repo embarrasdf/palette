@@ -6,7 +6,8 @@ these rules.
 
 ## Location
 
-- Demos MUST live in the `:components:demo` module, in a package that mirrors the component's package
+- Demos MUST live in the demo module of what they show (`:components:demo`, `:modifiers:demo`,
+  `:formats:demo`), in a package that mirrors the component's package
   (a `components/media/SkipButton.kt` component has a `components/demo/media/SkipButtonDemo.kt` demo).
 - Each demo SHOULD exist in its own `<ComponentName>Demo.kt` file.
 
@@ -24,12 +25,11 @@ A demo file is ordered:
    (when the state is savable) a `<Component>DemoStateSaver`.
 4. **Control** — `remember<Component>DemoControl(state)` and a `@Stable class
    <Component>DemoControl(state)`.
-5. **`@Preview`** — a private preview of the demo.
+5. **`@Preview`** — a private preview of the demo. Every demo MUST have one.
 
 Every demo MUST have State and Control classes, however simple, so other demos can embed it (see
 [Composing demos](#composing-demos)). Demos MUST NOT hold their state inline with
-`remember { mutableStateOf(...) }` or build their `controls` list inline. Some older demos still do and
-are being migrated.
+`remember { mutableStateOf(...) }` or build their `controls` list inline.
 
 ## State & Control classes
 
@@ -71,7 +71,8 @@ reuse that demo's State and Control rather than redeclaring their properties and
   than hand-serialising it field-by-field.
 - If a needed saver does not exist, add it next to the others in `components/util` and reuse it.
 - Each `*DemoState` MUST have a `<Name>DemoStateSaver` beside it, built with `mapSaverSafe`, so its own
-  demo can `rememberSaveable` it and parent demos can nest it the same way.
+  demo can `rememberSaveable` it and parent demos can nest it the same way. A Saver that takes an argument
+  or a type parameter is a function instead (`<name>DemoStateSaver(...)`).
 
 ## Controls
 

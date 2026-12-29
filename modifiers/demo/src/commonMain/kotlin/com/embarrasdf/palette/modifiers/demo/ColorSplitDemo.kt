@@ -1,85 +1,118 @@
 package com.embarrasdf.palette.modifiers.demo
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.tooling.preview.Preview
 import com.embarrasdf.palette.components.demo.control.Control
 import com.embarrasdf.palette.components.demo.control.enumControl
 import com.embarrasdf.palette.components.util.mapSaverSafe
 import com.embarrasdf.palette.modifiers.ColorSplitMode
 import com.embarrasdf.palette.modifiers.colorSplit
+import com.embarrasdf.palette.theme.PaletteTheme
 import kotlinx.collections.immutable.persistentListOf
 
 @Composable
-fun ColorSplitDemo(modifier: Modifier = Modifier) {
-    val modifierState = rememberSaveable(saver = ColorSplitStateSaver) { ColorSplitState() }
-
+fun ColorSplitDemo(
+    modifier: Modifier = Modifier,
+    state: ColorSplitDemoState = rememberColorSplitDemoState(),
+    control: ColorSplitDemoControl = rememberColorSplitDemoControl(state),
+) {
     ModifierDemo(
         demoModifier = Modifier.colorSplit(
-            xAmount = { modifierState.xAmount },
-            yAmount = { modifierState.yAmount },
-            colorMode = { modifierState.colorMode },
+            xAmount = { state.xAmount },
+            yAmount = { state.yAmount },
+            colorMode = { state.colorMode },
         ),
-        controls = persistentListOf(
-            enumControl(
-                name = "Color mode",
-                values = { ColorSplitMode.entries },
-                selectedValue = { modifierState.colorMode },
-                onValueChange = { colorMode ->
-                    modifierState.colorMode = colorMode
-                },
-            ),
-            Control.Slider(
-                name = "X Amount",
-                value = { modifierState.xAmount },
-                onValueChange = {
-                    modifierState.xAmount = it
-                },
-                valueRange = { -1f..1f },
-            ),
-            Control.Slider(
-                name = "Y Amount",
-                value = { modifierState.yAmount },
-                onValueChange = {
-                    modifierState.yAmount = it
-                },
-                valueRange = { -1f..1f },
-            ),
-        ),
+        controls = control.controls,
         modifier = modifier,
     )
 }
 
-private class ColorSplitState(
+@Composable
+fun rememberColorSplitDemoState(): ColorSplitDemoState =
+    rememberSaveable(saver = ColorSplitDemoStateSaver) { ColorSplitDemoState() }
+
+@Stable
+class ColorSplitDemoState(
     xAmountInitial: Float = 0f,
     yAmountInitial: Float = 0f,
     colorModeInitial: ColorSplitMode = ColorSplitMode.RGB,
 ) {
-    var xAmount: Float by mutableStateOf(xAmountInitial)
-    var yAmount: Float by mutableStateOf(yAmountInitial)
-    var colorMode: ColorSplitMode by mutableStateOf(colorModeInitial)
+    var xAmount by mutableStateOf(xAmountInitial)
+        internal set
+    var yAmount by mutableStateOf(yAmountInitial)
+        internal set
+    var colorMode by mutableStateOf(colorModeInitial)
+        internal set
 }
 
 private const val XAmountKey = "xAmount"
 private const val YAmountKey = "yAmount"
 private const val ColorModeKey = "colorMode"
 
-private val ColorSplitStateSaver = mapSaverSafe(
-    save = {
+val ColorSplitDemoStateSaver = mapSaverSafe(
+    save = { value ->
         mapOf(
-            XAmountKey to it.xAmount,
-            YAmountKey to it.yAmount,
-            ColorModeKey to it.colorMode.ordinal,
+            XAmountKey to value.xAmount,
+            YAmountKey to value.yAmount,
+            ColorModeKey to value.colorMode.name,
         )
     },
-    restore = {
-        ColorSplitState(
-            xAmountInitial = it[XAmountKey] as Float,
-            yAmountInitial = it[YAmountKey] as Float,
-            colorModeInitial = ColorSplitMode.entries[(it[ColorModeKey] as Int)],
+    restore = { map ->
+        ColorSplitDemoState(
+            xAmountInitial = map[XAmountKey] as Float,
+            yAmountInitial = map[YAmountKey] as Float,
+            colorModeInitial = ColorSplitMode.valueOf(map[ColorModeKey] as String),
         )
     },
 )
+
+@Composable
+fun rememberColorSplitDemoControl(state: ColorSplitDemoState = rememberColorSplitDemoState()): ColorSplitDemoControl =
+    remember(state) { ColorSplitDemoControl(state) }
+
+@Stable
+class ColorSplitDemoControl(
+    val state: ColorSplitDemoState,
+) {
+    val colorModeControl = enumControl(
+        name = "Color mode",
+        values = { ColorSplitMode.entries },
+        selectedValue = { state.colorMode },
+        onValueChange = { state.colorMode = it },
+    )
+
+    val xAmountControl = Control.Slider(
+        name = "X Amount",
+        value = { state.xAmount },
+        onValueChange = { state.xAmount = it },
+        valueRange = { -1f..1f },
+    )
+
+    val yAmountControl = Control.Slider(
+        name = "Y Amount",
+        value = { state.yAmount },
+        onValueChange = { state.yAmount = it },
+        valueRange = { -1f..1f },
+    )
+
+    val controls = persistentListOf<Control>(
+        colorModeControl,
+        xAmountControl,
+        yAmountControl,
+    )
+}
+
+@Preview
+@Composable
+private fun ColorSplitDemoPreview() {
+    PaletteTheme {
+        ColorSplitDemo()
+    }
+}

@@ -2,7 +2,7 @@ package com.embarrasdf.palette.formats.demo.core
 
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.text.input.TextFieldState
-import androidx.compose.foundation.text.input.TextFieldState.Saver.save
+import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.derivedStateOf
@@ -14,12 +14,15 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.tooling.preview.Preview
 import com.embarrasdf.palette.components.core.Text
 import com.embarrasdf.palette.components.demo.DemoScope
 import com.embarrasdf.palette.components.demo.control.Control
 import com.embarrasdf.palette.components.demo.control.enumControl
+import com.embarrasdf.palette.components.util.TextFormatSaver
 import com.embarrasdf.palette.components.util.mapSaverSafe
 import com.embarrasdf.palette.components.util.requireRestore
+import com.embarrasdf.palette.components.util.save
 import com.embarrasdf.palette.formats.core.Capitalization
 import com.embarrasdf.palette.formats.core.TextFormat
 import com.embarrasdf.palette.theme.PaletteTheme
@@ -62,12 +65,12 @@ fun DemoScope.TextFormatDemo(
 @Composable
 fun rememberTextFormatDemoState(
     textFormat: TextFormat = TextFormat(),
-    demoTextFieldState: TextFieldState = TextFieldState("Sphinx of black quartz, judge my vow"),
+    demoTextFieldState: TextFieldState = rememberTextFieldState("Sphinx of black quartz, judge my vow"),
 ): TextFormatDemoState {
     return rememberSaveable(
         textFormat,
         demoTextFieldState,
-        saver = textFormatDemoStateSaver(),
+        saver = TextFormatDemoStateSaver,
     ) {
         TextFormatDemoState(
             textFormatInitial = textFormat,
@@ -99,18 +102,29 @@ class TextFormatDemoState(
     }
 }
 
+private const val TextFormatKey = "textFormat"
 private const val DemoTextFieldStateKey = "demoTextFieldState"
 private const val WordDelimiterTextFieldStateKey = "wordDelimiterTextFieldState"
 
-fun textFormatDemoStateSaver() = mapSaverSafe(
+val TextFormatDemoStateSaver = mapSaverSafe(
     save = { state ->
         mapOf(
-            DemoTextFieldStateKey to save(state.demoTextFieldState),
-            WordDelimiterTextFieldStateKey to save(state.wordDelimiterTextFieldState),
+            TextFormatKey to save(value = state.textFormat, saver = TextFormatSaver, scope = this),
+            DemoTextFieldStateKey to save(
+                value = state.demoTextFieldState,
+                saver = TextFieldState.Saver,
+                scope = this,
+            ),
+            WordDelimiterTextFieldStateKey to save(
+                value = state.wordDelimiterTextFieldState,
+                saver = TextFieldState.Saver,
+                scope = this,
+            ),
         )
     },
     restore = { map ->
         TextFormatDemoState(
+            textFormatInitial = map.requireRestore(key = TextFormatKey, saver = TextFormatSaver),
             demoTextFieldState = map.requireRestore(key = DemoTextFieldStateKey, saver = TextFieldState.Saver),
             wordDelimiterTextFieldState = map.requireRestore(
                 key = WordDelimiterTextFieldStateKey,
@@ -240,5 +254,13 @@ class TextFormatDemoControl(
 
     fun updateFormat(format: TextFormat) {
         state.textFormat = format
+    }
+}
+
+@Preview
+@Composable
+private fun TextFormatDemoPreview() {
+    PaletteTheme {
+        TextFormatDemo()
     }
 }

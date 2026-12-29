@@ -18,6 +18,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.tooling.preview.Preview
@@ -31,12 +32,14 @@ import com.embarrasdf.palette.components.demo.util.OffsetSaver
 import com.embarrasdf.palette.components.geometry.CurveStitch
 import com.embarrasdf.palette.components.geometry.CurveStitchShape
 import com.embarrasdf.palette.components.geometry.CurveStitchStar
+import com.embarrasdf.palette.components.util.ColorSaver
 import com.embarrasdf.palette.components.util.mapSaverSafe
 import com.embarrasdf.palette.components.util.requireRestore
 import com.embarrasdf.palette.components.util.save
 import com.embarrasdf.palette.theme.PaletteTheme
 import com.embarrasdf.palette.theme.components.core.Surface
 import com.embarrasdf.palette.theme.components.demo.Demo
+import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toPersistentList
 import kotlin.math.roundToInt
 
@@ -140,6 +143,7 @@ fun DemoScope.CurveStitchDemo(
             numLines = state.numLines,
             style = PaletteTheme.component.geometry.curveStitch.copy(
                 strokeWidth = state.strokeWidth,
+                color = state.color,
             ),
             modifier = contentModifier
                 .then(anglePointerModifier),
@@ -149,6 +153,7 @@ fun DemoScope.CurveStitchDemo(
             numPoints = state.numPoints,
             style = PaletteTheme.component.geometry.curveStitchStar.copy(
                 strokeWidth = state.strokeWidth,
+                color = state.color,
             ),
             innerRadius = state.innerRadius,
             drawInsidePoints = state.starInsidePoints,
@@ -160,6 +165,7 @@ fun DemoScope.CurveStitchDemo(
             numPoints = state.numPoints,
             style = PaletteTheme.component.geometry.curveStitchShape.copy(
                 strokeWidth = state.strokeWidth,
+                color = state.color,
             ),
             modifier = contentModifier,
         )
@@ -193,12 +199,17 @@ enum class CurveStitchDemo {
 }
 
 @Composable
-fun rememberCurveStitchDemoState(): CurveStitchDemoState = rememberSaveable(
-    saver = CurveStitchDemoStateSaver,
-) { CurveStitchDemoState() }
+fun rememberCurveStitchDemoState(colorInitial: Color = PaletteTheme.semantic.color.primary): CurveStitchDemoState =
+    rememberSaveable(
+        colorInitial,
+        saver = CurveStitchDemoStateSaver,
+    ) {
+        CurveStitchDemoState(colorInitial = colorInitial)
+    }
 
 @Stable
 class CurveStitchDemoState(
+    colorInitial: Color,
     currentDemoInitial: CurveStitchDemo = CurveStitchDemo.Angle,
     strokeWidthInitial: Dp = 1.dp,
     numLinesInitial: Int = 8,
@@ -212,6 +223,8 @@ class CurveStitchDemoState(
     rotationInitial: Float = 0f,
 ) {
     var currentDemo by mutableStateOf(currentDemoInitial)
+        internal set
+    var color by mutableStateOf(colorInitial)
         internal set
     var strokeWidth by mutableStateOf(strokeWidthInitial)
         internal set
@@ -236,6 +249,7 @@ class CurveStitchDemoState(
 }
 
 private const val CurrentDemoKey = "currentDemo"
+private const val ColorKey = "color"
 private const val StrokeWidthKey = "strokeWidth"
 private const val NumLinesKey = "numLines"
 private const val AngleStartOffsetKey = "angleStartOffset"
@@ -251,11 +265,12 @@ val CurveStitchDemoStateSaver = mapSaverSafe(
     save = { value ->
         mapOf(
             CurrentDemoKey to value.currentDemo.name,
+            ColorKey to save(value = value.color, saver = ColorSaver, scope = this),
             StrokeWidthKey to value.strokeWidth.value,
             NumLinesKey to value.numLines,
-            AngleEndOffsetKey to save(value = value.angleStartOffset, saver = OffsetSaver, scope = this),
+            AngleStartOffsetKey to save(value = value.angleStartOffset, saver = OffsetSaver, scope = this),
             AngleVertexOffsetKey to save(value = value.angleVertexOffset, saver = OffsetSaver, scope = this),
-            AngleStartOffsetKey to save(value = value.angleEndOffset, saver = OffsetSaver, scope = this),
+            AngleEndOffsetKey to save(value = value.angleEndOffset, saver = OffsetSaver, scope = this),
             NumPointsKey to value.numPoints,
             InnerRadiusKey to value.innerRadius,
             StarInsidePointsKey to value.starInsidePoints,
@@ -266,6 +281,7 @@ val CurveStitchDemoStateSaver = mapSaverSafe(
     restore = { map ->
         CurveStitchDemoState(
             currentDemoInitial = CurveStitchDemo.valueOf(map[CurrentDemoKey] as String),
+            colorInitial = map.requireRestore(key = ColorKey, saver = ColorSaver),
             strokeWidthInitial = (map[StrokeWidthKey] as Float).dp,
             numLinesInitial = map[NumLinesKey] as Int,
             angleStartOffsetInitial = map.requireRestore(key = AngleStartOffsetKey, saver = OffsetSaver),
@@ -349,13 +365,31 @@ class CurveStitchDemoControl(
         stepIncrement = 45f,
     )
 
+    val color = Control.Color(
+        name = "Color",
+        color = { state.color },
+        onColorChange = { state.color = it },
+    )
+
     val strokeWidth = Control.Slider(
-        name = "Stroke Width",
+        name = "Stroke width",
         value = { state.strokeWidth.value },
         onValueChange = {
             state.strokeWidth = it.dp
         },
         valueRange = { 1f..100f },
+    )
+
+    val styleControls = Control.ControlColumn(
+        name = "Style",
+        indent = true,
+        expandedInitial = true,
+        controls = {
+            persistentListOf(
+                color,
+                strokeWidth,
+            )
+        },
     )
 
     val controls
@@ -378,7 +412,7 @@ class CurveStitchDemoControl(
             addAll(controls)
 
             add(rotation)
-            add(strokeWidth)
+            add(styleControls)
         }.toPersistentList()
 }
 
