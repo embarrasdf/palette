@@ -13,6 +13,7 @@ import com.embarrasdf.palette.components.core.Text
 import com.embarrasdf.palette.components.core.TextStyle
 
 data class MediaItemArtworkStyle(
+    val fallbackColor: Color = Color.Unspecified,
     val fallbackTextStyle: TextStyle = TextStyle(),
     val disabledContentAlpha: Float = 1f,
 )
@@ -24,19 +25,21 @@ fun MediaItemArtwork(
     style: MediaItemArtworkStyle = MediaItemArtworkStyle(),
     isEnabled: Boolean = true,
 ) {
+    val alpha = if (isEnabled) 1f else style.disabledContentAlpha
     if (imageUrl != null) {
         AsyncImage(
             model = imageUrl,
             contentDescription = null,
             modifier = modifier
-                .alpha(if (isEnabled) 1f else style.disabledContentAlpha),
+                .alpha(alpha),
         )
     } else {
         // Note: no fallback image yet; shows a text placeholder instead.
         Box(
             contentAlignment = Alignment.Center,
             modifier = modifier
-                .background(Color.Red)
+                .alpha(alpha)
+                .background(style.fallbackColor)
                 .clearAndSetSemantics {},
         ) {
             Text(

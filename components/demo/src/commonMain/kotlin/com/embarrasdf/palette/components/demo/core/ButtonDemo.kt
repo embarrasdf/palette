@@ -104,7 +104,9 @@ fun rememberButtonDemoState(
         horizontal = PaletteTheme.semantic.dimension.spacing.large,
         vertical = PaletteTheme.semantic.dimension.spacing.medium,
     ),
-): ButtonDemoState = rememberSaveable(saver = ButtonDemoStateSaver) {
+): ButtonDemoState = rememberSaveable(
+    saver = buttonDemoStateSaver(buttonStyle = buttonStyleInitial),
+) {
     ButtonDemoState(
         buttonStyleInitial = buttonStyleInitial,
         contentPaddingInitial = contentPaddingInitial,
@@ -145,7 +147,10 @@ private const val WidthKey = "width"
 private const val ContentPaddingKey = "contentPadding"
 private const val TextDemoStateKey = "textDemoState"
 
-val ButtonDemoStateSaver = mapSaverSafe(
+val ButtonDemoStateSaver = buttonDemoStateSaver(buttonStyle = null)
+
+/** A [ButtonStyle] can't be saved, so the restored state takes [buttonStyle] from the caller. */
+fun buttonDemoStateSaver(buttonStyle: ButtonStyle?) = mapSaverSafe(
     save = { value ->
         mapOf(
             EnabledKey to value.enabled,
@@ -163,6 +168,7 @@ val ButtonDemoStateSaver = mapSaverSafe(
             maxWidthInitial = (map[MaxWidthKey] as Float).dp,
             widthInitial = (map[WidthKey] as Float).dp,
             contentPaddingInitial = map.requireRestore(key = ContentPaddingKey, saver = PaddingValuesSaver),
+            buttonStyleInitial = buttonStyle,
             textDemoState = map.requireRestore(key = TextDemoStateKey, saver = TextDemoStateSaver),
         )
     },

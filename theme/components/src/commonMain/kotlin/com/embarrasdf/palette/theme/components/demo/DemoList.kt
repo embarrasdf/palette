@@ -4,7 +4,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.dp
 import com.embarrasdf.palette.components.demo.DemoListStyle
 import com.embarrasdf.palette.components.demo.DemoScope
 import com.embarrasdf.palette.components.demo.control.Control
@@ -20,7 +19,7 @@ fun <T> DemoList(
     style: DemoListStyle = PaletteTheme.component.demo.list,
     key: ((item: T) -> Any)? = null,
     verticalArrangement: Arrangement.Vertical = Arrangement.spacedBy(
-        space = 24.dp,
+        space = style.itemSpacing,
         alignment = Alignment.CenterVertically,
     ),
     horizontalAlignment: Alignment.Horizontal = Alignment.CenterHorizontally,

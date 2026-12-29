@@ -13,6 +13,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.isUnspecified
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.semantics.isTraversalGroup
 import androidx.compose.ui.semantics.semantics
@@ -28,6 +29,8 @@ data class SurfaceStyle(
     val color: Color = Color.Unspecified,
     val borderStyle: BorderStyle? = null,
     val indication: Indication? = null,
+    val disabledContentAlpha: Float = 1f,
+    val disabledContainerAlpha: Float = 1f,
 )
 
 @Composable
@@ -67,6 +70,11 @@ fun Surface(
     interactionSource: MutableInteractionSource = remember { MutableInteractionSource() },
     content: @Composable (PaddingValues) -> Unit,
 ) {
+    val containerColor = if (enabled || style.color.isUnspecified) {
+        style.color
+    } else {
+        style.color.copy(alpha = style.color.alpha * style.disabledContainerAlpha)
+    }
     Box(
         propagateMinConstraints = true,
         modifier = modifier
@@ -84,11 +92,16 @@ fun Surface(
             )
             .surface(
                 composeShape = style.shape.toComposeShape(),
-                backgroundColor = style.color,
+                backgroundColor = containerColor,
                 borderStyle = style.borderStyle,
             ),
     ) {
-        ShapeContent(shape = style.shape, content = content)
+        Box(
+            propagateMinConstraints = true,
+            modifier = Modifier.graphicsLayer { alpha = if (enabled) 1f else style.disabledContentAlpha },
+        ) {
+            ShapeContent(shape = style.shape, content = content)
+        }
     }
 }
 

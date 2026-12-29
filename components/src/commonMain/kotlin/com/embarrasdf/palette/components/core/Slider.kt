@@ -35,6 +35,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.LocalDensity
@@ -52,6 +53,7 @@ import kotlin.math.roundToInt
 
 data class SliderStyle(
     val colors: SliderColors = SliderColors(),
+    val disabledContentAlpha: Float = 1f,
 )
 
 @Composable
@@ -177,6 +179,7 @@ fun Slider(
             SliderDefaults.Thumb(colors = style.colors)
         },
         modifier = modifier
+            .graphicsLayer { alpha = if (enabled) 1f else style.disabledContentAlpha }
             .requiredSizeIn(
                 minWidth = SliderDefaults.ThumbSize,
                 minHeight = SliderDefaults.ThumbSize,
@@ -386,6 +389,7 @@ fun RangeSlider(
             }
         },
         modifier = modifier
+            .graphicsLayer { alpha = if (enabled) 1f else style.disabledContentAlpha }
             .requiredSizeIn(
                 minWidth = SliderDefaults.ThumbSize * 2,
                 minHeight = SliderDefaults.ThumbSize,

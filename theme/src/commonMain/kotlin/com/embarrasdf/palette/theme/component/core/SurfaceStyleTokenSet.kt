@@ -20,4 +20,6 @@ fun SurfaceStyleTokenSet.toComponentStyle(): ComponentSurfaceStyle = ComponentSu
     color = color.toColor(),
     borderStyle = borderStyle?.resolve(),
     indication = PaletteTheme.semantic.indication,
+    disabledContentAlpha = PaletteTheme.semantic.color.disabledContentAlpha,
+    disabledContainerAlpha = PaletteTheme.semantic.color.disabledContainerAlpha,
 )

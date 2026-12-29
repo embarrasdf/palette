@@ -62,6 +62,7 @@ data class DropdownMenuStyle(
 data class DropdownMenuItemStyle(
     val indication: Indication? = null,
     val contentPadding: PaddingValues = MenuDefaults.DropdownMenuItemContentPadding,
+    val disabledContentAlpha: Float = 1f,
 )
 
 @Composable
@@ -204,7 +205,11 @@ fun DropdownMenuItem(
             .padding(style.contentPadding),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Box(modifier = Modifier.weight(1f)) {
+        Box(
+            modifier = Modifier
+                .weight(1f)
+                .graphicsLayer { alpha = if (enabled) 1f else style.disabledContentAlpha },
+        ) {
             text()
         }
     }
