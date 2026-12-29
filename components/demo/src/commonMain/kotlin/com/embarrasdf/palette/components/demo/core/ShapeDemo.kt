@@ -13,6 +13,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
@@ -100,7 +101,7 @@ class ShapeDemoState(
 private const val WidthKey = "width"
 private const val HeightKey = "height"
 
-private val ShapeDemoStateSaver = mapSaverSafe(
+val ShapeDemoStateSaver = mapSaverSafe(
     save = { value ->
         mapOf(
             WidthKey to value.width.value,
@@ -146,4 +147,12 @@ class ShapeDemoControl(
             controls = { persistentListOf(widthControl, heightControl) },
         ),
     )
+}
+
+@Preview
+@Composable
+private fun ShapeDemoPreview() {
+    PaletteTheme {
+        ShapeDemo(shape = Shape.Circle)
+    }
 }

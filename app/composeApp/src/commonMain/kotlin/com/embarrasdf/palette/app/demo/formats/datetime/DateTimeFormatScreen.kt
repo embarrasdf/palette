@@ -6,7 +6,6 @@ import androidx.compose.ui.Modifier
 import com.embarrasdf.palette.app.demo.DemoTopBar
 import com.embarrasdf.palette.app.demo.formats.datetime.navigation.DateTimeFormat
 import com.embarrasdf.palette.formats.datetime.DateFormatValue
-import com.embarrasdf.palette.formats.datetime.DateTimeFormatValue
 import com.embarrasdf.palette.formats.datetime.InstantFormatValue
 import com.embarrasdf.palette.formats.datetime.TimeFormatValue
 import com.embarrasdf.palette.formats.datetime.format
@@ -43,11 +42,6 @@ fun DateTimeFormatScreen(
                 modifier = Modifier.padding(innerPadding),
             )
             DateTimeFormat.DateTime -> DateTimeFormatDemo(
-                entries = DateTimeFormatValue.entries,
-                initial = DateTimeFormatValue.YMDContinental,
-                format = { _, localDateTime, token ->
-                    localDateTime.format(token.toFormat())
-                },
                 modifier = Modifier.padding(innerPadding),
             )
             DateTimeFormat.Instant -> DateTimeFormatDemo(

@@ -12,6 +12,7 @@ import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -111,19 +112,19 @@ fun DemoScope.EdgeLayoutDemo(
 private val EdgeLayoutDemoContentSize = 96.dp
 
 @Composable
-fun rememberEdgeLayoutDemoState(): EdgeLayoutDemoState = remember { EdgeLayoutDemoState() }
+fun rememberEdgeLayoutDemoState(): EdgeLayoutDemoState =
+    rememberSaveable(saver = EdgeLayoutDemoStateSaver) { EdgeLayoutDemoState() }
 
 @Stable
 class EdgeLayoutDemoState(
     maxWidthInitial: Dp = 0.dp,
     widthInitial: Dp = 320.dp,
     val edgeContentState: EdgeContentDemoState = EdgeContentDemoState(),
+    val leading: EdgeSlotDemoState = EdgeSlotDemoState(),
+    val trailing: EdgeSlotDemoState = EdgeSlotDemoState(),
+    val top: EdgeSlotDemoState = EdgeSlotDemoState(),
+    val bottom: EdgeSlotDemoState = EdgeSlotDemoState(),
 ) {
-    val leading = EdgeSlotDemoState()
-    val trailing = EdgeSlotDemoState()
-    val top = EdgeSlotDemoState()
-    val bottom = EdgeSlotDemoState()
-
     var maxWidth by mutableStateOf(maxWidthInitial)
         internal set
     var width by mutableStateOf(widthInitial)
@@ -144,6 +145,43 @@ class EdgeLayoutDemoState(
         Edge.Bottom -> bottom
     }
 }
+
+private const val MaxWidthKey = "maxWidth"
+private const val WidthKey = "width"
+private const val EdgeContentStateKey = "edgeContentState"
+private const val LeadingKey = "leading"
+private const val TrailingKey = "trailing"
+private const val TopKey = "top"
+private const val BottomKey = "bottom"
+
+val EdgeLayoutDemoStateSaver = mapSaverSafe(
+    save = { value ->
+        mapOf(
+            MaxWidthKey to value.maxWidth.value,
+            WidthKey to value.width.value,
+            EdgeContentStateKey to save(
+                value = value.edgeContentState,
+                saver = EdgeContentDemoStateSaver,
+                scope = this,
+            ),
+            LeadingKey to save(value = value.leading, saver = EdgeSlotDemoStateSaver, scope = this),
+            TrailingKey to save(value = value.trailing, saver = EdgeSlotDemoStateSaver, scope = this),
+            TopKey to save(value = value.top, saver = EdgeSlotDemoStateSaver, scope = this),
+            BottomKey to save(value = value.bottom, saver = EdgeSlotDemoStateSaver, scope = this),
+        )
+    },
+    restore = { map ->
+        EdgeLayoutDemoState(
+            maxWidthInitial = (map[MaxWidthKey] as Float).dp,
+            widthInitial = (map[WidthKey] as Float).dp,
+            edgeContentState = map.requireRestore(key = EdgeContentStateKey, saver = EdgeContentDemoStateSaver),
+            leading = map.requireRestore(key = LeadingKey, saver = EdgeSlotDemoStateSaver),
+            trailing = map.requireRestore(key = TrailingKey, saver = EdgeSlotDemoStateSaver),
+            top = map.requireRestore(key = TopKey, saver = EdgeSlotDemoStateSaver),
+            bottom = map.requireRestore(key = BottomKey, saver = EdgeSlotDemoStateSaver),
+        )
+    },
+)
 
 /** Which edges show content. Reusable by demos of components that take edge content. */
 @Stable

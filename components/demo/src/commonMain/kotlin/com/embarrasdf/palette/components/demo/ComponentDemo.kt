@@ -11,6 +11,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import com.embarrasdf.palette.components.demo.control.Control
@@ -44,6 +45,7 @@ import com.embarrasdf.palette.components.util.mapSaverSafe
 import com.embarrasdf.palette.components.util.requireRestore
 import com.embarrasdf.palette.components.util.save
 import com.embarrasdf.palette.theme.PaletteTheme
+import com.embarrasdf.palette.theme.components.demo.Demo
 import kotlinx.collections.immutable.toPersistentList
 
 enum class ComponentDemoType {
@@ -145,7 +147,9 @@ class ComponentDemoState(
         density = density,
         colorInitial = color,
     ),
-    curveStitchDemoStateInitial: CurveStitchDemoState = CurveStitchDemoState(),
+    curveStitchDemoStateInitial: CurveStitchDemoState = CurveStitchDemoState(
+        colorInitial = color,
+    ),
     gridDemoStateInitial: GridDemoState = GridDemoState(
         density = density,
         color = color,
@@ -157,8 +161,7 @@ class ComponentDemoState(
         ),
     ),
     sphereDemoStateInitial: SphereDemoState = SphereDemoState(
-        strokeColor = color,
-        outlineStrokeColor = color,
+        strokeColorInitial = color,
     ),
     textDemoStateInitial: TextDemoState = TextDemoState(),
     textFieldDemoStateInitial: TextFieldDemoState = TextFieldDemoState(
@@ -310,4 +313,12 @@ class ComponentDemoControl(
                 ComponentDemoType.TextField -> add(textFieldDemoControls)
             }
         }.toPersistentList()
+}
+
+@Preview
+@Composable
+private fun ComponentDemoPreview() {
+    PaletteTheme {
+        ComponentDemo()
+    }
 }

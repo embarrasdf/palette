@@ -1,6 +1,5 @@
 package com.embarrasdf.palette.components.demo.auth
 
-import androidx.compose.foundation.layout.BoxWithConstraintsScope
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -13,8 +12,10 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.tooling.preview.Preview
 import com.embarrasdf.palette.components.auth.AuthButton
 import com.embarrasdf.palette.components.auth.AuthState
+import com.embarrasdf.palette.components.demo.DemoScope
 import com.embarrasdf.palette.components.demo.control.Control
 import com.embarrasdf.palette.components.demo.control.enumControl
 import com.embarrasdf.palette.components.demo.control.paddingValuesControls
@@ -45,7 +46,7 @@ fun AuthButtonDemo(
 }
 
 @Composable
-fun BoxWithConstraintsScope.AuthButtonDemo(
+fun DemoScope.AuthButtonDemo(
     modifier: Modifier = Modifier,
     state: AuthButtonDemoState = rememberAuthButtonDemoState(),
 ) {
@@ -55,6 +56,7 @@ fun BoxWithConstraintsScope.AuthButtonDemo(
         style = baseStyle.copy(
             buttonStyle = baseStyle.buttonStyle.copy(contentPadding = state.contentPadding),
         ),
+        enabled = state.enabled,
         onLogInClick = {},
         onLogOutClick = {},
         modifier = modifier
@@ -83,6 +85,7 @@ fun rememberAuthButtonDemoState(
 class AuthButtonDemoState(
     authStateInitial: AuthState,
     styleInitial: AuthButtonStyleToken,
+    enabledInitial: Boolean = true,
     contentPaddingInitial: PaddingValues = PaddingValues(),
 ) {
     var authState by mutableStateOf(authStateInitial)
@@ -91,12 +94,16 @@ class AuthButtonDemoState(
     var style by mutableStateOf(styleInitial)
         internal set
 
+    var enabled by mutableStateOf(enabledInitial)
+        internal set
+
     var contentPadding by mutableStateOf(contentPaddingInitial)
         internal set
 }
 
 private const val AuthStateKey = "authState"
 private const val StyleKey = "style"
+private const val EnabledKey = "enabled"
 private const val ContentPaddingKey = "contentPadding"
 
 val AuthButtonDemoStateSaver = mapSaverSafe(
@@ -104,6 +111,7 @@ val AuthButtonDemoStateSaver = mapSaverSafe(
         mapOf(
             AuthStateKey to value.authState,
             StyleKey to value.style,
+            EnabledKey to value.enabled,
             ContentPaddingKey to save(value = value.contentPadding, saver = PaddingValuesSaver, scope = this),
         )
     },
@@ -111,6 +119,7 @@ val AuthButtonDemoStateSaver = mapSaverSafe(
         AuthButtonDemoState(
             authStateInitial = map[AuthStateKey] as AuthState,
             styleInitial = map[StyleKey] as AuthButtonStyleToken,
+            enabledInitial = map[EnabledKey] as Boolean,
             contentPaddingInitial = map.requireRestore(key = ContentPaddingKey, saver = PaddingValuesSaver),
         )
     },
@@ -129,6 +138,12 @@ class AuthButtonDemoControl(
         values = { AuthState.entries },
         selectedValue = { state.authState },
         onValueChange = { state.authState = it },
+    )
+
+    val enabledControl = Control.Toggle(
+        name = "Enabled",
+        value = { state.enabled },
+        onValueChange = { state.enabled = it },
     )
 
     val styleTokenControl = enumControl(
@@ -158,6 +173,15 @@ class AuthButtonDemoControl(
 
     val controls = persistentListOf<Control>(
         authStateControl,
+        enabledControl,
         styleControls,
     )
+}
+
+@Preview
+@Composable
+private fun AuthButtonDemoPreview() {
+    PaletteTheme {
+        AuthButtonDemo()
+    }
 }

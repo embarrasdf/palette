@@ -10,13 +10,17 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Density
 import com.embarrasdf.palette.components.demo.ComponentDemo
 import com.embarrasdf.palette.components.demo.ComponentDemoControl
 import com.embarrasdf.palette.components.demo.ComponentDemoState
 import com.embarrasdf.palette.components.demo.ComponentDemoType
+import com.embarrasdf.palette.components.demo.componentDemoStateSaver
 import com.embarrasdf.palette.components.demo.control.Control
 import com.embarrasdf.palette.components.util.mapSaverSafe
+import com.embarrasdf.palette.components.util.requireRestore
+import com.embarrasdf.palette.components.util.save
 import com.embarrasdf.palette.theme.PaletteTheme
 import com.embarrasdf.palette.theme.components.demo.Demo
 import kotlinx.collections.immutable.PersistentList
@@ -60,38 +64,41 @@ fun rememberModifierDemoState(
         ),
     ) {
         ModifierDemoState(
-            density = density,
-            color = color,
-            componentDemoTypeInitial = componentDemoTypeInitial,
+            componentDemoState = ComponentDemoState(
+                density = density,
+                color = color,
+                componentDemoTypeInitial = componentDemoTypeInitial,
+            ),
         )
     }
 }
 
 @Stable
 class ModifierDemoState(
-    density: Density,
-    color: Color,
-    componentDemoTypeInitial: ComponentDemoType = ComponentDemoType.Circle,
+    val componentDemoState: ComponentDemoState,
+)
 
-) {
-    val componentDemoState = ComponentDemoState(
-        density = density,
-        color = color,
-        componentDemoTypeInitial = componentDemoTypeInitial,
-    )
-}
+private const val ComponentDemoStateKey = "componentDemoState"
 
 fun modifierDemoStateSaver(
     density: Density,
     color: Color,
 ) = mapSaverSafe(
     save = { value ->
-        mapOf()
+        mapOf(
+            ComponentDemoStateKey to save(
+                value = value.componentDemoState,
+                saver = componentDemoStateSaver(density = density, color = color),
+                scope = this,
+            ),
+        )
     },
     restore = { map ->
         ModifierDemoState(
-            density = density,
-            color = color,
+            componentDemoState = map.requireRestore(
+                key = ComponentDemoStateKey,
+                saver = componentDemoStateSaver(density = density, color = color),
+            ),
         )
     },
 )
@@ -101,7 +108,7 @@ fun rememberModifierDemoControl(
     modifierControls: PersistentList<Control> = persistentListOf(),
     state: ModifierDemoState = rememberModifierDemoState(),
 ): ModifierDemoControl {
-    return remember(state) { ModifierDemoControl(modifierControls, state) }
+    return remember(modifierControls, state) { ModifierDemoControl(modifierControls, state) }
 }
 
 @Stable
@@ -123,4 +130,12 @@ class ModifierDemoControl(
             addAll(modifierControls)
             add(componentDemoControls)
         }.toPersistentList()
+}
+
+@Preview
+@Composable
+private fun ModifierDemoPreview() {
+    PaletteTheme {
+        ModifierDemo(controls = persistentListOf())
+    }
 }

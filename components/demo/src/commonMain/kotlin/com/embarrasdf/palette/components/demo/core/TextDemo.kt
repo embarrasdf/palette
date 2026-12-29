@@ -21,6 +21,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.takeOrElse
 import androidx.compose.ui.text.style.LineHeightStyle
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.embarrasdf.palette.components.core.Text
@@ -152,6 +153,7 @@ fun rememberTextDemoState(
 @Stable
 class TextDemoState(
     initialText: String = "Hello world",
+    internal val textFieldState: TextFieldState = TextFieldState(initialText = initialText),
     textStyleInitial: TextStyle = TextStyleDemoDefault,
     textAlignInitial: TextAlign = TextAlign.Center,
     lineHeightAlignmentInitial: LineHeightAlignment = lineHeightAlignmentDefault,
@@ -164,7 +166,6 @@ class TextDemoState(
     showBorderInitial: Boolean = false,
     overflowInitial: Overflow = Overflow.Clip,
 ) {
-    internal val textFieldState = TextFieldState(initialText = initialText)
     val text get() = snapshotFlow { textFieldState.text.toString() }
 
     val textStyleDemoState = TextStyleDemoState(
@@ -245,6 +246,7 @@ val TextDemoStateSaver = mapSaverSafe(
         )
 
         TextDemoState(
+            textFieldState = textStyleDemoState.demoTextFieldState,
             textStyleInitial = textStyleDemoState.textStyle,
             textAlignInitial = TextAlign.valueOf(map[TextAlignKey] as String),
             lineHeightAlignmentInitial =
@@ -433,4 +435,12 @@ private fun LineHeightStyle.Mode.toDomain() = when (this) {
     LineHeightStyle.Mode.Fixed -> LineHeightMode.Fixed
     LineHeightStyle.Mode.Minimum -> LineHeightMode.Minimum
     else -> null
+}
+
+@Preview
+@Composable
+private fun TextDemoPreview() {
+    PaletteTheme {
+        TextDemo()
+    }
 }

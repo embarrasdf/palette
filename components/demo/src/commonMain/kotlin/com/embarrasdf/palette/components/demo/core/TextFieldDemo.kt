@@ -27,6 +27,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.intl.Locale
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.embarrasdf.palette.components.core.Icon
@@ -200,7 +201,8 @@ fun rememberTextFieldDemoState(
 
 @Stable
 class TextFieldDemoState(
-    initialText: String,
+    initialText: String = "",
+    internal val textFieldState: TextFieldState = TextFieldState(initialText = initialText),
     textStyleInitial: TextStyle = TextStyleDemoDefault,
     maxWidthInitial: Dp = 0.dp,
     widthInitial: Dp = 200.dp,
@@ -216,7 +218,6 @@ class TextFieldDemoState(
     contentPaddingInitial: PaddingValues = PaddingValues(),
     val edgeContentState: EdgeContentDemoState = EdgeContentDemoState(shownEdgesInitial = emptySet()),
 ) {
-    internal val textFieldState = TextFieldState(initialText = initialText)
     val text = snapshotFlow { textFieldState.text.toString() }
 
     val textStyleDemoState = TextStyleDemoState(
@@ -255,7 +256,7 @@ class TextFieldDemoState(
         internal set
 }
 
-private const val TextKey = "text"
+private const val TextFieldStateKey = "textFieldState"
 private const val WidthKey = "width"
 private const val MaxWidthKey = "maxWidth"
 private const val EnabledKey = "enabled"
@@ -274,7 +275,7 @@ private const val EdgeContentKey = "edgeContent"
 val TextFieldDemoStateSaver = mapSaverSafe(
     save = { value ->
         mapOf(
-            TextKey to value.textFieldState.text.toString(),
+            TextFieldStateKey to save(value = value.textFieldState, saver = TextFieldState.Saver, scope = this),
             WidthKey to value.width.value,
             MaxWidthKey to value.maxWidth.value,
             EnabledKey to value.enabled,
@@ -299,7 +300,7 @@ val TextFieldDemoStateSaver = mapSaverSafe(
         val textStyleDemoState: TextStyleDemoState = map.requireRestore(key = StyleKey, saver = TextStyleDemoStateSaver)
 
         TextFieldDemoState(
-            initialText = map[TextKey] as String,
+            textFieldState = map.requireRestore(key = TextFieldStateKey, saver = TextFieldState.Saver),
             textStyleInitial = textStyleDemoState.textStyle,
             widthInitial = (map[WidthKey] as Float).dp,
             maxWidthInitial = (map[MaxWidthKey] as Float).dp,
@@ -508,5 +509,13 @@ class TextFieldDemoControl(
         if (state.width > width) {
             state.width = width
         }
+    }
+}
+
+@Preview
+@Composable
+private fun TextFieldDemoPreview() {
+    PaletteTheme {
+        TextFieldDemo()
     }
 }
