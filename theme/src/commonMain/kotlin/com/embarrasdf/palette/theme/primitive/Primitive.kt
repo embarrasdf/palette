@@ -32,4 +32,24 @@ object Primitive {
         @Composable
         @ReadOnlyComposable
         get() = LocalPrimitiveTokens.current.indication
+
+    val easing: Map<EasingPrimitiveToken, EasingCurve>
+        @Composable
+        @ReadOnlyComposable
+        get() = LocalPrimitiveTokens.current.easing
+
+    val duration: Map<DurationPrimitiveToken, Int>
+        @Composable
+        @ReadOnlyComposable
+        get() = LocalPrimitiveTokens.current.duration
+
+    val dampingRatio: Map<DampingRatioPrimitiveToken, Float>
+        @Composable
+        @ReadOnlyComposable
+        get() = LocalPrimitiveTokens.current.dampingRatio
+
+    val stiffness: Map<StiffnessPrimitiveToken, Float>
+        @Composable
+        @ReadOnlyComposable
+        get() = LocalPrimitiveTokens.current.stiffness
 }
