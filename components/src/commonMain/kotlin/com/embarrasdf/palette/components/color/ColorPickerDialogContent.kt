@@ -12,6 +12,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.embarrasdf.palette.components.layout.dialog.ConfirmCancelButtonRow
@@ -28,13 +29,12 @@ data class ColorPickerDialogContentStyle(
 @Composable
 fun ColorPickerDialogContent(
     color: Color,
-    onColorSelect: (Color) -> Unit,
+    onColorChange: (Color) -> Unit,
+    onConfirm: () -> Unit,
     onDismissRequest: () -> Unit,
     modifier: Modifier = Modifier,
     style: ColorPickerDialogContentStyle = ColorPickerDialogContentStyle(),
 ) {
-    var currentColor by remember { mutableStateOf(color) }
-
     Column(
         verticalArrangement = Arrangement.spacedBy(style.spacing),
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -43,20 +43,29 @@ fun ColorPickerDialogContent(
     ) {
         ColorPicker(
             style = style.colorPickerStyle,
-            color = currentColor,
-            onColorChange = { currentColor = it },
+            color = color,
+            onColorChange = onColorChange,
             modifier = Modifier
                 .weight(weight = 1f, fill = false),
         )
         ConfirmCancelButtonRow(
             style = style.confirmCancelButtonRowStyle,
-            onConfirm = {
-                onColorSelect(currentColor)
-                onDismissRequest()
-            },
+            onConfirm = onConfirm,
             onDismiss = onDismissRequest,
             modifier = Modifier
                 .padding(top = style.buttonRowSpacing),
         )
     }
+}
+
+@Preview
+@Composable
+private fun ColorPickerDialogContentPreview() {
+    var color by remember { mutableStateOf(Color(0xFF6200EE)) }
+    ColorPickerDialogContent(
+        color = color,
+        onColorChange = { color = it },
+        onConfirm = {},
+        onDismissRequest = {},
+    )
 }

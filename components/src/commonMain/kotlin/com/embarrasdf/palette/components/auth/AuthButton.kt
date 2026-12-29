@@ -41,6 +41,7 @@ fun AuthButton(
     onLogOutClick: () -> Unit,
     modifier: Modifier = Modifier,
     style: AuthButtonStyle = AuthButtonStyle(),
+    enabled: Boolean = true,
 ) {
     when (authState) {
         AuthState.Loading -> AuthButtonText(
@@ -52,12 +53,14 @@ fun AuthButton(
             authState = authState,
             style = style,
             onClick = onLogInClick,
+            enabled = enabled,
             modifier = modifier,
         )
         AuthState.LoggedIn -> AuthButton(
             authState = authState,
             style = style,
             onClick = onLogOutClick,
+            enabled = enabled,
             modifier = modifier,
         )
     }
@@ -68,11 +71,13 @@ fun LogInButton(
     onLogInClick: () -> Unit,
     modifier: Modifier = Modifier,
     style: LogInButtonStyle = LogInButtonStyle(),
+    enabled: Boolean = true,
 ) {
     AuthButton(
         authState = AuthState.LoggedOut,
         style = style.authButtonStyle,
         onClick = onLogInClick,
+        enabled = enabled,
         modifier = modifier,
     )
 }
@@ -82,11 +87,13 @@ fun LogOutButton(
     onLogOutClick: () -> Unit,
     modifier: Modifier = Modifier,
     style: LogOutButtonStyle = LogOutButtonStyle(),
+    enabled: Boolean = true,
 ) {
     AuthButton(
         authState = AuthState.LoggedIn,
         style = style.authButtonStyle,
         onClick = onLogOutClick,
+        enabled = enabled,
         modifier = modifier,
     )
 }
@@ -97,10 +104,12 @@ fun AuthButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     style: AuthButtonStyle = AuthButtonStyle(),
+    enabled: Boolean = true,
 ) {
     Button(
         style = style.buttonStyle,
         onClick = onClick,
+        enabled = enabled,
         modifier = modifier,
     ) {
         AuthButtonText(

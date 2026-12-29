@@ -22,10 +22,12 @@ import androidx.compose.runtime.Stable
 import androidx.compose.runtime.movableContentWithReceiverOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.embarrasdf.palette.components.core.HorizontalDivider
 import com.embarrasdf.palette.components.core.HorizontalDividerStyle
+import com.embarrasdf.palette.components.core.Text
 import com.embarrasdf.palette.components.core.VerticalDivider
 import com.embarrasdf.palette.components.core.VerticalDividerStyle
 import com.embarrasdf.palette.components.demo.control.Control
@@ -118,5 +120,17 @@ fun Demo(
                 }
             }
         }
+    }
+}
+
+@Preview
+@Composable
+private fun DemoPreview() {
+    Demo(
+        controls = persistentListOf(
+            Control.Toggle(name = "Enabled", value = { true }, onValueChange = {}),
+        ),
+    ) {
+        Text("Content")
     }
 }

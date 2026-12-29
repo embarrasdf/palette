@@ -16,8 +16,8 @@ data class IndeterminateProgressDialogContentStyle(
 @Composable
 fun IndeterminateProgressDialogContent(
     modifier: Modifier = Modifier,
-    title: String = "",
     style: IndeterminateProgressDialogContentStyle = IndeterminateProgressDialogContentStyle(),
+    title: String = "",
 ) {
     DialogContent(
         title = title,

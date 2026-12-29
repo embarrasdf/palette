@@ -9,6 +9,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.embarrasdf.palette.components.core.Text
@@ -43,5 +44,13 @@ fun BoxWithLabel(
                 .align(Alignment.Start),
         )
         content()
+    }
+}
+
+@Preview
+@Composable
+private fun BoxWithLabelPreview() {
+    BoxWithLabel(label = "Label") {
+        Text("Content")
     }
 }

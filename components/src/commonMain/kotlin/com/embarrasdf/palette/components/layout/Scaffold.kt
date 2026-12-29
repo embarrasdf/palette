@@ -1,14 +1,17 @@
 package com.embarrasdf.palette.components.layout
 
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.SubcomposeLayout
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.util.fastForEach
 import androidx.compose.ui.util.fastMap
 import androidx.compose.ui.util.fastMaxOfOrNull
 import com.embarrasdf.palette.components.core.Surface
 import com.embarrasdf.palette.components.core.SurfaceStyle
+import com.embarrasdf.palette.components.core.Text
 
 data class ScaffoldStyle(
     val surfaceStyle: SurfaceStyle = SurfaceStyle(),
@@ -17,10 +20,10 @@ data class ScaffoldStyle(
 @Composable
 fun Scaffold(
     modifier: Modifier = Modifier,
+    style: ScaffoldStyle = ScaffoldStyle(),
     topBar: @Composable () -> Unit = {},
     floatingAction: @Composable () -> Unit = {},
     navigationBar: @Composable () -> Unit = {},
-    style: ScaffoldStyle = ScaffoldStyle(),
     content: @Composable (PaddingValues) -> Unit,
 ) {
     Surface(
@@ -75,4 +78,14 @@ private enum class ScaffoldComponents {
     FloatingAction,
     NavigationBar,
     Content,
+}
+
+@Preview
+@Composable
+private fun ScaffoldPreview() {
+    Scaffold(
+        topBar = { TopBar(title = { Text("Title") }) },
+    ) { contentPadding ->
+        Text("Content", modifier = Modifier.padding(contentPadding))
+    }
 }

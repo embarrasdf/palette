@@ -8,10 +8,13 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.embarrasdf.palette.components.core.Text
 import com.embarrasdf.palette.components.demo.control.Control
 import kotlinx.collections.immutable.PersistentList
+import kotlinx.collections.immutable.persistentListOf
 
 data class DemoListStyle(
     val demoStyle: DemoStyle = DemoStyle(),
@@ -53,5 +56,18 @@ fun <T> DemoList(
                 content(item)
             }
         }
+    }
+}
+
+@Preview
+@Composable
+private fun DemoListPreview() {
+    DemoList(
+        items = listOf("First", "Second"),
+        controls = persistentListOf(
+            Control.Toggle(name = "Enabled", value = { true }, onValueChange = {}),
+        ),
+    ) { item ->
+        Text(item)
     }
 }

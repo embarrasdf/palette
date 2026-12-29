@@ -13,7 +13,6 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.util.fastFirstOrNull
 import androidx.compose.ui.util.fastMap
 import androidx.compose.ui.window.PopupPositionProvider
-import com.embarrasdf.palette.components.menu.MenuDefaults.MenuVerticalMargin
 
 // Copied from Material3's MenuPosition
 
@@ -293,7 +292,7 @@ internal object WindowAlignmentMarginPosition {
 internal data class DropdownMenuPositionProvider(
     val contentOffset: DpOffset,
     val density: Density,
-    val verticalMargin: Int = with(density) { MenuVerticalMargin.roundToPx() },
+    val verticalMargin: Int,
     val onPositionCalculated: (anchorBounds: IntRect, menuBounds: IntRect) -> Unit = { _, _ -> },
 ) : PopupPositionProvider {
     // Horizontal position

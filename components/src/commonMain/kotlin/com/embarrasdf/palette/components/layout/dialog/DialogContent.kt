@@ -72,8 +72,8 @@ fun ErrorDialogContent(
     message: String,
     onDismissRequest: () -> Unit,
     modifier: Modifier = Modifier,
-    title: String = "Error",
     style: ErrorDialogContentStyle = ErrorDialogContentStyle(),
+    title: String = "Error",
 ) {
     DialogContent(
         title = title,

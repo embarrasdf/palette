@@ -35,6 +35,9 @@ import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.takeOrElse
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.tooling.preview.PreviewParameter
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.IntRect
 import androidx.compose.ui.unit.dp
@@ -43,12 +46,8 @@ import androidx.compose.ui.window.PopupProperties
 import com.embarrasdf.palette.components.core.Shape
 import com.embarrasdf.palette.components.core.Surface
 import com.embarrasdf.palette.components.core.SurfaceStyle
-import com.embarrasdf.palette.components.menu.MenuDefaults.DropdownMenuItemDefaultMaxWidth
-import com.embarrasdf.palette.components.menu.MenuDefaults.DropdownMenuItemDefaultMinHeight
-import com.embarrasdf.palette.components.menu.MenuDefaults.DropdownMenuItemDefaultMinWidth
-import com.embarrasdf.palette.components.menu.MenuDefaults.DropdownMenuVerticalPadding
-import com.embarrasdf.palette.components.menu.MenuDefaults.InTransitionDuration
-import com.embarrasdf.palette.components.menu.MenuDefaults.OutTransitionDuration
+import com.embarrasdf.palette.components.core.Text
+import com.embarrasdf.palette.components.preview.BoolPreviewParameterProvider
 import kotlin.math.max
 import kotlin.math.min
 
@@ -57,11 +56,24 @@ import kotlin.math.min
 data class DropdownMenuStyle(
     val surfaceStyle: SurfaceStyle = SurfaceStyle(),
     val itemStyle: DropdownMenuItemStyle = DropdownMenuItemStyle(),
+    val contentPadding: PaddingValues = PaddingValues(vertical = 8.dp),
+    val verticalWindowMargin: Dp = 48.dp,
+    val animationStyle: DropdownMenuAnimationStyle = DropdownMenuAnimationStyle(),
+)
+
+data class DropdownMenuAnimationStyle(
+    val enterDurationMillis: Int = 120,
+    val enterFadeDurationMillis: Int = 30,
+    val exitDurationMillis: Int = 75,
+    val collapsedScale: Float = 0.8f,
 )
 
 data class DropdownMenuItemStyle(
     val indication: Indication? = null,
     val contentPadding: PaddingValues = MenuDefaults.DropdownMenuItemContentPadding,
+    val minWidth: Dp = 112.dp,
+    val maxWidth: Dp = 280.dp,
+    val minHeight: Dp = 48.dp,
     val disabledContentAlpha: Float = 1f,
 )
 
@@ -70,9 +82,9 @@ fun DropdownMenu(
     expanded: Boolean,
     onDismissRequest: () -> Unit,
     modifier: Modifier = Modifier,
+    style: DropdownMenuStyle = DropdownMenuStyle(),
     offset: DpOffset = DpOffset(x = 0.dp, y = 0.dp),
     scrollState: ScrollState = rememberScrollState(),
-    style: DropdownMenuStyle = DropdownMenuStyle(),
     properties: PopupProperties = PopupProperties(focusable = true),
     content: @Composable ColumnScope.() -> Unit,
 ) {
@@ -82,10 +94,11 @@ fun DropdownMenu(
     if (expandedState.currentState || expandedState.targetState) {
         val transformOriginState = remember { mutableStateOf(TransformOrigin.Center) }
         val density = LocalDensity.current
-        val popupPositionProvider = remember(offset, density) {
+        val popupPositionProvider = remember(offset, density, style.verticalWindowMargin) {
             DropdownMenuPositionProvider(
                 contentOffset = offset,
                 density = density,
+                verticalMargin = with(density) { style.verticalWindowMargin.roundToPx() },
             ) { parentBounds, menuBounds ->
                 transformOriginState.value = calculateTransformOrigin(
                     anchorBounds = parentBounds,
@@ -121,6 +134,7 @@ internal fun DropdownMenuContent(
     content: @Composable ColumnScope.() -> Unit,
 ) {
     // Menu open/close animation.
+    val animationStyle = style.animationStyle
     val transition = rememberTransition(transitionState = expandedState, label = "DropDownMenu")
 
     val scale by transition.animateFloat(
@@ -128,30 +142,30 @@ internal fun DropdownMenuContent(
             if (false isTransitioningTo true) {
                 // Dismissed to expanded
                 tween(
-                    durationMillis = InTransitionDuration,
+                    durationMillis = animationStyle.enterDurationMillis,
                     easing = LinearOutSlowInEasing,
                 )
             } else {
                 // Expanded to dismissed.
                 tween(
                     durationMillis = 1,
-                    delayMillis = OutTransitionDuration - 1,
+                    delayMillis = (animationStyle.exitDurationMillis - 1).coerceAtLeast(0),
                 )
             }
         },
         label = "DropdownMenuScale",
     ) { expanded ->
-        if (expanded) 1f else 0.8f
+        if (expanded) 1f else animationStyle.collapsedScale
     }
 
     val alpha by transition.animateFloat(
         transitionSpec = {
             if (false isTransitioningTo true) {
                 // Dismissed to expanded
-                tween(durationMillis = 30)
+                tween(durationMillis = animationStyle.enterFadeDurationMillis)
             } else {
                 // Expanded to dismissed.
-                tween(durationMillis = OutTransitionDuration)
+                tween(durationMillis = animationStyle.exitDurationMillis)
             }
         },
         label = "DropdownMenuAlpha",
@@ -170,7 +184,7 @@ internal fun DropdownMenuContent(
     ) {
         Column(
             modifier = Modifier
-                .padding(vertical = DropdownMenuVerticalPadding)
+                .padding(style.contentPadding)
                 .width(IntrinsicSize.Max)
                 .verticalScroll(scrollState),
             content = content,
@@ -183,8 +197,8 @@ fun DropdownMenuItem(
     text: @Composable () -> Unit,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
-    enabled: Boolean = true,
     style: DropdownMenuItemStyle = DropdownMenuItemStyle(),
+    enabled: Boolean = true,
     interactionSource: MutableInteractionSource = remember { MutableInteractionSource() },
 ) {
     Row(
@@ -198,9 +212,9 @@ fun DropdownMenuItem(
             .fillMaxWidth()
             // Preferred min and max width used during the intrinsic measurement.
             .sizeIn(
-                minWidth = DropdownMenuItemDefaultMinWidth,
-                maxWidth = DropdownMenuItemDefaultMaxWidth,
-                minHeight = DropdownMenuItemDefaultMinHeight,
+                minWidth = style.minWidth,
+                maxWidth = style.maxWidth,
+                minHeight = style.minHeight,
             )
             .padding(style.contentPadding),
         verticalAlignment = Alignment.CenterVertically,
@@ -293,22 +307,32 @@ object MenuDefaults {
         disabledTextColor = disabledTextColor,
     )
 
-    // Size defaults.
-    internal val MenuVerticalMargin = 48.dp
-    private val DropdownMenuItemHorizontalPadding = 12.dp
-    internal val DropdownMenuVerticalPadding = 8.dp
-    internal val DropdownMenuItemDefaultMinWidth = 112.dp
-    internal val DropdownMenuItemDefaultMaxWidth = 280.dp
-
-    // Menu open/close animation.
-    internal const val InTransitionDuration = 120
-    internal const val OutTransitionDuration = 75
-
     val DropdownMenuItemContentPadding = PaddingValues(
-        horizontal = DropdownMenuItemHorizontalPadding,
+        horizontal = 12.dp,
         vertical = 0.dp,
     )
-    val DropdownMenuItemDefaultMinHeight = 48.dp
 
     val ContainerShape: Shape = Shape.Rectangle()
+}
+
+@Preview
+@Composable
+private fun DropdownMenuPreview() {
+    DropdownMenu(
+        expanded = true,
+        onDismissRequest = {},
+    ) {
+        DropdownMenuItem(text = { Text("First") }, onClick = {})
+        DropdownMenuItem(text = { Text("Second") }, onClick = {})
+    }
+}
+
+@Preview
+@Composable
+private fun DropdownMenuItemPreview(@PreviewParameter(BoolPreviewParameterProvider::class) enabled: Boolean) {
+    DropdownMenuItem(
+        text = { Text("Item") },
+        onClick = {},
+        enabled = enabled,
+    )
 }

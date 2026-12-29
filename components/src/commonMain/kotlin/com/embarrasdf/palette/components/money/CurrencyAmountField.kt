@@ -35,8 +35,8 @@ data class CurrencyAmountFieldStyle(
 fun CurrencyAmountField(
     moneyFormat: MoneyFormat,
     modifier: Modifier = Modifier,
-    textFieldState: TextFieldState = rememberTextFieldState(),
     style: CurrencyAmountFieldStyle = CurrencyAmountFieldStyle(),
+    textFieldState: TextFieldState = rememberTextFieldState(),
     enabled: Boolean = true,
     placeholder: String = "0",
     includeCurrencyPrefix: Boolean = true,

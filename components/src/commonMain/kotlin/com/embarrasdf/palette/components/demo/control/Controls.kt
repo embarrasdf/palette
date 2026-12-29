@@ -53,6 +53,25 @@ fun Controls(
     name: String? = null,
     indent: Boolean = false,
     expandedInitial: Boolean = true,
+) {
+    ControlsColumn(
+        controls = controls,
+        modifier = modifier,
+        style = style,
+        name = name,
+        indent = indent,
+        expandedInitial = expandedInitial,
+    )
+}
+
+@Composable
+internal fun ControlsColumn(
+    controls: ImmutableList<Control>,
+    modifier: Modifier = Modifier,
+    style: ControlsStyle = ControlsStyle(),
+    name: String? = null,
+    indent: Boolean = false,
+    expandedInitial: Boolean = true,
     contentPadding: PaddingValues = PaddingValues(vertical = style.verticalContentPadding),
     verticalArrangement: Arrangement.Vertical = Arrangement.spacedBy(style.spacing),
 ) {
@@ -110,7 +129,7 @@ private fun ColumnControl(
         )
         is Control.ControlColumn -> {
             val columnControls by rememberUpdatedState(control.controls())
-            Controls(
+            ControlsColumn(
                 controls = columnControls,
                 style = style,
                 name = control.name,
@@ -159,7 +178,7 @@ fun ControlsRow(
                     )
                     is Control.ControlColumn -> {
                         val columnControls by rememberUpdatedState(control.controls())
-                        Controls(
+                        ControlsColumn(
                             controls = columnControls,
                             style = controlsStyle,
                             name = control.name,

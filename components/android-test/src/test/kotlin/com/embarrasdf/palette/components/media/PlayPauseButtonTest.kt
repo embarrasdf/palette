@@ -23,7 +23,7 @@ class PlayPauseButtonTest {
             PaletteTheme {
                 PlayPauseButton(
                     isPlaying = isPlaying,
-                    isEnabled = isEnabled,
+                    enabled = isEnabled,
                     style = PaletteTheme.component.media.playPauseButton,
                     onClick = {},
                 )

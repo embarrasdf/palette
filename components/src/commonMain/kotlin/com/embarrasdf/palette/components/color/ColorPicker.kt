@@ -40,6 +40,7 @@ fun ColorPicker(
     onColorChange: (Color) -> Unit,
     modifier: Modifier = Modifier,
     style: ColorPickerStyle = ColorPickerStyle(),
+    enabled: Boolean = true,
 ) {
     Column(
         verticalArrangement = Arrangement.spacedBy(style.spacing),
@@ -59,6 +60,7 @@ fun ColorPicker(
             color = color,
             onColorChange = onColorChange,
             style = style.controlsStyle,
+            enabled = enabled,
             modifier = Modifier.fillMaxWidth(),
         )
     }
@@ -69,8 +71,9 @@ fun ColorPickerControls(
     color: Color,
     onColorChange: (Color) -> Unit,
     modifier: Modifier = Modifier,
-    colorSpace: ColorSpace = color.colorSpace,
     style: ColorPickerControlsStyle = ColorPickerControlsStyle(),
+    enabled: Boolean = true,
+    colorSpace: ColorSpace = color.colorSpace,
 ) {
     data class ColorComponentInfo(
         val name: String,
@@ -114,6 +117,7 @@ fun ColorPickerControls(
                 onValueChange = { onColorChange(colorComponent.onValueChange(it)) },
                 label = colorComponent.name,
                 style = style,
+                enabled = enabled,
                 valueRange = colorComponent.valueRange,
                 modifier = Modifier
                     .fillMaxWidth(),
@@ -129,6 +133,7 @@ private fun ColorSlider(
     label: String,
     modifier: Modifier = Modifier,
     style: ColorPickerControlsStyle = ColorPickerControlsStyle(),
+    enabled: Boolean = true,
     valueRange: ClosedFloatingPointRange<Float> = 0f..255f,
 ) {
     Column(
@@ -141,6 +146,7 @@ private fun ColorSlider(
             onValueChange = onValueChange,
             valueRange = valueRange,
             style = style.sliderStyle,
+            enabled = enabled,
             modifier = Modifier.semantics {
                 contentDescription = label
             },
