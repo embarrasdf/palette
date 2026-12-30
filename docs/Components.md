@@ -214,10 +214,10 @@ Under `app/.../demo/components/<group>/navigation/`:
 
 ## Demo app: theme editor
 
-Editors for token-set-backed component styles live under `app/.../theme/component/core/`. The
-primitive and semantic tiers have parallel editors under `app/.../theme/primitive/` and
-`app/.../theme/semantic/`; the requirements below describe the component-style editors, and the other
-tiers follow the same shape.
+Editors for token-set-backed component styles live under `app/.../theme/component/<group>/`, one group
+per component package (`core`, `auth`). The primitive and semantic tiers have parallel editors under
+`app/.../theme/primitive/` and `app/.../theme/semantic/`; the requirements below describe the
+component-style editors, and the other tiers follow the same shape.
 
 ### Screen
 
@@ -246,7 +246,7 @@ Editor catalogs mirror the token structure, so the decomposition in
 
 ### Navigation
 
-Under `app/.../theme/component/core/navigation/`:
+Under `app/.../theme/component/<group>/navigation/`, with `core` as the example:
 
 - A `CoreStyleItem : CatalogItem` enum MUST list the editable style families.
 - `CoreRoutes.kt` MUST define a sealed `CoreRoute : NavKey`, a `CoreGraph : NavGraphRoute`, a

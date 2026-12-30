@@ -1,6 +1,8 @@
 package com.embarrasdf.palette.theme.component
 
 import androidx.compose.runtime.staticCompositionLocalOf
+import com.embarrasdf.palette.theme.component.auth.AuthButtonStyleToken
+import com.embarrasdf.palette.theme.component.auth.AuthButtonStyleTokenSet
 import com.embarrasdf.palette.theme.component.core.BorderStyleToken
 import com.embarrasdf.palette.theme.component.core.BorderStyleTokenSet
 import com.embarrasdf.palette.theme.component.core.ButtonStyleToken
@@ -35,6 +37,8 @@ data class ComponentTokens(
         TextFieldStyleToken.entries.associateWith { it.default },
     val secureTextField: Map<SecureTextFieldStyleToken, SecureTextFieldStyleTokenSet> =
         SecureTextFieldStyleToken.entries.associateWith { it.default },
+    val authButton: Map<AuthButtonStyleToken, AuthButtonStyleTokenSet> =
+        AuthButtonStyleToken.entries.associateWith { it.default },
 )
 
 // Part of the theme's public API: PaletteTheme provides it and components read it.

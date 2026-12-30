@@ -4,16 +4,20 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.runtime.Composable
 import com.embarrasdf.palette.theme.PaletteTheme
 import com.embarrasdf.palette.theme.semantic.spacing.Spacing
+import com.embarrasdf.palette.theme.semantic.spacing.SpacingToken
 
-enum class PaddingValuesToken {
-    Wide,
+enum class PaddingValuesToken(val default: PaddingValuesTokenSet) {
+    Wide(
+        PaddingValuesTokenSet(
+            start = SpacingToken.Large,
+            top = SpacingToken.Small,
+            end = SpacingToken.Large,
+            bottom = SpacingToken.Small,
+        ),
+    ),
 }
 
-fun PaddingValuesToken.tokenSet(scheme: PaddingScheme): PaddingValuesTokenSet {
-    return when (this) {
-        PaddingValuesToken.Wide -> scheme.wide
-    }
-}
+fun PaddingValuesToken.tokenSet(scheme: PaddingScheme): PaddingValuesTokenSet = scheme.tokenSet(this)
 
 fun PaddingValuesToken.toPaddingValues(
     scheme: PaddingScheme,

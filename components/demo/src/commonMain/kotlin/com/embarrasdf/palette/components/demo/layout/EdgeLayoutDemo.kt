@@ -12,7 +12,6 @@ import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -25,6 +24,7 @@ import com.embarrasdf.palette.components.demo.DemoScope
 import com.embarrasdf.palette.components.demo.control.Control
 import com.embarrasdf.palette.components.demo.control.Controls
 import com.embarrasdf.palette.components.demo.control.enumControl
+import com.embarrasdf.palette.components.demo.util.rememberThemedSaveable
 import com.embarrasdf.palette.components.layout.Edge
 import com.embarrasdf.palette.components.layout.EdgeAlignment
 import com.embarrasdf.palette.components.layout.EdgeLayout
@@ -113,8 +113,11 @@ fun DemoScope.EdgeLayoutDemo(
 private val EdgeLayoutDemoContentSize = 96.dp
 
 @Composable
-fun rememberEdgeLayoutDemoState(): EdgeLayoutDemoState =
-    rememberSaveable(saver = EdgeLayoutDemoStateSaver) { EdgeLayoutDemoState() }
+fun rememberEdgeLayoutDemoState(
+    styleInitial: EdgeLayoutStyle = PaletteTheme.component.layout.edgeLayout,
+): EdgeLayoutDemoState = rememberThemedSaveable(saver = EdgeLayoutDemoStateSaver) {
+    EdgeLayoutDemoState(edgeLayoutStyleDemoState = EdgeLayoutStyleDemoState(styleInitial = styleInitial))
+}
 
 @Stable
 class EdgeLayoutDemoState(

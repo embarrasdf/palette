@@ -11,7 +11,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -24,6 +23,7 @@ import com.embarrasdf.palette.components.core.Text
 import com.embarrasdf.palette.components.demo.DemoScope
 import com.embarrasdf.palette.components.demo.control.Control
 import com.embarrasdf.palette.components.demo.control.paddingValuesControls
+import com.embarrasdf.palette.components.demo.util.rememberThemedSaveable
 import com.embarrasdf.palette.components.layout.PeekSheet
 import com.embarrasdf.palette.components.layout.PeekSheetAnchor
 import com.embarrasdf.palette.components.layout.PeekSheetState
@@ -106,12 +106,13 @@ fun DemoScope.PeekSheetDemo(
 }
 
 @Composable
-fun rememberPeekSheetDemoState(styleInitial: PeekSheetStyle = PeekSheetStyle()): PeekSheetDemoState =
-    rememberSaveable(saver = PeekSheetDemoStateSaver) {
-        PeekSheetDemoState(
-            contentPaddingInitial = styleInitial.contentPadding,
-        )
-    }
+fun rememberPeekSheetDemoState(
+    styleInitial: PeekSheetStyle = PaletteTheme.component.layout.peekSheet,
+): PeekSheetDemoState = rememberThemedSaveable(saver = PeekSheetDemoStateSaver) {
+    PeekSheetDemoState(
+        contentPaddingInitial = styleInitial.contentPadding,
+    )
+}
 
 @Stable
 class PeekSheetDemoState(
