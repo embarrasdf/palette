@@ -1,4 +1,4 @@
-package com.embarrasdf.palette.app.theme.component.core
+package com.embarrasdf.palette.app.theme.component.core.navigation
 
 import com.embarrasdf.palette.components.layout.catalog.CatalogItem
 

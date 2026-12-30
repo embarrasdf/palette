@@ -3,13 +3,14 @@ package com.embarrasdf.palette.components.layout
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.asPaddingValues
-import androidx.compose.foundation.layout.consumeWindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.systemBars
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -20,7 +21,6 @@ import com.embarrasdf.palette.components.core.Button
 import com.embarrasdf.palette.components.core.Surface
 import com.embarrasdf.palette.components.core.Text
 import com.embarrasdf.palette.components.navigation.BackNavigationButton
-import com.embarrasdf.palette.components.util.copy
 
 data class TopBarStyle(
     val spacing: Dp = 8.dp,
@@ -36,12 +36,12 @@ fun TopBar(
     title: @Composable (() -> Unit)? = null,
 ) {
     val spacing = style.spacing
-    val windowInsetsPaddingValues = WindowInsets.systemBars.asPaddingValues().copy(bottom = 0.dp)
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .padding(windowInsetsPaddingValues)
-            .consumeWindowInsets(windowInsetsPaddingValues)
+            .windowInsetsPadding(
+                WindowInsets.systemBars.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Top),
+            )
             .padding(vertical = spacing)
             .heightIn(min = style.minHeight),
         verticalAlignment = Alignment.CenterVertically,
