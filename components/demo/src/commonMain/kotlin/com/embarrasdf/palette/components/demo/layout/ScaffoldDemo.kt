@@ -24,15 +24,18 @@ import com.embarrasdf.palette.components.core.Button
 import com.embarrasdf.palette.components.core.Text
 import com.embarrasdf.palette.components.demo.DemoScope
 import com.embarrasdf.palette.components.demo.control.Control
+import com.embarrasdf.palette.components.demo.control.paddingEdgesControls
 import com.embarrasdf.palette.components.demo.core.SurfaceStyleDemoControl
 import com.embarrasdf.palette.components.demo.core.SurfaceStyleDemoState
 import com.embarrasdf.palette.components.demo.core.SurfaceStyleDemoStateSaver
 import com.embarrasdf.palette.components.demo.util.rememberThemedSaveable
+import com.embarrasdf.palette.components.layout.Edge
 import com.embarrasdf.palette.components.layout.FloatingAction
 import com.embarrasdf.palette.components.layout.Scaffold
 import com.embarrasdf.palette.components.layout.ScaffoldStyle
 import com.embarrasdf.palette.components.layout.TopBar
 import com.embarrasdf.palette.components.util.mapSaverSafe
+import com.embarrasdf.palette.components.util.only
 import com.embarrasdf.palette.components.util.requireRestore
 import com.embarrasdf.palette.components.util.save
 import com.embarrasdf.palette.theme.PaletteTheme
@@ -88,12 +91,13 @@ fun DemoScope.ScaffoldDemo(
         modifier = modifier
             .fillMaxSize(),
     ) { contentPadding ->
-        // Bordered, so the padding left for the bars is visible.
+        // Bordered, so the content's bounds are visible: inside the bars where the content padding is applied as
+        // padding, and behind them where it isn't.
         Box(
             contentAlignment = Alignment.Center,
             modifier = Modifier
                 .fillMaxSize()
-                .padding(contentPadding)
+                .padding(contentPadding.only(state.contentPaddingAsPaddingEdges))
                 .border(width = 1.dp, color = PaletteTheme.semantic.color.outline),
         ) {
             Text(text = "Content", style = PaletteTheme.component.core.text.bodyMedium)
@@ -128,11 +132,15 @@ fun rememberScaffoldDemoState(
     )
 }
 
+// Scaffold pads its content only where its bars are.
+private val ScaffoldContentPaddingEdges = listOf(Edge.Top, Edge.Bottom)
+
 @Stable
 class ScaffoldDemoState(
     topBarInitial: Boolean = true,
     floatingActionInitial: Boolean = true,
     navigationBarInitial: Boolean = false,
+    contentPaddingAsPaddingEdgesInitial: Set<Edge> = ScaffoldContentPaddingEdges.toSet(),
     val surfaceStyleDemoState: SurfaceStyleDemoState = SurfaceStyleDemoState(),
 ) {
     var topBar by mutableStateOf(topBarInitial)
@@ -141,11 +149,14 @@ class ScaffoldDemoState(
         internal set
     var navigationBar by mutableStateOf(navigationBarInitial)
         internal set
+    var contentPaddingAsPaddingEdges by mutableStateOf(contentPaddingAsPaddingEdgesInitial)
+        internal set
 }
 
 private const val TopBarKey = "topBar"
 private const val FloatingActionKey = "floatingAction"
 private const val NavigationBarKey = "navigationBar"
+private const val ContentPaddingAsPaddingEdgesKey = "contentPaddingAsPaddingEdges"
 private const val SurfaceStyleDemoStateKey = "surfaceStyleDemoState"
 
 val ScaffoldDemoStateSaver = mapSaverSafe(
@@ -154,6 +165,7 @@ val ScaffoldDemoStateSaver = mapSaverSafe(
             TopBarKey to value.topBar,
             FloatingActionKey to value.floatingAction,
             NavigationBarKey to value.navigationBar,
+            ContentPaddingAsPaddingEdgesKey to value.contentPaddingAsPaddingEdges.map { it.name },
             SurfaceStyleDemoStateKey to save(
                 value = value.surfaceStyleDemoState,
                 saver = SurfaceStyleDemoStateSaver,
@@ -166,6 +178,9 @@ val ScaffoldDemoStateSaver = mapSaverSafe(
             topBarInitial = map[TopBarKey] as Boolean,
             floatingActionInitial = map[FloatingActionKey] as Boolean,
             navigationBarInitial = map[NavigationBarKey] as Boolean,
+            contentPaddingAsPaddingEdgesInitial = (map[ContentPaddingAsPaddingEdgesKey] as List<*>)
+                .map { Edge.valueOf(it as String) }
+                .toSet(),
             surfaceStyleDemoState = map.requireRestore(
                 key = SurfaceStyleDemoStateKey,
                 saver = SurfaceStyleDemoStateSaver,
@@ -200,6 +215,14 @@ class ScaffoldDemoControl(
         onValueChange = { state.navigationBar = it },
     )
 
+    val contentPaddingAsPaddingControls = paddingEdgesControls(
+        name = "Apply content padding as padding",
+        value = { state.contentPaddingAsPaddingEdges },
+        onValueChange = { state.contentPaddingAsPaddingEdges = it },
+        edges = ScaffoldContentPaddingEdges,
+        expandedInitial = true,
+    )
+
     val surfaceStyleDemoControl =
         SurfaceStyleDemoControl(state = state.surfaceStyleDemoState, includeDisabledControls = false)
 
@@ -213,6 +236,7 @@ class ScaffoldDemoControl(
         topBarControl,
         floatingActionControl,
         navigationBarControl,
+        contentPaddingAsPaddingControls,
         surfaceStyleDemoControls,
     )
 }
