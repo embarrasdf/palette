@@ -1,5 +1,6 @@
 package com.embarrasdf.palette.app.demo.components.core
 
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -41,51 +42,54 @@ fun CoreComponentScreen(
         },
         modifier = modifier,
     ) { innerPadding ->
+        val demoModifier = Modifier
+            .padding(innerPadding)
+            .consumeWindowInsets(innerPadding)
         when (component) {
             CoreComponent.Button -> ButtonDemo(
-                modifier = Modifier.padding(innerPadding),
+                modifier = demoModifier,
             )
             CoreComponent.Checkbox -> CheckboxDemo(
-                modifier = Modifier.padding(innerPadding),
+                modifier = demoModifier,
             )
             CoreComponent.ChevronButton -> ChevronButtonDemo(
-                modifier = Modifier.padding(innerPadding),
+                modifier = demoModifier,
             )
             CoreComponent.ChevronIcon -> ChevronIconDemo(
-                modifier = Modifier.padding(innerPadding),
+                modifier = demoModifier,
             )
             CoreComponent.Divider -> DividerDemo(
-                modifier = Modifier.padding(innerPadding),
+                modifier = demoModifier,
             )
             CoreComponent.Icon -> IconDemo(
-                modifier = Modifier.padding(innerPadding),
+                modifier = demoModifier,
             )
             CoreComponent.IndeterminateProgressIndicator -> IndeterminateProgressIndicatorDemo(
-                modifier = Modifier.padding(innerPadding),
+                modifier = demoModifier,
             )
             CoreComponent.RevealToggle -> RevealToggleDemo(
-                modifier = Modifier.padding(innerPadding),
+                modifier = demoModifier,
             )
             CoreComponent.SecureTextField -> SecureTextFieldDemo(
-                modifier = Modifier.padding(innerPadding),
+                modifier = demoModifier,
             )
             CoreComponent.Slider -> SliderDemo(
-                modifier = Modifier.padding(innerPadding),
+                modifier = demoModifier,
             )
             CoreComponent.Surface -> SurfaceDemo(
-                modifier = Modifier.padding(innerPadding),
+                modifier = demoModifier,
             )
             CoreComponent.Text -> TextDemo(
-                modifier = Modifier.padding(innerPadding),
+                modifier = demoModifier,
             )
             CoreComponent.TextField -> TextFieldDemo(
-                modifier = Modifier.padding(innerPadding),
+                modifier = demoModifier,
             )
             CoreComponent.Toggle -> ToggleDemo(
-                modifier = Modifier.padding(innerPadding),
+                modifier = demoModifier,
             )
             CoreComponent.ToggleButton -> ToggleButtonDemo(
-                modifier = Modifier.padding(innerPadding),
+                modifier = demoModifier,
             )
         }
     }

@@ -70,14 +70,7 @@ fun Scaffold(
                 bottom = (navigationBarHeight + floatingActionHeight).toDp(),
             )
             val contentPlaceables = subcompose(ScaffoldComponents.Content) {
-                // The bars, and so the content padding, already cover the insets at the top and bottom of the window.
-                Box(
-                    modifier = Modifier
-                        .consumeWindowInsets(contentPadding),
-                    propagateMinConstraints = true,
-                ) {
-                    content(contentPadding)
-                }
+                content(contentPadding)
             }.fastMap { it.measure(constraints) }
 
             layout(constraints.maxWidth, constraints.maxHeight) {

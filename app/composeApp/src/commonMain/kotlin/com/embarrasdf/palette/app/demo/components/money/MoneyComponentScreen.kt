@@ -1,5 +1,6 @@
 package com.embarrasdf.palette.app.demo.components.money
 
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -26,9 +27,12 @@ fun MoneyComponentScreen(
         },
         modifier = modifier,
     ) { innerPadding ->
+        val demoModifier = Modifier
+            .padding(innerPadding)
+            .consumeWindowInsets(innerPadding)
         when (component) {
             MoneyComponent.CurrencyAmountField -> CurrencyAmountFieldDemo(
-                modifier = Modifier.padding(innerPadding),
+                modifier = demoModifier,
             )
         }
     }

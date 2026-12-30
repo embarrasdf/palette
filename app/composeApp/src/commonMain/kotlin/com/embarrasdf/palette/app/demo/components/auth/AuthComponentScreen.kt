@@ -1,5 +1,6 @@
 package com.embarrasdf.palette.app.demo.components.auth
 
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -28,15 +29,18 @@ fun AuthComponentScreen(
         },
         modifier = modifier,
     ) { innerPadding ->
+        val demoModifier = Modifier
+            .padding(innerPadding)
+            .consumeWindowInsets(innerPadding)
         when (component) {
             AuthComponent.Button -> AuthButtonDemo(
-                modifier = Modifier.padding(innerPadding),
+                modifier = demoModifier,
             )
             AuthComponent.LogInButton -> LogInButtonDemo(
-                modifier = Modifier.padding(innerPadding),
+                modifier = demoModifier,
             )
             AuthComponent.LogOutButton -> LogOutButtonDemo(
-                modifier = Modifier.padding(innerPadding),
+                modifier = demoModifier,
             )
         }
     }

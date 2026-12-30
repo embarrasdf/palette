@@ -1,5 +1,6 @@
 package com.embarrasdf.palette.app.demo.components.media
 
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -30,21 +31,24 @@ fun MediaComponentScreen(
         },
         modifier = modifier,
     ) { innerPadding ->
+        val demoModifier = Modifier
+            .padding(innerPadding)
+            .consumeWindowInsets(innerPadding)
         when (component) {
             MediaComponent.MediaControlBar -> MediaControlBarDemo(
-                modifier = Modifier.padding(innerPadding),
+                modifier = demoModifier,
             )
             MediaComponent.MediaControlSheet -> MediaControlSheetDemo(
-                modifier = Modifier.padding(innerPadding),
+                modifier = demoModifier,
             )
             MediaComponent.MediaItemArtwork -> MediaItemArtworkDemo(
-                modifier = Modifier.padding(innerPadding),
+                modifier = demoModifier,
             )
             MediaComponent.PlayPauseButton -> PlayPauseButtonDemo(
-                modifier = Modifier.padding(innerPadding),
+                modifier = demoModifier,
             )
             MediaComponent.SkipButton -> SkipButtonDemo(
-                modifier = Modifier.padding(innerPadding),
+                modifier = demoModifier,
             )
         }
     }

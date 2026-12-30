@@ -1,5 +1,6 @@
 package com.embarrasdf.palette.app.demo.components.color
 
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -28,15 +29,18 @@ fun ColorComponentScreen(
         },
         modifier = modifier,
     ) { innerPadding ->
+        val demoModifier = Modifier
+            .padding(innerPadding)
+            .consumeWindowInsets(innerPadding)
         when (component) {
             ColorComponent.ColorDisplay -> ColorDisplayDemo(
-                modifier = Modifier.padding(innerPadding),
+                modifier = demoModifier,
             )
             ColorComponent.ColorPicker -> ColorPickerDemo(
-                modifier = Modifier.padding(innerPadding),
+                modifier = demoModifier,
             )
             ColorComponent.ColorPickerDialogContent -> ColorPickerDialogContentDemo(
-                modifier = Modifier.padding(innerPadding),
+                modifier = demoModifier,
             )
         }
     }
