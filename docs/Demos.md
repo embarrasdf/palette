@@ -89,5 +89,5 @@ reuse that demo's State and Control rather than redeclaring their properties and
   column is for the component's own style properties.
 - A demo SHOULD have a control for every property of its component's style, its own or through a child demo,
   except an `Indication`, which comes from the theme.
-- Reusable control helpers (e.g. `paddingValuesControls`, `enumControl`) SHOULD be used instead of
+- Reusable control helpers (e.g. `paddingValuesControls`, `paddingEdgesControls`, `enumControl`) SHOULD be used instead of
   re-building the same control shape inline.
