@@ -456,6 +456,7 @@ PLcom/embarrasdf/palette/components/demo/control/ColorControlKt;->ColorControl$l
 PLcom/embarrasdf/palette/components/demo/control/ColorControlKt;->ColorControl$lambda$2(Landroidx/compose/runtime/MutableState;)Z
 PLcom/embarrasdf/palette/components/demo/control/ColorControlKt;->ColorControl$lambda$4$1(Lcom/embarrasdf/palette/components/demo/control/ColorControlStyle;Landroidx/compose/runtime/State;Landroidx/compose/foundation/layout/RowScope;Landroidx/compose/foundation/layout/PaddingValues;Landroidx/compose/runtime/Composer;I)Lkotlin/Unit;
 PLcom/embarrasdf/palette/components/demo/control/ColorControlKt;->ColorControl(Lcom/embarrasdf/palette/components/demo/control/Control$Color;Landroidx/compose/ui/Modifier;Lcom/embarrasdf/palette/components/demo/control/ColorControlStyle;Landroidx/compose/runtime/Composer;II)V
+PLcom/embarrasdf/palette/components/demo/control/ColorControlKt;->toLabel-8_81llA(J)Ljava/lang/String;
 PLcom/embarrasdf/palette/components/demo/control/ColorControlKt$$ExternalSyntheticLambda0;-><init>(Landroidx/compose/runtime/MutableState;)V
 PLcom/embarrasdf/palette/components/demo/control/ColorControlKt$$ExternalSyntheticLambda1;-><init>(Lcom/embarrasdf/palette/components/demo/control/ColorControlStyle;Landroidx/compose/runtime/State;)V
 PLcom/embarrasdf/palette/components/demo/control/ColorControlKt$$ExternalSyntheticLambda1;->invoke(Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
@@ -928,7 +929,7 @@ PLcom/embarrasdf/palette/components/demo/core/ShapeTypeDemoState;->getShape()Lco
 PLcom/embarrasdf/palette/components/demo/core/ShapeTypeDemoState;->getType()Lcom/embarrasdf/palette/components/core/ShapeType;
 PLcom/embarrasdf/palette/components/demo/core/SurfaceDemoKt;-><clinit>()V
 PLcom/embarrasdf/palette/components/demo/core/SurfaceDemoKt;->BorderStyleDemoStateSaver$lambda$0(Landroidx/compose/runtime/saveable/SaverScope;Lcom/embarrasdf/palette/components/demo/core/BorderStyleDemoState;)Ljava/util/Map;
-HPLcom/embarrasdf/palette/components/demo/core/SurfaceDemoKt;->SurfaceStyleDemoStateSaver$lambda$0(Landroidx/compose/runtime/saveable/SaverScope;Lcom/embarrasdf/palette/components/demo/core/SurfaceStyleDemoState;)Ljava/util/Map;
+PLcom/embarrasdf/palette/components/demo/core/SurfaceDemoKt;->SurfaceStyleDemoStateSaver$lambda$0(Landroidx/compose/runtime/saveable/SaverScope;Lcom/embarrasdf/palette/components/demo/core/SurfaceStyleDemoState;)Ljava/util/Map;
 PLcom/embarrasdf/palette/components/demo/core/SurfaceDemoKt;->getBorderStyleDemoStateSaver()Landroidx/compose/runtime/saveable/Saver;
 PLcom/embarrasdf/palette/components/demo/core/SurfaceDemoKt;->getSurfaceStyleDemoStateSaver()Landroidx/compose/runtime/saveable/Saver;
 PLcom/embarrasdf/palette/components/demo/core/SurfaceDemoKt$$ExternalSyntheticLambda10;-><init>()V
@@ -1641,7 +1642,7 @@ PLcom/embarrasdf/palette/theme/semantic/layout/EdgeSlotTokenSetKt;->toEdgeSlotSt
 PLcom/embarrasdf/palette/theme/semantic/layout/InlineSlots;-><init>(Lcom/embarrasdf/palette/components/layout/EdgeSlotStyle;)V
 PLcom/embarrasdf/palette/theme/semantic/layout/InlineSlots;->get(Lcom/embarrasdf/palette/theme/semantic/layout/InlineSlotToken;)Lcom/embarrasdf/palette/components/layout/EdgeSlotStyle;
 PLcom/embarrasdf/palette/theme/semantic/layout/SemanticLayoutKt;->resolve$edgeSlot(Lcom/embarrasdf/palette/theme/semantic/layout/SemanticLayout;Lcom/embarrasdf/palette/theme/semantic/spacing/Spacing;Lcom/embarrasdf/palette/theme/semantic/layout/EdgeSlotToken;)Lcom/embarrasdf/palette/components/layout/EdgeSlotStyle;
-PLcom/embarrasdf/palette/theme/semantic/layout/StackedSlots;-><init>(Lcom/embarrasdf/palette/components/layout/EdgeSlotStyle;)V
+PLcom/embarrasdf/palette/theme/semantic/layout/StackedSlots;-><init>(Lcom/embarrasdf/palette/components/layout/EdgeSlotStyle;Lcom/embarrasdf/palette/components/layout/EdgeSlotStyle;)V
 PLcom/embarrasdf/palette/theme/semantic/layout/StackedSlots;->get(Lcom/embarrasdf/palette/theme/semantic/layout/StackedSlotToken;)Lcom/embarrasdf/palette/components/layout/EdgeSlotStyle;
 HSPLcom/embarrasdf/palette/theme/semantic/shape/ShapeTokenKt;->toShape(Lcom/embarrasdf/palette/theme/semantic/shape/ShapeToken;Landroidx/compose/runtime/Composer;I)Lcom/embarrasdf/palette/components/core/Shape;
 HSPLcom/embarrasdf/palette/theme/semantic/shape/ShapeTokenKt;->toShape(Lcom/embarrasdf/palette/theme/semantic/shape/ShapeToken;Lcom/embarrasdf/palette/theme/semantic/shape/ShapeScheme;Ljava/util/Map;)Lcom/embarrasdf/palette/components/core/Shape;
