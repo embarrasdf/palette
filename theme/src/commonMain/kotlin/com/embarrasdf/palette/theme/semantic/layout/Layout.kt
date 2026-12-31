@@ -29,8 +29,10 @@ data class InlineSlots(
 /** Resolved [StackedSlotToken]s. */
 data class StackedSlots(
     val default: EdgeSlotStyle,
+    val label: EdgeSlotStyle,
 ) {
     operator fun get(token: StackedSlotToken): EdgeSlotStyle = when (token) {
         StackedSlotToken.Default -> default
+        StackedSlotToken.Label -> label
     }
 }

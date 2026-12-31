@@ -25,6 +25,7 @@ import com.embarrasdf.palette.components.demo.core.TextStyleDemoStateSaver
 import com.embarrasdf.palette.components.demo.util.rememberThemedSaveable
 import com.embarrasdf.palette.components.layout.BoxWithLabel
 import com.embarrasdf.palette.components.layout.BoxWithLabelStyle
+import com.embarrasdf.palette.components.layout.Edge
 import com.embarrasdf.palette.components.util.ColorSaver
 import com.embarrasdf.palette.components.util.PaddingValuesSaver
 import com.embarrasdf.palette.components.util.mapSaverSafe
@@ -60,7 +61,7 @@ fun DemoScope.BoxWithLabelDemo(
     BoxWithLabel(
         label = state.label.text.toString(),
         style = BoxWithLabelStyle(
-            spacing = state.spacing,
+            labelPlacement = state.labelPlacementState.placement,
             labelPadding = state.labelPadding,
             labelStyle = state.labelStyleDemoState.textStyle,
             borderColor = state.borderColor,
@@ -78,10 +79,10 @@ fun rememberBoxWithLabelDemoState(
     styleInitial: BoxWithLabelStyle = PaletteTheme.component.layout.boxWithLabel,
 ): BoxWithLabelDemoState = rememberThemedSaveable(saver = BoxWithLabelDemoStateSaver) {
     BoxWithLabelDemoState(
-        spacingInitial = styleInitial.spacing,
         labelPaddingInitial = styleInitial.labelPadding,
         borderWidthInitial = styleInitial.borderWidth,
         borderColorInitial = styleInitial.borderColor,
+        labelPlacementState = EdgePlacementDemoState(styleInitial.labelPlacement),
         labelStyleDemoState = TextStyleDemoState(textStyleInitial = styleInitial.labelStyle),
     )
 }
@@ -89,14 +90,12 @@ fun rememberBoxWithLabelDemoState(
 @Stable
 class BoxWithLabelDemoState(
     val label: TextFieldState = TextFieldState("Label"),
-    spacingInitial: Dp = 8.dp,
     labelPaddingInitial: PaddingValues = PaddingValues(),
     borderWidthInitial: Dp = 1.dp,
     borderColorInitial: Color = Color.Unspecified,
+    val labelPlacementState: EdgePlacementDemoState = EdgePlacementDemoState(edgeInitial = Edge.Top),
     val labelStyleDemoState: TextStyleDemoState = TextStyleDemoState(),
 ) {
-    var spacing by mutableStateOf(spacingInitial)
-        internal set
     var labelPadding by mutableStateOf(labelPaddingInitial)
         internal set
     var borderWidth by mutableStateOf(borderWidthInitial)
@@ -106,20 +105,24 @@ class BoxWithLabelDemoState(
 }
 
 private const val LabelKey = "label"
-private const val SpacingKey = "spacing"
 private const val LabelPaddingKey = "labelPadding"
 private const val BorderWidthKey = "borderWidth"
 private const val BorderColorKey = "borderColor"
+private const val LabelPlacementStateKey = "labelPlacementState"
 private const val LabelStyleDemoStateKey = "labelStyleDemoState"
 
 val BoxWithLabelDemoStateSaver = mapSaverSafe(
     save = { value ->
         mapOf(
             LabelKey to save(value = value.label, saver = TextFieldState.Saver, scope = this),
-            SpacingKey to value.spacing.value,
             LabelPaddingKey to save(value = value.labelPadding, saver = PaddingValuesSaver, scope = this),
             BorderWidthKey to value.borderWidth.value,
             BorderColorKey to save(value = value.borderColor, saver = ColorSaver, scope = this),
+            LabelPlacementStateKey to save(
+                value = value.labelPlacementState,
+                saver = EdgePlacementDemoStateSaver,
+                scope = this,
+            ),
             LabelStyleDemoStateKey to save(
                 value = value.labelStyleDemoState,
                 saver = TextStyleDemoStateSaver,
@@ -130,10 +133,10 @@ val BoxWithLabelDemoStateSaver = mapSaverSafe(
     restore = { map ->
         BoxWithLabelDemoState(
             label = map.requireRestore(key = LabelKey, saver = TextFieldState.Saver),
-            spacingInitial = (map[SpacingKey] as Float).dp,
             labelPaddingInitial = map.requireRestore(key = LabelPaddingKey, saver = PaddingValuesSaver),
             borderWidthInitial = (map[BorderWidthKey] as Float).dp,
             borderColorInitial = map.requireRestore(key = BorderColorKey, saver = ColorSaver),
+            labelPlacementState = map.requireRestore(key = LabelPlacementStateKey, saver = EdgePlacementDemoStateSaver),
             labelStyleDemoState = map.requireRestore(key = LabelStyleDemoStateKey, saver = TextStyleDemoStateSaver),
         )
     },
@@ -151,13 +154,6 @@ class BoxWithLabelDemoControl(
     val labelControl = Control.TextField(
         name = "Label",
         textFieldState = state.label,
-    )
-
-    val spacingControl = Control.Slider(
-        name = "Spacing",
-        value = { state.spacing.value },
-        onValueChange = { state.spacing = it.dp },
-        valueRange = { 0f..48f },
     )
 
     val labelPaddingControl = paddingValuesControls(
@@ -179,6 +175,15 @@ class BoxWithLabelDemoControl(
         onColorChange = { state.borderColor = it },
     )
 
+    val labelPlacementDemoControl = EdgePlacementDemoControl(state.labelPlacementState)
+
+    val labelPlacementControls = Control.ControlColumn(
+        name = "Label placement",
+        indent = true,
+        expandedInitial = true,
+        controls = { labelPlacementDemoControl.controls },
+    )
+
     val labelStyleDemoControl = TextStyleDemoControl(state = state.labelStyleDemoState)
 
     val labelStyleDemoControls = Control.ControlColumn(
@@ -193,7 +198,6 @@ class BoxWithLabelDemoControl(
         expandedInitial = true,
         controls = {
             persistentListOf(
-                spacingControl,
                 labelPaddingControl,
                 borderWidthControl,
                 borderColorControl,
@@ -204,6 +208,7 @@ class BoxWithLabelDemoControl(
     val controls: PersistentList<Control> = persistentListOf(
         labelControl,
         styleControls,
+        labelPlacementControls,
         labelStyleDemoControls,
     )
 }

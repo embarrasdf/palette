@@ -27,7 +27,6 @@ import com.embarrasdf.palette.components.demo.control.enumControl
 import com.embarrasdf.palette.components.demo.layout.EdgePlacementDemoControl
 import com.embarrasdf.palette.components.demo.layout.EdgePlacementDemoState
 import com.embarrasdf.palette.components.demo.layout.EdgePlacementDemoStateSaver
-import com.embarrasdf.palette.components.demo.layout.EdgeSlotDemoState
 import com.embarrasdf.palette.components.demo.util.rememberThemedSaveable
 import com.embarrasdf.palette.components.util.mapSaverSafe
 import com.embarrasdf.palette.components.util.requireRestore
@@ -114,10 +113,7 @@ fun rememberSecureTextFieldDemoState(
         textFieldStyleDemoState = TextFieldStyleDemoState(styleInitial = style.textFieldStyle),
         revealToggleDemoState = RevealToggleDemoState(style.revealToggleStyle),
         obfuscationCharacterInitial = style.obfuscationCharacter,
-        revealTogglePlacementState = EdgePlacementDemoState(
-            edgeInitial = style.revealTogglePlacement.edge,
-            slot = EdgeSlotDemoState(style.revealTogglePlacement.slotStyle),
-        ),
+        revealTogglePlacementState = EdgePlacementDemoState(style.revealTogglePlacement),
     )
 }
 
