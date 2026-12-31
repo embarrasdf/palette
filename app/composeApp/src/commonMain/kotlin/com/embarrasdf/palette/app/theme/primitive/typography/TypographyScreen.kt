@@ -58,6 +58,7 @@ fun TypographyScreen(
             TextDemo(
                 state = state.textDemoState,
                 control = control.textDemoControl,
+                modifier = Modifier.padding(vertical = PaletteTheme.semantic.dimension.spacing.medium),
             )
         }
     }

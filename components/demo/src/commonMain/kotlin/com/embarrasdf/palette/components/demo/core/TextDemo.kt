@@ -50,6 +50,7 @@ fun TextDemo(
         TextDemo(
             state = state,
             control = control,
+            modifier = Modifier.padding(vertical = PaletteTheme.semantic.dimension.spacing.medium),
         )
     }
 }
@@ -94,7 +95,6 @@ fun DemoScope.TextDemo(
         modifier = modifier
             .align(Alignment.Center)
             .width(state.width)
-            .padding(vertical = PaletteTheme.semantic.dimension.spacing.medium)
             .then(
                 if (state.showBorder) {
                     Modifier.border(
