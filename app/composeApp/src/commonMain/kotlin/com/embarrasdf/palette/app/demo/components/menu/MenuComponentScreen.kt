@@ -1,5 +1,6 @@
 package com.embarrasdf.palette.app.demo.components.menu
 
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -26,12 +27,15 @@ fun MenuComponentScreen(
         },
         modifier = modifier,
     ) { innerPadding ->
+        val demoModifier = Modifier
+            .padding(innerPadding)
+            .consumeWindowInsets(innerPadding)
         when (component) {
             MenuComponent.ContextMenu -> ContextMenuDemo(
-                modifier = Modifier.padding(innerPadding),
+                modifier = demoModifier,
             )
             MenuComponent.DropdownMenu -> DropdownMenuDemo(
-                modifier = Modifier.padding(innerPadding),
+                modifier = demoModifier,
             )
         }
     }

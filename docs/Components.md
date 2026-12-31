@@ -188,8 +188,10 @@ Each component group is wired into the demo app under
 
 - A `<Group>ComponentScreen(component, onNavigateUp, onThemeClick)` composable MUST render a
   `Scaffold` with a `DemoTopBar` (title from the component, `onNavigateUp`, `onThemeClick`) and, in
-  the content slot, a `when (component)` that dispatches to each `<Component>Demo(modifier =
-  Modifier.padding(innerPadding))`.
+  the content slot, a `when (component)` that dispatches to each `<Component>Demo(modifier = …)`. The
+  modifier MUST apply both `padding(innerPadding)` and `consumeWindowInsets(innerPadding)`: `Scaffold`
+  leaves it to its content to say which system bars its padding covers, and without that a bar inside
+  the demo pads for them again.
 
 ### Navigation
 

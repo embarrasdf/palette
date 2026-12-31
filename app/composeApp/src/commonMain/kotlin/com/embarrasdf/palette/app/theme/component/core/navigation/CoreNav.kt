@@ -4,7 +4,6 @@ import androidx.navigation3.runtime.EntryProviderScope
 import com.embarrasdf.palette.app.navigation.catalogEntry
 import com.embarrasdf.palette.app.theme.component.core.BorderStyleScreen
 import com.embarrasdf.palette.app.theme.component.core.ButtonStyleScreen
-import com.embarrasdf.palette.app.theme.component.core.CoreStyleItem
 import com.embarrasdf.palette.app.theme.component.core.SecureTextFieldStyleScreen
 import com.embarrasdf.palette.app.theme.component.core.SurfaceStyleScreen
 import com.embarrasdf.palette.app.theme.component.core.TextFieldStyleScreen

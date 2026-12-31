@@ -1,5 +1,6 @@
 package com.embarrasdf.palette.app.demo.components.layout
 
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -37,42 +38,45 @@ fun LayoutComponentScreen(
         },
         modifier = modifier,
     ) { innerPadding ->
+        val demoModifier = Modifier
+            .padding(innerPadding)
+            .consumeWindowInsets(innerPadding)
         when (component) {
             LayoutComponent.BoxWithLabel -> BoxWithLabelDemo(
-                modifier = Modifier.padding(innerPadding),
+                modifier = demoModifier,
             )
             LayoutComponent.Catalog -> CatalogDemo(
-                modifier = Modifier.padding(innerPadding),
+                modifier = demoModifier,
             )
             LayoutComponent.ConfirmCancelButtonRow -> ConfirmCancelButtonRowDemo(
-                modifier = Modifier.padding(innerPadding),
+                modifier = demoModifier,
             )
             LayoutComponent.DeleteConfirmationDialogContent -> DeleteConfirmationDialogContentDemo(
-                modifier = Modifier.padding(innerPadding),
+                modifier = demoModifier,
             )
             LayoutComponent.DialogContent -> DialogContentDemo(
-                modifier = Modifier.padding(innerPadding),
+                modifier = demoModifier,
             )
             LayoutComponent.EdgeLayout -> EdgeLayoutDemo(
-                modifier = Modifier.padding(innerPadding),
+                modifier = demoModifier,
             )
             LayoutComponent.ErrorDialogContent -> ErrorDialogContentDemo(
-                modifier = Modifier.padding(innerPadding),
+                modifier = demoModifier,
             )
             LayoutComponent.FloatingAction -> FloatingActionDemo(
-                modifier = Modifier.padding(innerPadding),
+                modifier = demoModifier,
             )
             LayoutComponent.IndeterminateProgressDialogContent -> IndeterminateProgressDialogContentDemo(
-                modifier = Modifier.padding(innerPadding),
+                modifier = demoModifier,
             )
             LayoutComponent.PeekSheet -> PeekSheetDemo(
-                modifier = Modifier.padding(innerPadding),
+                modifier = demoModifier,
             )
             LayoutComponent.Scaffold -> ScaffoldDemo(
-                modifier = Modifier.padding(innerPadding),
+                modifier = demoModifier,
             )
             LayoutComponent.TopBar -> TopBarDemo(
-                modifier = Modifier.padding(innerPadding),
+                modifier = demoModifier,
             )
         }
     }
