@@ -20,12 +20,13 @@ import com.embarrasdf.palette.components.color.ColorPickerControlsStyle
 import com.embarrasdf.palette.components.color.ColorPickerStyle
 import com.embarrasdf.palette.components.demo.DemoScope
 import com.embarrasdf.palette.components.demo.control.Control
-import com.embarrasdf.palette.components.demo.core.SliderStyleDemoControl
+import com.embarrasdf.palette.components.demo.control.buildDemoControls
 import com.embarrasdf.palette.components.demo.core.SliderStyleDemoState
 import com.embarrasdf.palette.components.demo.core.SliderStyleDemoStateSaver
 import com.embarrasdf.palette.components.demo.core.TextStyleDemoControl
 import com.embarrasdf.palette.components.demo.core.TextStyleDemoState
 import com.embarrasdf.palette.components.demo.core.TextStyleDemoStateSaver
+import com.embarrasdf.palette.components.demo.core.sliderStyleDemoControls
 import com.embarrasdf.palette.components.demo.util.rememberThemedSaveable
 import com.embarrasdf.palette.components.util.ColorSaver
 import com.embarrasdf.palette.components.util.mapSaverSafe
@@ -229,15 +230,17 @@ class ColorPickerDemoControl(
         controls = { labelStyleDemoControl.controls },
     )
 
-    val sliderStyleDemoControl = SliderStyleDemoControl(
-        state = state.sliderStyleDemoState,
-        includeDisabledControls = includeEnabledControl,
-    )
-
     val sliderStyleDemoControls = Control.ControlColumn(
         name = "Slider",
         indent = true,
-        controls = { sliderStyleDemoControl.controls },
+        controls = {
+            buildDemoControls {
+                sliderStyleDemoControls(
+                    state = state.sliderStyleDemoState,
+                    includeDisabledControls = includeEnabledControl,
+                )
+            }
+        },
     )
 
     val styleControls = Control.ControlColumn(

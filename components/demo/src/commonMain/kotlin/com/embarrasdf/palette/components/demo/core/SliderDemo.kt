@@ -1,18 +1,10 @@
 package com.embarrasdf.palette.components.demo.core
 
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Stable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableFloatStateOf
-import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.embarrasdf.palette.components.core.RangeSlider
@@ -21,52 +13,43 @@ import com.embarrasdf.palette.components.core.Slider
 import com.embarrasdf.palette.components.core.SliderColors
 import com.embarrasdf.palette.components.core.SliderSizes
 import com.embarrasdf.palette.components.core.SliderStyle
-import com.embarrasdf.palette.components.demo.DemoScope
 import com.embarrasdf.palette.components.demo.control.Control
-import com.embarrasdf.palette.components.demo.control.enumControl
-import com.embarrasdf.palette.components.demo.util.rememberThemedSaveable
-import com.embarrasdf.palette.components.util.ColorSaver
-import com.embarrasdf.palette.components.util.mapSaverSafe
-import com.embarrasdf.palette.components.util.requireRestore
-import com.embarrasdf.palette.components.util.save
+import com.embarrasdf.palette.components.demo.control.DemoControlsBuilder
+import com.embarrasdf.palette.components.demo.state.DemoSavers
+import com.embarrasdf.palette.components.demo.state.DemoState
+import com.embarrasdf.palette.components.demo.state.demoStateSaver
+import com.embarrasdf.palette.components.demo.state.rememberDemoState
 import com.embarrasdf.palette.theme.PaletteTheme
-import com.embarrasdf.palette.theme.components.demo.Demo
-import kotlinx.collections.immutable.PersistentList
-import kotlinx.collections.immutable.persistentListOf
-import kotlinx.collections.immutable.toPersistentList
-import kotlin.math.roundToInt
+import com.embarrasdf.palette.theme.components.demo.demo
 
-enum class SliderType {
-    Continuous,
-    Range,
-}
-
-enum class StepMode {
-    Uniform,
-    Custom,
-}
-
-@Composable
-fun SliderDemo(
-    modifier: Modifier = Modifier,
-    state: SliderDemoState = rememberSliderDemoState(),
-    control: SliderDemoControl = rememberSliderDemoControl(state),
-) {
-    Demo(
-        controls = control.controls,
-        modifier = modifier.fillMaxSize(),
-    ) {
-        SliderDemo(
-            state = state,
-        )
-    }
-}
-
-@Composable
-fun DemoScope.SliderDemo(
-    modifier: Modifier = Modifier,
-    state: SliderDemoState = rememberSliderDemoState(),
-) {
+val SliderDemo = demo(
+    name = "Slider",
+    rememberState = { rememberSliderDemoState() },
+    controls = { state ->
+        dropdown(state::sliderType, name = "Type")
+        toggle(state::enabled)
+        group("Style", expanded = true) {
+            when (state.sliderType) {
+                SliderType.Continuous -> sliderStyleDemoControls(state.sliderStyleDemoState)
+                SliderType.Range -> sliderStyleDemoControls(state.rangeSliderStyleDemoState)
+            }
+        }
+        group("Steps") {
+            dropdown(state::stepMode)
+            when (state.stepMode) {
+                StepMode.Uniform -> slider(state::steps, range = 0..9, stepIncrement = 1)
+                StepMode.Custom -> list(
+                    property = state::snapValues,
+                    newItem = { 0.5f },
+                    name = "Steps",
+                    addButtonText = "Add Point",
+                ) { item, onChange ->
+                    Control.Slider(name = "Value", value = { item }, onValueChange = onChange)
+                }
+            }
+        }
+    },
+) { state, modifier ->
     val sliderModifier = modifier
         .fillMaxWidth()
         .align(Alignment.Center)
@@ -118,113 +101,51 @@ fun DemoScope.SliderDemo(
     }
 }
 
+enum class SliderType {
+    Continuous,
+    Range,
+}
+
+enum class StepMode {
+    Uniform,
+    Custom,
+}
+
 @Composable
 fun rememberSliderDemoState(
     sliderStyleInitial: SliderStyle = PaletteTheme.component.core.slider,
     rangeSliderStyleInitial: RangeSliderStyle = PaletteTheme.component.core.rangeSlider,
-): SliderDemoState = rememberThemedSaveable(saver = SliderDemoStateSaver) {
+): SliderDemoState = rememberDemoState {
     SliderDemoState(
-        sliderStyleDemoState = SliderStyleDemoState(sliderStyleInitial),
-        rangeSliderStyleDemoState = SliderStyleDemoState(rangeSliderStyleInitial),
+        sliderStyleInitial = sliderStyleInitial,
+        rangeSliderStyleInitial = rangeSliderStyleInitial,
     )
 }
 
-private val DefaultSnapValues = listOf(0f, 0.25f, 0.5f, 0.75f, 1f)
-
 @Stable
 class SliderDemoState(
-    sliderTypeInitial: SliderType = SliderType.Continuous,
-    valueInitial: Float = 0.5f,
-    rangeStartInitial: Float = 0.25f,
-    rangeEndInitial: Float = 0.75f,
-    stepsInitial: Int = 0,
-    enabledInitial: Boolean = true,
-    stepModeInitial: StepMode = StepMode.Uniform,
-    snapValuesInitial: List<Float> = DefaultSnapValues,
-    val sliderStyleDemoState: SliderStyleDemoState = SliderStyleDemoState(),
-    val rangeSliderStyleDemoState: SliderStyleDemoState = SliderStyleDemoState(),
-) {
-    var sliderType by mutableStateOf(sliderTypeInitial)
+    sliderStyleInitial: SliderStyle = SliderStyle(),
+    rangeSliderStyleInitial: RangeSliderStyle = RangeSliderStyle(),
+) : DemoState() {
+    var sliderType by saveable(SliderType.Continuous)
         internal set
-    var value by mutableFloatStateOf(valueInitial)
+    var value by saveable(0.5f)
         internal set
-    var rangeStart by mutableFloatStateOf(rangeStartInitial)
+    var rangeStart by saveable(0.25f)
         internal set
-    var rangeEnd by mutableFloatStateOf(rangeEndInitial)
+    var rangeEnd by saveable(0.75f)
         internal set
-    var steps by mutableIntStateOf(stepsInitial)
+    var steps by saveable(0)
         internal set
-    var enabled by mutableStateOf(enabledInitial)
+    var enabled by saveable(true)
         internal set
-    var stepMode by mutableStateOf(stepModeInitial)
+    var stepMode by saveable(StepMode.Uniform)
         internal set
-    var snapValues by mutableStateOf(snapValuesInitial)
+    var snapValues by saveable(initial = listOf(0f, 0.25f, 0.5f, 0.75f, 1f), saver = DemoSavers.FloatList)
         internal set
+    val sliderStyleDemoState by child(SliderStyleDemoState(sliderStyleInitial))
+    val rangeSliderStyleDemoState by child(SliderStyleDemoState(rangeSliderStyleInitial))
 }
-
-private const val SliderTypeKey = "sliderType"
-private const val ValueKey = "value"
-private const val RangeStartKey = "rangeStart"
-private const val RangeEndKey = "rangeEnd"
-private const val StepsKey = "steps"
-private const val EnabledKey = "enabled"
-private const val StepModeKey = "stepMode"
-private const val SnapValuesKey = "snapValues"
-private const val SliderStyleDemoStateKey = "sliderStyleDemoState"
-private const val RangeSliderStyleDemoStateKey = "rangeSliderStyleDemoState"
-
-val SliderDemoStateSaver = mapSaverSafe(
-    save = { value ->
-        mapOf(
-            SliderTypeKey to value.sliderType.name,
-            ValueKey to value.value,
-            RangeStartKey to value.rangeStart,
-            RangeEndKey to value.rangeEnd,
-            StepsKey to value.steps,
-            EnabledKey to value.enabled,
-            StepModeKey to value.stepMode.name,
-            SnapValuesKey to value.snapValues.joinToString(","),
-            SliderStyleDemoStateKey to save(
-                value = value.sliderStyleDemoState,
-                saver = SliderStyleDemoStateSaver,
-                scope = this,
-            ),
-            RangeSliderStyleDemoStateKey to save(
-                value = value.rangeSliderStyleDemoState,
-                saver = SliderStyleDemoStateSaver,
-                scope = this,
-            ),
-        )
-    },
-    restore = { map ->
-        SliderDemoState(
-            sliderTypeInitial = runCatching {
-                SliderType.valueOf(map[SliderTypeKey] as String)
-            }.getOrDefault(SliderType.Continuous),
-            valueInitial = map[ValueKey] as Float,
-            rangeStartInitial = map[RangeStartKey] as Float,
-            rangeEndInitial = map[RangeEndKey] as Float,
-            stepsInitial = map[StepsKey] as Int,
-            enabledInitial = map[EnabledKey] as Boolean,
-            stepModeInitial = runCatching {
-                StepMode.valueOf(map[StepModeKey] as String)
-            }.getOrDefault(StepMode.Uniform),
-            snapValuesInitial = runCatching {
-                (map[SnapValuesKey] as String)
-                    .split(",")
-                    .map { it.toFloat() }
-            }.getOrDefault(DefaultSnapValues),
-            sliderStyleDemoState = map.requireRestore(
-                key = SliderStyleDemoStateKey,
-                saver = SliderStyleDemoStateSaver,
-            ),
-            rangeSliderStyleDemoState = map.requireRestore(
-                key = RangeSliderStyleDemoStateKey,
-                saver = SliderStyleDemoStateSaver,
-            ),
-        )
-    },
-)
 
 /** The editable values of a [SliderStyle] or [RangeSliderStyle], which have the same properties. */
 @Stable
@@ -232,13 +153,44 @@ class SliderStyleDemoState(
     colorsInitial: SliderColors = SliderColors(),
     sizesInitial: SliderSizes = SliderSizes(),
     disabledContentAlphaInitial: Float = 1f,
-) {
-    var colors by mutableStateOf(colorsInitial)
+) : DemoState() {
+    var trackColor by saveable(colorsInitial.trackColor)
         internal set
-    var sizes by mutableStateOf(sizesInitial)
+    var thumbColor by saveable(colorsInitial.thumbColor)
         internal set
-    var disabledContentAlpha by mutableFloatStateOf(disabledContentAlphaInitial)
+    var thumbPointColor by saveable(colorsInitial.thumbPointColor)
         internal set
+    var thumbBackgroundColor by saveable(colorsInitial.thumbBackgroundColor)
+        internal set
+    var trackHeight by saveable(sizesInitial.trackHeight)
+        internal set
+    var tickRadius by saveable(sizesInitial.tickRadius)
+        internal set
+    var thumbSize by saveable(sizesInitial.thumbSize)
+        internal set
+    var thumbBorderWidth by saveable(sizesInitial.thumbBorderWidth)
+        internal set
+    var thumbPointSize by saveable(sizesInitial.thumbPointSize)
+        internal set
+    var disabledContentAlpha by saveable(disabledContentAlphaInitial)
+        internal set
+
+    private val colors: SliderColors
+        get() = SliderColors(
+            trackColor = trackColor,
+            thumbColor = thumbColor,
+            thumbPointColor = thumbPointColor,
+            thumbBackgroundColor = thumbBackgroundColor,
+        )
+
+    private val sizes: SliderSizes
+        get() = SliderSizes(
+            trackHeight = trackHeight,
+            tickRadius = tickRadius,
+            thumbSize = thumbSize,
+            thumbBorderWidth = thumbBorderWidth,
+            thumbPointSize = thumbPointSize,
+        )
 
     val sliderStyle: SliderStyle
         get() = SliderStyle(colors = colors, sizes = sizes, disabledContentAlpha = disabledContentAlpha)
@@ -263,248 +215,27 @@ class SliderStyleDemoState(
     )
 }
 
-private const val TrackColorKey = "trackColor"
-private const val ThumbColorKey = "thumbColor"
-private const val ThumbPointColorKey = "thumbPointColor"
-private const val ThumbBackgroundColorKey = "thumbBackgroundColor"
-private const val TrackHeightKey = "trackHeight"
-private const val TickRadiusKey = "tickRadius"
-private const val ThumbSizeKey = "thumbSize"
-private const val ThumbBorderWidthKey = "thumbBorderWidth"
-private const val ThumbPointSizeKey = "thumbPointSize"
-private const val DisabledContentAlphaKey = "disabledContentAlpha"
-
-val SliderStyleDemoStateSaver = mapSaverSafe(
-    save = { value ->
-        mapOf(
-            TrackColorKey to save(value = value.colors.trackColor, saver = ColorSaver, scope = this),
-            ThumbColorKey to save(value = value.colors.thumbColor, saver = ColorSaver, scope = this),
-            ThumbPointColorKey to save(value = value.colors.thumbPointColor, saver = ColorSaver, scope = this),
-            ThumbBackgroundColorKey to save(
-                value = value.colors.thumbBackgroundColor,
-                saver = ColorSaver,
-                scope = this,
-            ),
-            TrackHeightKey to value.sizes.trackHeight.value,
-            TickRadiusKey to value.sizes.tickRadius.value,
-            ThumbSizeKey to value.sizes.thumbSize.value,
-            ThumbBorderWidthKey to value.sizes.thumbBorderWidth.value,
-            ThumbPointSizeKey to value.sizes.thumbPointSize.value,
-            DisabledContentAlphaKey to value.disabledContentAlpha,
-        )
-    },
-    restore = { map ->
-        SliderStyleDemoState(
-            colorsInitial = SliderColors(
-                trackColor = map.requireRestore(key = TrackColorKey, saver = ColorSaver),
-                thumbColor = map.requireRestore(key = ThumbColorKey, saver = ColorSaver),
-                thumbPointColor = map.requireRestore(key = ThumbPointColorKey, saver = ColorSaver),
-                thumbBackgroundColor = map.requireRestore(key = ThumbBackgroundColorKey, saver = ColorSaver),
-            ),
-            sizesInitial = SliderSizes(
-                trackHeight = (map[TrackHeightKey] as Float).dp,
-                tickRadius = (map[TickRadiusKey] as Float).dp,
-                thumbSize = (map[ThumbSizeKey] as Float).dp,
-                thumbBorderWidth = (map[ThumbBorderWidthKey] as Float).dp,
-                thumbPointSize = (map[ThumbPointSizeKey] as Float).dp,
-            ),
-            disabledContentAlphaInitial = map[DisabledContentAlphaKey] as Float,
-        )
-    },
-)
-
-@Composable
-fun rememberSliderDemoControl(state: SliderDemoState): SliderDemoControl = remember(state) { SliderDemoControl(state) }
-
-@Stable
-class SliderDemoControl(
-    val state: SliderDemoState,
-) {
-    val typeControl = enumControl(
-        name = "Type",
-        values = { SliderType.entries },
-        selectedValue = { state.sliderType },
-        onValueChange = { state.sliderType = it },
-    )
-
-    val enabledControl = Control.Toggle(
-        name = "Enabled",
-        value = { state.enabled },
-        onValueChange = { state.enabled = it },
-    )
-
-    val stepModeControl = enumControl(
-        name = "Step Mode",
-        values = { StepMode.entries },
-        selectedValue = { state.stepMode },
-        onValueChange = { state.stepMode = it },
-    )
-
-    val uniformStepsControl = Control.Slider(
-        name = "Steps",
-        value = { state.steps.toFloat() },
-        onValueChange = { state.steps = it.roundToInt() },
-        valueRange = { 0f..9f },
-        stepIncrement = 1f,
-    )
-
-    val customStepsControl = Control.DynamicList(
-        name = "Steps",
-        items = { state.snapValues },
-        onItemsChange = { state.snapValues = it },
-        newItemDefault = { 0.5f },
-        createControl = { item, onChange ->
-            Control.Slider(
-                name = "Value",
-                value = { item },
-                onValueChange = onChange,
-            )
-        },
-        addButtonText = "Add Point",
-    )
-
-    val stepControl = Control.ControlColumn(
-        name = "Steps",
-        controls = {
-            buildList {
-                add(stepModeControl)
-                when (state.stepMode) {
-                    StepMode.Uniform -> add(uniformStepsControl)
-                    StepMode.Custom -> add(customStepsControl)
-                }
-            }.toPersistentList()
-        },
-        indent = true,
-    )
-
-    val sliderStyleDemoControl = SliderStyleDemoControl(state = state.sliderStyleDemoState)
-
-    val rangeSliderStyleDemoControl = SliderStyleDemoControl(state = state.rangeSliderStyleDemoState)
-
-    val styleControls = Control.ControlColumn(
-        name = "Style",
-        indent = true,
-        expandedInitial = true,
-        controls = {
-            when (state.sliderType) {
-                SliderType.Continuous -> sliderStyleDemoControl.controls
-                SliderType.Range -> rangeSliderStyleDemoControl.controls
-            }
-        },
-    )
-
-    val controls
-        get() = buildList {
-            add(typeControl)
-            add(enabledControl)
-            add(styleControls)
-            add(stepControl)
-        }.toPersistentList()
-}
+val SliderStyleDemoStateSaver = demoStateSaver { SliderStyleDemoState() }
 
 /** Leave out [includeDisabledControls] when the slider can't be disabled. */
-@Stable
-class SliderStyleDemoControl(
-    val state: SliderStyleDemoState,
+fun DemoControlsBuilder.sliderStyleDemoControls(
+    state: SliderStyleDemoState,
     includeDisabledControls: Boolean = true,
 ) {
-    val trackColorControl = Control.Color(
-        name = "Track color",
-        color = { state.colors.trackColor },
-        onColorChange = { state.colors = state.colors.copy(trackColor = it) },
-    )
-
-    val thumbColorControl = Control.Color(
-        name = "Thumb color",
-        color = { state.colors.thumbColor },
-        onColorChange = { state.colors = state.colors.copy(thumbColor = it) },
-    )
-
-    val thumbPointColorControl = Control.Color(
-        name = "Thumb point color",
-        color = { state.colors.thumbPointColor },
-        onColorChange = { state.colors = state.colors.copy(thumbPointColor = it) },
-    )
-
-    val thumbBackgroundColorControl = Control.Color(
-        name = "Thumb background color",
-        color = { state.colors.thumbBackgroundColor },
-        onColorChange = { state.colors = state.colors.copy(thumbBackgroundColor = it) },
-    )
-
-    val trackHeightControl = Control.Slider(
-        name = "Track height",
-        value = { state.sizes.trackHeight.value },
-        onValueChange = { state.sizes = state.sizes.copy(trackHeight = it.dp) },
-        valueRange = { 0f..16f },
-    )
-
-    val tickRadiusControl = Control.Slider(
-        name = "Tick radius",
-        value = { state.sizes.tickRadius.value },
-        onValueChange = { state.sizes = state.sizes.copy(tickRadius = it.dp) },
-        valueRange = { 0f..16f },
-    )
-
-    val thumbSizeControl = Control.Slider(
-        name = "Thumb size",
-        value = { state.sizes.thumbSize.value },
-        onValueChange = { state.sizes = state.sizes.copy(thumbSize = it.dp) },
-        valueRange = { 4f..64f },
-    )
-
-    val thumbBorderWidthControl = Control.Slider(
-        name = "Thumb border width",
-        value = { state.sizes.thumbBorderWidth.value },
-        onValueChange = { state.sizes = state.sizes.copy(thumbBorderWidth = it.dp) },
-        valueRange = { 0f..16f },
-    )
-
-    val thumbPointSizeControl = Control.Slider(
-        name = "Thumb point size",
-        value = { state.sizes.thumbPointSize.value },
-        onValueChange = { state.sizes = state.sizes.copy(thumbPointSize = it.dp) },
-        valueRange = { 0f..32f },
-    )
-
-    val disabledContentAlphaControl = Control.Slider(
-        name = "Disabled content alpha",
-        value = { state.disabledContentAlpha },
-        onValueChange = { state.disabledContentAlpha = it },
-    )
-
-    val colorControls = Control.ControlColumn(
-        name = "Colors",
-        indent = true,
-        controls = {
-            persistentListOf(
-                trackColorControl,
-                thumbColorControl,
-                thumbPointColorControl,
-                thumbBackgroundColorControl,
-            )
-        },
-    )
-
-    val sizeControls = Control.ControlColumn(
-        name = "Sizes",
-        indent = true,
-        controls = {
-            persistentListOf(
-                trackHeightControl,
-                tickRadiusControl,
-                thumbSizeControl,
-                thumbBorderWidthControl,
-                thumbPointSizeControl,
-            )
-        },
-    )
-
-    val controls: PersistentList<Control> = if (includeDisabledControls) {
-        persistentListOf(colorControls, sizeControls, disabledContentAlphaControl)
-    } else {
-        persistentListOf(colorControls, sizeControls)
+    group("Colors") {
+        color(state::trackColor)
+        color(state::thumbColor)
+        color(state::thumbPointColor)
+        color(state::thumbBackgroundColor)
     }
+    group("Sizes") {
+        slider(state::trackHeight, range = 0.dp..16.dp)
+        slider(state::tickRadius, range = 0.dp..16.dp)
+        slider(state::thumbSize, range = 4.dp..64.dp)
+        slider(state::thumbBorderWidth, range = 0.dp..16.dp)
+        slider(state::thumbPointSize, range = 0.dp..32.dp)
+    }
+    if (includeDisabledControls) slider(state::disabledContentAlpha)
 }
 
 @Preview
