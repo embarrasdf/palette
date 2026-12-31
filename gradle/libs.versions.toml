@@ -7,6 +7,8 @@ androidx-test-ext-junit = "1.3.0"
 coil = "3.6.3"
 compose-multiplatform-material3 = "1.11.0-alpha07"
 compose-multiplatform-material-icons-extended = "1.7.3"
+# The version that embarrasdf-gradle-plugins runs.
+detekt = "2.0.0-alpha.6"
 embarrasdf-gradle-plugins = "0.0.153"
 junit = "4.13.2"
 kotlinx-collections-immutable = "0.5.2"
@@ -35,6 +37,8 @@ coil-compose = { group = "io.coil-kt.coil3", name = "coil-compose", version.ref 
 coil-network-ktor3 = { group = "io.coil-kt.coil3", name = "coil-network-ktor3", version.ref = "coil" }
 compose-material3 = { group = "org.jetbrains.compose.material3", name = "material3", version.ref = "compose-multiplatform-material3" }
 compose-material-icons-extended = { group = "org.jetbrains.compose.material", name = "material-icons-extended", version.ref = "compose-multiplatform-material-icons-extended" }
+detekt-api = { group = "dev.detekt", name = "detekt-api", version.ref = "detekt" }
+detekt-test = { group = "dev.detekt", name = "detekt-test", version.ref = "detekt" }
 guava = { group = "com.google.guava", name = "guava" }
 junit = { group = "junit", name = "junit", version.ref = "junit" }
 kotlinx-collections-immutable = { group = "org.jetbrains.kotlinx", name = "kotlinx-collections-immutable", version.ref = "kotlinx-collections-immutable" }
@@ -70,6 +74,7 @@ embarrasdf-compose-multiplatform = { id = "com.embarrasdf.gradle.plugin.compose.
 embarrasdf-desktop-application = { id = "com.embarrasdf.gradle.plugin.desktop.application", version.ref = "embarrasdf-gradle-plugins" }
 embarrasdf-format = { id = "com.embarrasdf.gradle.plugin.format", version.ref = "embarrasdf-gradle-plugins" }
 embarrasdf-github-release = { id = "com.embarrasdf.gradle.plugin.github.release", version.ref = "embarrasdf-gradle-plugins" }
+embarrasdf-jvm-library = { id = "com.embarrasdf.gradle.plugin.jvm.library", version.ref = "embarrasdf-gradle-plugins" }
 embarrasdf-kotlin-multiplatform-library = { id = "com.embarrasdf.gradle.plugin.kotlin.multiplatform.library", version.ref = "embarrasdf-gradle-plugins" }
 embarrasdf-kotlin-serialization = { id = "com.embarrasdf.gradle.plugin.kotlin.serialization", version.ref = "embarrasdf-gradle-plugins" }
 embarrasdf-maven-publish = { id = "com.embarrasdf.gradle.plugin.maven.publish", version.ref = "embarrasdf-gradle-plugins" }

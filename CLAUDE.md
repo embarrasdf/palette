@@ -1,7 +1,17 @@
 # Palette
 
-The rules for this repository live in `docs/`. They are the single source of truth: read the relevant
-document before changing that area, and update the document rather than restating its rules elsewhere.
+The rules for this repository are moving from `docs/` into the harness graph, one area at a time. Each
+rule lives in one of the two: update it there rather than restating it elsewhere.
+
+## Harness
+
+`.harness/` holds the rules that have moved, as entities that extend the core in embarrasdf/harness, which
+is private. Generated copies in `.claude/` and `.agents/` load by themselves, so change the entity and run
+`harness-cli sync`. The `harness` skill explains the other commands.
+
+## Docs
+
+Read the relevant document before changing its area:
 
 - [`docs/Components.md`](docs/Components.md): building components (packages, file order, signatures,
   `*Style` classes), exposing their styles through the theme, `:theme:components` wrappers, screenshot tests

@@ -55,3 +55,6 @@ Pods/
 
 node_modules/
 kotlin-js-store
+
+# Compiled from .harness/ by harness-cli index
+/.harness/index.json

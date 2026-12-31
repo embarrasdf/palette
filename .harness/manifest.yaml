@@ -1,0 +1,4 @@
+view_iri: "urn:view:palette"
+repo_id: "repo:palette"
+core_harness_ref: "${HARNESS_CORE_DIR:-../harness}"
+graphs: []

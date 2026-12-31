@@ -4,7 +4,14 @@ plugins {
     alias(libs.plugins.embarrasdf.static.analysis)
 }
 
+val detektRules = projects.detektRules
+
 subprojects {
+    plugins.withId("dev.detekt") {
+        if (path != detektRules.path) {
+            dependencies.add("detektPlugins", detektRules)
+        }
+    }
     plugins.withId("app.cash.paparazzi") {
         // Defer until afterEvaluate so that testImplementation is created by Android plugin.
         afterEvaluate {
