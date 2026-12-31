@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
@@ -90,7 +91,8 @@ fun DemoScope.PeekSheetDemo(
         // The peeking sheet extends past the bottom of the demo.
         modifier = modifier
             .fillMaxSize()
-            .clipToBounds(),
+            .clipToBounds()
+            .navigationBarsPadding(),
     ) {
         Surface(
             style = PaletteTheme.component.core.surface.container,

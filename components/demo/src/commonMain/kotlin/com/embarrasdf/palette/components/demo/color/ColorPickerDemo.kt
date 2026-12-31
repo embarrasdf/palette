@@ -2,6 +2,7 @@ package com.embarrasdf.palette.components.demo.color
 
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Stable
@@ -69,6 +70,7 @@ fun DemoScope.ColorPickerDemo(
         modifier = modifier
             .fillMaxWidth()
             .align(Alignment.Center)
+            .navigationBarsPadding()
             .padding(PaletteTheme.semantic.dimension.spacing.medium),
     )
 }

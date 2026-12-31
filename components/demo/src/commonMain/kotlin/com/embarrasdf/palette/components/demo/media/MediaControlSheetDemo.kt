@@ -2,11 +2,8 @@ package com.embarrasdf.palette.components.demo.media
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.navigationBars
-import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
@@ -19,7 +16,6 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpSize
-import androidx.compose.ui.unit.dp
 import com.embarrasdf.palette.components.core.Text
 import com.embarrasdf.palette.components.demo.DemoScope
 import com.embarrasdf.palette.components.demo.control.Control
@@ -65,12 +61,6 @@ fun DemoScope.MediaControlSheetDemo(
     val style = PaletteTheme.component.media.mediaControlSheet
     val barState = state.mediaControlBarDemoState
     val sheetState = state.peekSheetState
-    // In landscape the controls sit beside the sheet, so it reaches the bottom of the window.
-    val bottomPadding = if (maxHeight < maxWidth) {
-        WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
-    } else {
-        0.dp
-    }
 
     SheetValues(state = sheetState)
     MediaControlSheet(
@@ -89,7 +79,7 @@ fun DemoScope.MediaControlSheetDemo(
         ),
         expandedContentSize = DpSize(width = Dp.Infinity, height = maxHeight / 2f),
         modifier = modifier
-            .padding(bottom = bottomPadding),
+            .navigationBarsPadding(),
     ) {
         SheetValues(
             state = sheetState,

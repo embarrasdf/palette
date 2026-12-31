@@ -2,6 +2,7 @@ package com.embarrasdf.palette.components.demo.geometry
 
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
@@ -61,6 +62,7 @@ fun DemoScope.SphereDemo(
         precisionDegree = state.precisionDegree,
         viewingAngle = state.viewingAngle,
         modifier = modifier
+            .navigationBarsPadding()
             .pointerInput(Unit) {
                 detectDragGestures { change, dragAmount ->
                     change.consume()
