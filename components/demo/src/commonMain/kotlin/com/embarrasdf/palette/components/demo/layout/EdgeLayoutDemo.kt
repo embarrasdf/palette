@@ -304,6 +304,13 @@ class EdgePlacementDemoState(
 
     val placement: EdgePlacement
         get() = EdgePlacement(edge = edge, slotStyle = slot.slotStyle)
+
+    constructor(
+        placementInitial: EdgePlacement,
+    ) : this(
+        edgeInitial = placementInitial.edge,
+        slot = EdgeSlotDemoState(placementInitial.slotStyle),
+    )
 }
 
 private const val EdgeKey = "edge"

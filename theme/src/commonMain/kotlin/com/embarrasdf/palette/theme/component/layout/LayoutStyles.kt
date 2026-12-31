@@ -26,6 +26,7 @@ import com.embarrasdf.palette.theme.semantic.color.ColorToken
 import com.embarrasdf.palette.theme.semantic.color.toColor
 import com.embarrasdf.palette.theme.semantic.dimension.SizeToken
 import com.embarrasdf.palette.theme.semantic.dimension.toSize
+import com.embarrasdf.palette.theme.semantic.layout.StackedSlotToken
 
 object LayoutStyles {
 
@@ -55,7 +56,10 @@ object LayoutStyles {
 
     val boxWithLabel: BoxWithLabelStyle
         @Composable get() = BoxWithLabelStyle(
-            spacing = PaletteTheme.semantic.dimension.spacing.small,
+            labelPlacement = EdgePlacementTokenSet.Stacked(
+                stackedEdge = StackedEdge.Top,
+                slot = StackedSlotToken.Label,
+            ).toEdgePlacement(),
             labelPadding = PaddingValues(PaletteTheme.semantic.dimension.spacing.xs),
             labelStyle = TextStyles.labelSmall,
             borderColor = PaletteTheme.semantic.color.outline,
