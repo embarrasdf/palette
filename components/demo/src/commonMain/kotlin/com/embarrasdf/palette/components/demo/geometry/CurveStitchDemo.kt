@@ -2,12 +2,10 @@ package com.embarrasdf.palette.components.demo.geometry
 
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
-import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.navigationBars
-import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Stable
@@ -67,17 +65,10 @@ fun DemoScope.CurveStitchDemo(
     enablePointerInput: Boolean = true,
 ) {
     val contentModifier = modifier
-        .then(
-            if (maxHeight < maxWidth) {
-                val navigationBarsPadding = WindowInsets.navigationBars.asPaddingValues()
-                val bottomPadding = navigationBarsPadding.calculateBottomPadding()
-                Modifier
-                    .size(maxHeight - bottomPadding)
-                    .aspectRatio(1f)
-            } else {
-                Modifier.size(maxWidth)
-            },
-        )
+        .navigationBarsPadding()
+        // The largest square that fits, even where the caller's modifier fills the demo.
+        .wrapContentSize()
+        .aspectRatio(1f)
         .align(Alignment.Center)
         .graphicsLayer { this.rotationZ = state.rotation }
 

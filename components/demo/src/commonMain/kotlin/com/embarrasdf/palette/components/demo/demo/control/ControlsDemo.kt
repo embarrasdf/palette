@@ -1,6 +1,7 @@
 package com.embarrasdf.palette.components.demo.demo.control
 
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.input.TextFieldState
@@ -69,6 +70,7 @@ fun DemoScope.ControlsDemo(
         modifier = modifier
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
+            .navigationBarsPadding()
             .padding(PaletteTheme.semantic.dimension.spacing.medium),
     )
 }
