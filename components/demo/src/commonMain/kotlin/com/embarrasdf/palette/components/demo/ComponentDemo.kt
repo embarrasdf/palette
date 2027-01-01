@@ -18,6 +18,7 @@ import com.embarrasdf.palette.components.core.Text
 import com.embarrasdf.palette.components.core.TextField
 import com.embarrasdf.palette.components.core.TextFieldStyle
 import com.embarrasdf.palette.components.demo.control.Control
+import com.embarrasdf.palette.components.demo.control.buildDemoControls
 import com.embarrasdf.palette.components.demo.control.enumControl
 import com.embarrasdf.palette.components.demo.core.TextDemo
 import com.embarrasdf.palette.components.demo.core.TextDemoControl
@@ -31,8 +32,8 @@ import com.embarrasdf.palette.components.demo.core.TextFieldStyleDemoState
 import com.embarrasdf.palette.components.demo.core.textFieldDemoStyle
 import com.embarrasdf.palette.components.demo.geometry.CartesianGridScaleState
 import com.embarrasdf.palette.components.demo.geometry.CircleDemo
-import com.embarrasdf.palette.components.demo.geometry.CircleDemoControl
 import com.embarrasdf.palette.components.demo.geometry.CircleDemoState
+import com.embarrasdf.palette.components.demo.geometry.CircleDemoStateSaver
 import com.embarrasdf.palette.components.demo.geometry.CurveStitchDemo
 import com.embarrasdf.palette.components.demo.geometry.CurveStitchDemoControl
 import com.embarrasdf.palette.components.demo.geometry.CurveStitchDemoState
@@ -45,7 +46,6 @@ import com.embarrasdf.palette.components.demo.geometry.SphereDemo
 import com.embarrasdf.palette.components.demo.geometry.SphereDemoControl
 import com.embarrasdf.palette.components.demo.geometry.SphereDemoState
 import com.embarrasdf.palette.components.demo.geometry.SphereDemoStateSaver
-import com.embarrasdf.palette.components.demo.geometry.circleDemoStateSaver
 import com.embarrasdf.palette.components.demo.util.rememberThemedSaveable
 import com.embarrasdf.palette.components.geometry.CurveStitch
 import com.embarrasdf.palette.components.geometry.Grid
@@ -55,6 +55,8 @@ import com.embarrasdf.palette.components.util.requireRestore
 import com.embarrasdf.palette.components.util.save
 import com.embarrasdf.palette.theme.PaletteTheme
 import com.embarrasdf.palette.theme.components.demo.Demo
+import com.embarrasdf.palette.theme.components.demo.Embed
+import com.embarrasdf.palette.theme.components.demo.include
 import kotlinx.collections.immutable.toPersistentList
 
 enum class ComponentDemoType {
@@ -91,7 +93,8 @@ fun DemoScope.ComponentDemo(
     control: ComponentDemoControl = rememberComponentDemoControl(state = state),
 ) {
     when (state.demoType) {
-        ComponentDemoType.Circle -> CircleDemo(
+        ComponentDemoType.Circle -> Embed(
+            demo = CircleDemo,
             state = state.circleDemoState,
             modifier = modifier
                 .fillMaxSize(),
@@ -154,10 +157,7 @@ class ComponentDemoState(
     color: Color,
     componentDemoTypeInitial: ComponentDemoType = ComponentDemoType.Circle,
     textFieldStyle: TextFieldStyle = TextFieldStyle(),
-    circleDemoStateInitial: CircleDemoState = CircleDemoState(
-        density = density,
-        colorInitial = color,
-    ),
+    circleDemoStateInitial: CircleDemoState = CircleDemoState(colorInitial = color),
     curveStitchDemoStateInitial: CurveStitchDemoState = CurveStitchDemoState(
         colorInitial = color,
     ),
@@ -215,7 +215,7 @@ fun componentDemoStateSaver(
             DemoTypeKey to value.demoType,
             CircleDemoStateKey to save(
                 value = value.circleDemoState,
-                saver = circleDemoStateSaver(density = density),
+                saver = CircleDemoStateSaver,
                 scope = this,
             ),
             CurveStitchDemoStateKey to save(
@@ -240,7 +240,7 @@ fun componentDemoStateSaver(
             componentDemoTypeInitial = map[DemoTypeKey] as ComponentDemoType,
             circleDemoStateInitial = map.requireRestore(
                 key = CircleDemoStateKey,
-                saver = circleDemoStateSaver(density = density),
+                saver = CircleDemoStateSaver,
             ),
             curveStitchDemoStateInitial = map.requireRestore(
                 key = CurveStitchDemoStateKey,
@@ -273,10 +273,9 @@ class ComponentDemoControl(
         onValueChange = { state.demoType = it },
     )
 
-    val circleDemoControl = CircleDemoControl(state = state.circleDemoState)
     val circleDemoControls = Control.ControlColumn(
         name = "Circle",
-        controls = { circleDemoControl.controls },
+        controls = { buildDemoControls { include(demo = CircleDemo, state = state.circleDemoState) } },
         expandedInitial = true,
     )
 
