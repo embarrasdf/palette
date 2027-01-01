@@ -1,0 +1,26 @@
+name: Validate harness
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    name: Validate harness
+    # Forks get no secrets, so they can't read the private harness.
+    if: >
+      github.event_name != 'pull_request' ||
+      github.event.pull_request.head.repo.full_name == github.repository
+    uses: embarrasdf/devops/.github/workflows/validate-harness.yml@main
+    permissions:
+      contents: read
+    with:
+      harness-version: 0.2.0
+    secrets:
+      harness-reader-private-key: ${{ secrets.HARNESS_READER_PRIVATE_KEY }}

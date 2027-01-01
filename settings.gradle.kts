@@ -30,6 +30,15 @@ enableFeaturePreview("TYPESAFE_PROJECT_ACCESSORS")
 
 rootProject.name = "palette"
 
+// The Compose desktop artifacts named after the machine's platform differ between Linux, which writes
+// the lockfiles in CI, and macOS. Locking them would fail the build everywhere but Linux.
+gradle.lifecycle.beforeProject {
+    dependencyLocking {
+        ignoredDependencies.add("org.jetbrains.compose.desktop:desktop-jvm-*")
+        ignoredDependencies.add("org.jetbrains.skiko:skiko-awt-runtime-*")
+    }
+}
+
 include(":app:androidApp")
 include(":app:baseline-profile")
 include(":app:benchmark")
@@ -49,6 +58,7 @@ include(":modifiers:android-test")
 include(":modifiers:baseline-profile")
 include(":modifiers:demo")
 include(":navigation")
+include(":static-analysis-rules")
 include(":testing")
 include(":theme")
 include(":theme:components")
