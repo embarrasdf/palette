@@ -20,7 +20,7 @@ fun PixelateDemo(
             subdivisions = { state.subdivisions },
         ),
         controls = rememberDemoControls {
-            slider(state::subdivisions, range = 0..100)
+            slider(property = state::subdivisions, range = 0..100)
         },
         modifier = modifier,
     )

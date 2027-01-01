@@ -20,14 +20,14 @@ class DemoControlsBuilderTest {
 
     @Test
     fun namesControlAfterProperty() {
-        val control = buildDemoControls { slider(state::trackHeight, range = 0.dp..16.dp) }.single()
+        val control = buildDemoControls { slider(property = state::trackHeight, range = 0.dp..16.dp) }.single()
 
         assertEquals("Track height", assertIs<Control.Slider>(control).name())
     }
 
     @Test
     fun sliderReadsAndWritesDp() {
-        val control = buildDemoControls { slider(state::trackHeight, range = 0.dp..16.dp) }.single()
+        val control = buildDemoControls { slider(property = state::trackHeight, range = 0.dp..16.dp) }.single()
 
         val slider = assertIs<Control.Slider>(control)
         assertEquals(4f, slider.value())
@@ -38,7 +38,7 @@ class DemoControlsBuilderTest {
 
     @Test
     fun sliderRoundsInt() {
-        val control = buildDemoControls { slider(state::steps, range = 0..9) }.single()
+        val control = buildDemoControls { slider(property = state::steps, range = 0..9) }.single()
 
         assertIs<Control.Slider>(control).onValueChange(2.6f)
 
@@ -61,7 +61,7 @@ class DemoControlsBuilderTest {
         val control = buildDemoControls {
             group("Steps") {
                 dropdown(state::mode)
-                if (state.mode == Mode.Second) slider(state::steps, range = 0..9)
+                if (state.mode == Mode.Second) slider(property = state::steps, range = 0..9)
             }
         }.single()
 

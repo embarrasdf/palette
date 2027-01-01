@@ -275,7 +275,7 @@ class ComponentDemoControl(
 
     val circleDemoControls = Control.ControlColumn(
         name = "Circle",
-        controls = { buildDemoControls { include(CircleDemo, state.circleDemoState) } },
+        controls = { buildDemoControls { include(demo = CircleDemo, state = state.circleDemoState) } },
         expandedInitial = true,
     )
 

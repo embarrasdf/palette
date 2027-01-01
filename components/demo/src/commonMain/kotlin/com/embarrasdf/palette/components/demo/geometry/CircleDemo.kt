@@ -23,7 +23,7 @@ val CircleDemo = demo(
         color(state::color)
         dropdown(state::drawStyle)
         if (state.drawStyle == CircleDrawStyle.Stroke) {
-            slider(state::strokeWidth, range = 1.dp..100.dp)
+            slider(property = state::strokeWidth, range = 1.dp..100.dp)
         }
     },
 ) { state, modifier ->

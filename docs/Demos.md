@@ -57,12 +57,12 @@ A demo file is ordered:
 ## Controls
 
 - Controls MUST be bound to state properties with the `DemoControlsBuilder` functions
-  (`slider(state::steps, range = 0..9)`). A control is named after its property, so pass `name` only when that
+  (`slider(property = state::steps, range = 0..9)`). A control is named after its property, so pass `name` only when that
   name would be wrong.
 - Use `add(...)` for a control that edits something other than a single property. Reusable helpers (e.g.
   `paddingEdgesControls`) SHOULD be used instead of re-building the same control shape inline.
 - Choose which controls to show with `if` and `when` in the block.
-- A control that edits a `*Style` property SHOULD be in `group("Style", expanded = true)`, so the demo reads as
+- A control that edits a `*Style` property SHOULD be in `group(name = "Style", expanded = true)`, so the demo reads as
   editing the component's style. Non-style inputs (enabled, playing, width, …) stay at the top level.
 - A child demo's controls stay in the child's group even when they edit the parent's style (a
   `SecureTextField`'s reveal toggle placement lives under "Reveal toggle", not "Style"). The "Style" group is
@@ -77,9 +77,9 @@ that demo rather than redeclaring its properties and controls:
 
 - The parent state holds the child's with `val <child>DemoState by child(...)`, seeded from the parent's theme
   style where the child has a style.
-- The parent adds the child's controls with `group(<Child>Demo, state.<child>DemoState)`, which puts them in a
-  column named after the child. Groups can nest.
-- The parent renders the child with `Embed(<Child>Demo, state.<child>DemoState, modifier)`.
+- The parent adds the child's controls with `group(demo = <Child>Demo, state = state.<child>DemoState)`, which
+  puts them in a column named after the child. Groups can nest.
+- The parent renders the child with `Embed(demo = <Child>Demo, state = state.<child>DemoState, modifier = modifier)`.
 - When the parent drives one of the child's inputs (a `SecureTextField`'s enabled state drives its reveal
   toggle's), or a control has no effect inside the parent (a disabled alpha in a dialog that can't be
   disabled), the child has a shared controls function with an `include<Name>Controls: Boolean = true` parameter
@@ -102,8 +102,8 @@ Convert the demos that a demo nests before the demo itself.
 2. Replace the Control class with the `controls` block. Keep the order and ranges of the controls, and drop
    names that the property already gives.
 3. Replace the two `<Component>Demo` composables with one `demo(...)`.
-4. In a parent that has not been converted, use `buildDemoControls { include(<Child>Demo, state) }` for the
-   controls and `Embed` for the content, and keep a `<Name>DemoStateSaver`.
+4. In a parent that has not been converted, use
+   `buildDemoControls { include(demo = <Child>Demo, state = state) }` for the controls and `Embed` for the content, and keep a `<Name>DemoStateSaver`.
 5. Test that every property is restored (see `SliderDemoStateTest`).
 
 ## Why definitions

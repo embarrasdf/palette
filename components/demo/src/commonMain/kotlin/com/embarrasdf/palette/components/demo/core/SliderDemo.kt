@@ -26,9 +26,9 @@ val SliderDemo = demo(
     name = "Slider",
     rememberState = { rememberSliderDemoState() },
     controls = { state ->
-        dropdown(state::sliderType, name = "Type")
+        dropdown(property = state::sliderType, name = "Type")
         toggle(state::enabled)
-        group("Style", expanded = true) {
+        group(name = "Style", expanded = true) {
             when (state.sliderType) {
                 SliderType.Continuous -> sliderStyleDemoControls(state.sliderStyleDemoState)
                 SliderType.Range -> sliderStyleDemoControls(state.rangeSliderStyleDemoState)
@@ -37,7 +37,7 @@ val SliderDemo = demo(
         group("Steps") {
             dropdown(state::stepMode)
             when (state.stepMode) {
-                StepMode.Uniform -> slider(state::steps, range = 0..9, stepIncrement = 1)
+                StepMode.Uniform -> slider(property = state::steps, range = 0..9, stepIncrement = 1)
                 StepMode.Custom -> list(
                     property = state::snapValues,
                     newItem = { 0.5f },
@@ -229,11 +229,11 @@ fun DemoControlsBuilder.sliderStyleDemoControls(
         color(state::thumbBackgroundColor)
     }
     group("Sizes") {
-        slider(state::trackHeight, range = 0.dp..16.dp)
-        slider(state::tickRadius, range = 0.dp..16.dp)
-        slider(state::thumbSize, range = 4.dp..64.dp)
-        slider(state::thumbBorderWidth, range = 0.dp..16.dp)
-        slider(state::thumbPointSize, range = 0.dp..32.dp)
+        slider(property = state::trackHeight, range = 0.dp..16.dp)
+        slider(property = state::tickRadius, range = 0.dp..16.dp)
+        slider(property = state::thumbSize, range = 4.dp..64.dp)
+        slider(property = state::thumbBorderWidth, range = 0.dp..16.dp)
+        slider(property = state::thumbPointSize, range = 0.dp..32.dp)
     }
     if (includeDisabledControls) slider(state::disabledContentAlpha)
 }

@@ -1,6 +1,5 @@
 package com.embarrasdf.palette.components.demo.control
 
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.derivedStateOf
@@ -19,7 +18,7 @@ import kotlin.reflect.KMutableProperty0
 import kotlin.reflect.KProperty0
 
 /**
- * Builds a list of [Control]s bound to state properties, such as `slider(state::spacing)`. A control is named after
+ * Builds a list of [Control]s bound to state properties, such as `toggle(state::enabled)`. A control is named after
  * its property unless given a name.
  *
  * The block runs again when state it reads directly changes, so it can use `if` and `when` to choose which controls
@@ -27,9 +26,7 @@ import kotlin.reflect.KProperty0
  */
 @DemoControlsDsl
 class DemoControlsBuilder internal constructor() {
-    private val controls = persistentListOf<Control>().builder()
-
-    internal fun build(): PersistentList<Control> = controls.build()
+    internal val controls = persistentListOf<Control>().builder()
 
     /** Adds a control that has no function here, or whose value isn't a single property. */
     fun add(control: Control) {
@@ -116,17 +113,6 @@ class DemoControlsBuilder internal constructor() {
         ),
     )
 
-    fun padding(
-        property: KMutableProperty0<PaddingValues>,
-        name: String = property.label,
-    ) = add(
-        paddingValuesControls(
-            name = name,
-            value = { property.get() },
-            onValueChange = { property.set(it) },
-        ),
-    )
-
     fun textField(
         property: KProperty0<TextFieldState>,
         name: String = property.label,
@@ -168,7 +154,7 @@ class DemoControlsBuilder internal constructor() {
 annotation class DemoControlsDsl
 
 fun buildDemoControls(block: DemoControlsBuilder.() -> Unit): PersistentList<Control> =
-    DemoControlsBuilder().apply(block).build()
+    DemoControlsBuilder().apply(block).controls.build()
 
 /** The controls that [block] builds, built again only when state it reads directly changes. */
 @Composable

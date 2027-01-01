@@ -8,6 +8,7 @@ import androidx.compose.ui.unit.dp
 import com.embarrasdf.palette.components.util.copy
 import kotlinx.collections.immutable.persistentListOf
 import kotlin.math.round
+import kotlin.reflect.KMutableProperty0
 
 private const val DefaultMaxPaddingDp = 80f
 
@@ -67,3 +68,15 @@ fun paddingValuesControls(
         },
     )
 }
+
+/** Adds the [paddingValuesControls] of [property]. */
+fun DemoControlsBuilder.padding(
+    property: KMutableProperty0<PaddingValues>,
+    name: String = property.label,
+) = add(
+    paddingValuesControls(
+        name = name,
+        value = { property.get() },
+        onValueChange = { property.set(it) },
+    ),
+)
