@@ -27,3 +27,5 @@ jobs:
     with:
       screenshot-tests: true
       lfs: true
+    secrets:
+      embarrasdf-bot-private-key: ${{ secrets.EMBARRASDF_BOT_PRIVATE_KEY }}
