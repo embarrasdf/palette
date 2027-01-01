@@ -1,0 +1,16 @@
+# This is a Gradle generated file for dependency locking.
+# Manual edits can break the build and are not advised.
+# This file is expected to be part of source control.
+app.cash.paparazzi:app.cash.paparazzi.gradle.plugin:2.0.0-SNAPSHOT=classpath
+app.cash.paparazzi:paparazzi-gradle-plugin:2.0.0-SNAPSHOT=classpath
+com.squareup.moshi:moshi-kotlin:1.15.2=classpath
+com.squareup.moshi:moshi:1.15.2=classpath
+com.squareup.okio:okio-jvm:3.7.0=classpath
+com.squareup.okio:okio:3.7.0=classpath
+org.jetbrains.kotlin:kotlin-bom:2.5.0=classpath
+org.jetbrains.kotlin:kotlin-reflect:2.4.21=classpath
+org.jetbrains.kotlin:kotlin-stdlib-jdk7:2.5.0=classpath
+org.jetbrains.kotlin:kotlin-stdlib-jdk8:2.5.0=classpath
+org.jetbrains.kotlin:kotlin-stdlib:2.4.21=classpath
+org.jetbrains:annotations:13.0=classpath
+empty=
