@@ -1,6 +1,5 @@
 package com.embarrasdf.palette.components.demo
 
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.BoxWithConstraintsScope
 import androidx.compose.foundation.layout.Column
@@ -110,12 +109,13 @@ fun Demo(
                 modifier = Modifier
                     .fillMaxSize(),
             ) {
-                Box(
+                // The content's constraints are those of the area beside the controls, not of the whole demo.
+                BoxWithConstraints(
                     modifier = Modifier
                         .fillMaxHeight()
                         .weight(1f),
                 ) {
-                    val scope = DemoScopeImpl(this@BoxWithConstraints)
+                    val scope = DemoScopeImpl(this)
                     scope.movableContent()
                 }
                 if (controls.isNotEmpty()) {
