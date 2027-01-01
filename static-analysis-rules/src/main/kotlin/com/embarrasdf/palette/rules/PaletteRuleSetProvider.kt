@@ -1,4 +1,4 @@
-package com.embarrasdf.palette.detekt
+package com.embarrasdf.palette.rules
 
 import dev.detekt.api.RuleSet
 import dev.detekt.api.RuleSetId

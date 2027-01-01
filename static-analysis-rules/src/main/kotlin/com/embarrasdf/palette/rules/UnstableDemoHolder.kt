@@ -1,4 +1,4 @@
-package com.embarrasdf.palette.detekt
+package com.embarrasdf.palette.rules
 
 import dev.detekt.api.Config
 import dev.detekt.api.Entity
