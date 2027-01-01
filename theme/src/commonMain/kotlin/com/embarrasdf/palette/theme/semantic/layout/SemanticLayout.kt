@@ -18,7 +18,10 @@ fun SemanticLayout.resolve(spacing: Spacing): Layout {
     return Layout(
         edgeSlot = EdgeSlots(
             inline = InlineSlots(default = edgeSlot(InlineSlotToken.Default)),
-            stacked = StackedSlots(default = edgeSlot(StackedSlotToken.Default)),
+            stacked = StackedSlots(
+                default = edgeSlot(StackedSlotToken.Default),
+                label = edgeSlot(StackedSlotToken.Label),
+            ),
         ),
     )
 }

@@ -15,6 +15,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.isUnspecified
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -57,6 +59,7 @@ fun ColorControl(
         Text(
             text = control.name,
             style = style.labelStyle,
+            modifier = Modifier.weight(weight = 1f, fill = false),
         )
         Button(
             style = style.buttonStyle,
@@ -74,7 +77,13 @@ fun ColorControl(
                     modifier = Modifier
                         .fillMaxHeight(),
                 )
-                Text(text = color.toString(), style = style.labelStyle)
+                // The color display is as tall as this text, so the text must stay on one line.
+                Text(
+                    text = color.toLabel(),
+                    style = style.labelStyle,
+                    softWrap = false,
+                    maxLines = 1,
+                )
             }
         }
     }
@@ -87,6 +96,13 @@ fun ColorControl(
             style = style,
         )
     }
+}
+
+/** The color as `#RRGGBB`, or as `#AARRGGBB` when it isn't opaque. */
+private fun Color.toLabel(): String {
+    if (isUnspecified) return "Unspecified"
+    val argb = toArgb().toHexString(HexFormat.UpperCase)
+    return "#" + if (argb.startsWith("FF")) argb.drop(2) else argb
 }
 
 @Composable
