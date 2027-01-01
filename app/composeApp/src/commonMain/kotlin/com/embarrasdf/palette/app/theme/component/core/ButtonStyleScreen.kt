@@ -78,6 +78,7 @@ fun ButtonStyleScreen(
                 this@DemoList.TextDemo(
                     state = textDemoState,
                     control = control.textDemoControl(style),
+                    modifier = Modifier.padding(vertical = PaletteTheme.semantic.dimension.spacing.medium),
                 )
             }
         }
